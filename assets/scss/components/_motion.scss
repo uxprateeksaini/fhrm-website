@@ -1,0 +1,320 @@
+@use '../abstracts' as *;
+
+// =============================================================
+// Motion
+// Scroll reveal is driven by assets/js/main.js:
+//   1. An inline script in <head> adds .anim-pending to <html> (only when the
+//      visitor has not asked for reduced motion), which hides <main> for the
+//      few milliseconds before main.js runs — so nothing flashes.
+//   2. main.js tags each "unit" (heading, paragraph, card, image …) with
+//      data-anim="up | up-sm | zoom | zoom-out | fade" and removes .anim-pending.
+//   3. When a unit scrolls into view it gets .is-in, with a staggered
+//      --delay for units that enter together (so cards cascade in a row).
+//   4. After its transition ends the attribute is removed, so hover
+//      effects work normally afterwards.
+// Only opacity and transform are animated, so it stays on the GPU.
+// =============================================================
+
+// Soft "expo-out": fast start, very long gentle settle — reads as smooth, never snappy
+$reveal-ease: cubic-bezier(0.19, 1, 0.22, 1);
+$reveal-dur: 1100ms;
+$hover-ease: cubic-bezier(0.25, 1, 0.5, 1);
+
+.anim-pending main {
+  opacity: 0;
+}
+
+// While units are being tagged, their hidden start state must apply instantly
+.anim-setup [data-anim],
+.anim-setup [data-anim] .brand-mark span {
+  transition: none !important;
+}
+
+// `html` prefix so the reveal transition outranks component transitions (.card, .btn …)
+html [data-anim] {
+  opacity: 0;
+  transition:
+    opacity 900ms cubic-bezier(0.33, 1, 0.68, 1) var(--delay, 0ms),
+    transform $reveal-dur $reveal-ease var(--delay, 0ms);
+  backface-visibility: hidden;
+
+  &[data-anim='up'] {
+    transform: translate3d(0, 24px, 0);
+  }
+
+  &[data-anim='up-sm'] {
+    transform: translate3d(0, 12px, 0);
+  }
+
+  // images and image cards grow in slightly
+  &[data-anim='zoom'] {
+    transform: scale3d(0.97, 0.97, 1);
+  }
+
+  // full-width hero paintings settle from a gentle zoom
+  &[data-anim='zoom-out'] {
+    transform: scale3d(1.04, 1.04, 1);
+    transition:
+      opacity 1000ms cubic-bezier(0.33, 1, 0.68, 1) var(--delay, 0ms),
+      transform 1800ms $reveal-ease var(--delay, 0ms);
+  }
+
+  // first-screen title: visible from the start, glides up
+  &[data-anim='rise'] {
+    opacity: 1;
+    transform: translate3d(0, 16px, 0);
+  }
+
+  // first-screen painting: visible from the start, settles from a soft zoom
+  &[data-anim='settle'] {
+    opacity: 1;
+    transform: scale3d(1.03, 1.03, 1);
+    transition: transform 1800ms $reveal-ease var(--delay, 0ms);
+  }
+
+  // band backgrounds just fade, their content cascades on top
+  &[data-anim='fade'] {
+    transition: opacity 800ms cubic-bezier(0.33, 1, 0.68, 1) var(--delay, 0ms);
+  }
+
+  &.is-in {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Brand mark squares pop in one after another when the eyebrow appears
+.eyebrow .brand-mark span {
+  transition: transform 500ms $reveal-ease, opacity 500ms $reveal-ease;
+}
+
+html [data-anim] .brand-mark span {
+  opacity: 0;
+  transform: scale(0.2);
+}
+
+html [data-anim].is-in .brand-mark span {
+  opacity: 1;
+  transform: none;
+
+  &:nth-child(1) { transition-delay: calc(var(--delay, 0ms) + 200ms); }
+  &:nth-child(2) { transition-delay: calc(var(--delay, 0ms) + 280ms); }
+  &:nth-child(3) { transition-delay: calc(var(--delay, 0ms) + 360ms); }
+  &:nth-child(4) { transition-delay: calc(var(--delay, 0ms) + 440ms); }
+}
+
+// Red brand bar draws in from the left
+html [data-anim].brand-bar {
+  transform: scaleX(0);
+  transform-origin: left center;
+
+  &.is-in {
+    transform: none;
+  }
+}
+
+// Numbers that count up keep a steady width while counting
+.stat__value,
+.home-hero__stat strong {
+  font-variant-numeric: tabular-nums;
+}
+
+// =============================================================
+// Hover effects — only for devices with a real pointer, so taps
+// on phones never leave a card stuck in its hover state.
+// =============================================================
+
+.card,
+.stat,
+.org-card,
+.bento__tile,
+.inquiry-card,
+.office,
+.job,
+.leader-chip,
+.services-switch__item,
+.svc-card,
+.cap-card,
+.story,
+.focus li,
+.roles li,
+.glass-card {
+  transition:
+    transform 420ms $hover-ease,
+    box-shadow 420ms $hover-ease,
+    border-color 240ms $hover-ease,
+    background-color 240ms $hover-ease;
+}
+
+.icon-tile {
+  transition: background-color 240ms $ease-out, color 240ms $ease-out, transform 320ms $ease-out;
+}
+
+.media img,
+.office img,
+.gallery img,
+.rewards__image img,
+.profile__photo img,
+.services-switch__panel img,
+.svc-card__image {
+  transition: transform 1200ms $reveal-ease, opacity 320ms ease;
+}
+
+.btn {
+  transition:
+    background-color $dur-fast,
+    color $dur-fast,
+    border-color $dur-fast,
+    box-shadow 240ms $ease-out,
+    transform 240ms $ease-out;
+
+  svg {
+    transition: transform 240ms $ease-out;
+  }
+}
+
+.nav__link {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 6px;
+    height: 2px;
+    border-radius: 2px;
+    background: $navy-600;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 300ms $ease-out;
+  }
+}
+
+.site-footer__col a,
+.site-footer__bottom a,
+.site-footer__contact a {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% - 6px);
+  background-size: 0 1px;
+  transition: background-size 300ms $ease-out, color $dur-fast;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  // Cards lift
+  .card:hover,
+  .stat:hover,
+  .org-card:hover,
+  .bento__tile:hover,
+  .inquiry-card:hover,
+  .office:hover,
+  .leader-chip:hover,
+  .svc-card:hover,
+  .cap-card:hover,
+  .story:hover {
+    transform: translate3d(0, -4px, 0);
+    box-shadow: $shadow-float;
+    border-color: $navy-150;
+  }
+
+  // Accordion-style cards don't move, they just highlight
+  .job:hover {
+    border-color: $navy-150;
+    box-shadow: $shadow-float;
+  }
+
+  .band--navy .card:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+  }
+
+  // Icon tile fills with brand navy
+  .card:hover .icon-tile,
+  .stat:hover .icon-tile,
+  .bento__tile:not(.bento__tile--navy):hover .icon-tile,
+  .inquiry-card:not(.inquiry-card--navy):hover .icon-tile {
+    background: $navy-600;
+    color: $surface-white;
+    transform: scale(1.06);
+  }
+
+  .org-card:hover svg {
+    color: $red;
+  }
+
+  // Images zoom inside their frame
+  .media:hover img,
+  .office:hover img,
+  .gallery li:hover img,
+  .rewards__image:hover img {
+    transform: scale(1.05);
+  }
+
+  // Services switcher rows
+  .services-switch__item:not(.is-open):hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+
+  .leader-chip:hover svg {
+    transform: translateY(2px);
+    color: $navy-600;
+  }
+
+  // Buttons
+  .btn--primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba($navy-600, 0.28);
+  }
+
+  .btn--secondary:hover,
+  .btn--light:hover,
+  .btn--outline-dark:hover {
+    transform: translateY(-1px);
+  }
+
+  .btn:hover svg {
+    transform: translateX(3px);
+  }
+
+  // Nav underline grows from the left
+  .nav__link:hover::after,
+  .nav__link[aria-expanded='true']::after {
+    transform: scaleX(1);
+  }
+
+  // Footer link underline
+  .site-footer__col a:hover,
+  .site-footer__bottom a:hover,
+  .site-footer__contact a:hover {
+    background-size: 100% 1px;
+  }
+
+  .site-footer__social:hover {
+    transform: translateY(-2px);
+  }
+
+  // Linked tags
+  a.tag {
+    transition: border-color $dur-fast, color $dur-fast, background-color $dur-fast;
+
+    &:hover {
+      border-color: $navy-200;
+      background: $surface-brand-tint;
+      color: $navy-600;
+    }
+  }
+}
+
+// Respect the visitor's motion setting
+@media (prefers-reduced-motion: reduce) {
+  html [data-anim] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .anim-pending main {
+    opacity: 1;
+  }
+}

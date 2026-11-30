@@ -1,0 +1,151 @@
+@use '../abstracts' as *;
+
+// Figma "Button" component: Large 48 (16/24 SemiBold, 24 side padding),
+// Medium 44 (14/20 SemiBold, 22 side padding), radius 12.
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: $btn-height-lg;
+  padding-inline: 24px;
+  border-radius: $radius-sm;
+  border: 1.5px solid transparent;
+  @include body(16px, $fw-semibold);
+  white-space: nowrap;
+  text-align: center;
+  transition: background-color $dur-fast $ease-out, color $dur-fast $ease-out,
+    border-color $dur-fast $ease-out, box-shadow $dur-base $ease-out, transform $dur-base $ease-out;
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &[disabled],
+  &.is-disabled {
+    background: $surface-strong;
+    border-color: transparent;
+    color: $text-muted;
+    pointer-events: none;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &--md {
+    height: $btn-height-md;
+    padding-inline: 22px;
+    @include body(14px, $fw-semibold);
+  }
+
+  // Long labels may wrap on small screens rather than clip
+  &--wrap {
+    height: auto;
+    min-height: $btn-height-lg;
+    padding-block: 11px;
+    white-space: normal;
+  }
+
+  // ----- Types -----
+  &--primary {
+    background: $navy-600;
+    color: $surface-white;
+    &:hover { background: $navy-800; box-shadow: 0 8px 20px rgba(27, 39, 89, 0.28); }
+  }
+
+  &--primary-dark {
+    background: $navy-800;
+    color: $surface-white;
+    &:hover { background: $navy-600; box-shadow: 0 8px 20px rgba(27, 39, 89, 0.28); }
+  }
+
+  &--secondary {
+    background: transparent;
+    color: $navy-600;
+    border-color: $navy-600;
+    &:hover { background: $surface-brand-tint; }
+  }
+
+  &--light {
+    background: $surface-white;
+    border-color: $surface-white;
+    color: $text-primary;
+    &:hover { background: $surface-brand-tint; }
+  }
+
+  // Glass outline used on navy and over imagery
+  &--outline-dark {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: $surface-white;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    &:hover { background: rgba(255, 255, 255, 0.28); }
+  }
+}
+
+// Text link with arrow chip ("Explore …")
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  @include body(16px, $fw-semibold);
+  color: $navy-600;
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    background: $surface-brand-tint;
+    transition: transform $dur-base $ease-out, background-color $dur-fast;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover &__chip {
+      transform: translateX(4px);
+      background: $navy-100;
+    }
+  }
+}
+
+// Small text link with chevron
+.link-chevron {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  @include body(16px, $fw-medium);
+  color: $navy-600;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    transition: transform $dur-base $ease-out;
+  }
+
+  &--sm {
+    @include body(14px, $fw-semibold);
+    svg { width: 14px; height: 14px; }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover svg { transform: translateX(3px); }
+  }
+}
+
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

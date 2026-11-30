@@ -1,0 +1,86 @@
+@use '../abstracts' as *;
+
+html {
+  overflow-x: clip; // decorative watermarks may extend past the viewport
+  scroll-behavior: smooth;
+  scroll-padding-top: $header-height + 16px;
+}
+
+body {
+  overflow-x: clip;
+  @include body(16px);
+  color: $text-secondary;
+  background: $surface-white;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: $font-heading;
+  color: $text-primary;
+}
+
+.section-title {
+  @include section-title;
+}
+
+.lead {
+  @include lead;
+}
+
+.lead-xl {
+  color: $text-primary;
+  @include lead-xl;
+}
+
+.text-muted {
+  color: $text-muted;
+}
+
+strong {
+  font-weight: $fw-semibold;
+  color: $text-primary;
+}
+
+:focus-visible {
+  @include focus-ring;
+}
+
+::selection {
+  background: $navy-100;
+  color: $navy-800;
+}
+
+.sr-only {
+  @include sr-only;
+}
+
+.skip-link {
+  @include sr-only;
+  &:focus {
+    position: fixed !important;
+    top: 12px;
+    left: 12px;
+    width: auto;
+    height: auto;
+    clip: auto;
+    z-index: 1000;
+    padding: 12px 16px;
+    background: $navy-700;
+    color: $surface-white;
+    border-radius: $radius-sm;
+  }
+}
+
+// Inline painted backgrounds: small file on phones, full size from tablet up.
+// Inline paths are written relative to assets/css/ (e.g. url('../images/x.webp')):
+// browsers resolve a relative url() in a custom property against the stylesheet
+// that uses var(), not the page.
+[style*='--bg'] {
+  background-image: var(--bg-sm);
+  @include mq(tablet) { background-image: var(--bg); }
+}

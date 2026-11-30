@@ -1,0 +1,94 @@
+@use '../abstracts' as *;
+
+.container {
+  @include container;
+}
+
+main {
+  display: flow-root;
+  padding-top: $header-height-mobile;
+  padding-bottom: 56px;
+  @include mq(tablet) { padding-top: $header-height-tablet; padding-bottom: 80px; }
+  @include mq(desktop) { padding-top: $header-height; padding-bottom: 120px; }
+}
+
+// ---------- Vertical rhythm (from the Figma frames) ----------
+// Mobile 56 · tablet 80 between every section.
+// Desktop 120 between plain sections, 96 next to a boxed band and after a hero.
+.section {
+  margin-top: 56px;
+  @include mq(tablet) { margin-top: 80px; }
+  @include mq(desktop) { margin-top: 120px; }
+}
+
+@include mq(desktop) {
+  .section--band,
+  .section--band + .section,
+  .section--hero + .section {
+    margin-top: 96px;
+  }
+}
+
+.section--hero {
+  margin-top: 0;
+}
+
+// Section heading: title left, optional text/action right
+.section-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+
+  @include mq(desktop) {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 48px;
+    margin-bottom: 48px;
+  }
+
+  > p {
+    max-width: 592px;
+  }
+}
+
+// Heading column + text column (520 + 696 at desktop)
+.split {
+  display: grid;
+  gap: 16px;
+  @include mq(tablet) { grid-template-columns: 240px 1fr; gap: 40px; }
+  @include mq(desktop) {
+    grid-template-columns: minmax(0, 456fr) minmax(0, 696fr);
+    justify-content: space-between;
+    gap: 64px;
+    align-items: start;
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// Card grids (16px gutters, as in Figma)
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+
+  @include mq(tablet) {
+    &--2,
+    &--3,
+    &--5 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @include mq(desktop) {
+    &--3 { grid-template-columns: repeat(3, 1fr); }
+    &--5 { grid-template-columns: repeat(5, 1fr); }
+  }
+}

@@ -1,0 +1,139 @@
+@use '../abstracts' as *;
+
+// 548 + 588 split (Technology, Security, Infrastructure)
+.split--wide {
+  @include mq(desktop) {
+    grid-template-columns: minmax(0, 548fr) minmax(0, 588fr);
+    gap: 80px;
+  }
+}
+
+// Panel with white rows (icon or tick + text)
+.focus {
+  padding: 24px 16px 16px;
+  background: $surface-subtle;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  @include mq(tablet) { padding: 31px 24px 24px; }
+
+  &__label {
+    @include body(14px, $fw-medium);
+    color: $text-secondary;
+    padding-left: 8px;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 64px;
+    padding: 12px 20px;
+    border-radius: $radius-md;
+    background: $surface-white;
+    @include heading(16px, $fw-semibold);
+  }
+
+  &__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: $navy-600;
+    svg { width: 22px; height: 22px; }
+  }
+}
+
+// Learning list label (People page) reuses .focus__label without the panel
+.learning .focus__label { padding-left: 0; }
+
+// ---------- AI band ----------
+.ai-band__head {
+  display: grid;
+  gap: 16px;
+
+  @include mq(desktop) {
+    grid-template-columns: minmax(0, 484fr) minmax(0, 524fr);
+    gap: 144px;
+  }
+
+  .band__bar { margin-bottom: 18px; }
+
+  p { color: $navy-150; }
+  .lead-xl { color: $surface-white; }
+}
+
+.ai-band__cards {
+  margin-top: 32px;
+  @include mq(desktop) { margin-top: 62px; gap: 24px; }
+}
+
+.glass-card {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+  @include glass-dark($radius-lg);
+  color: $navy-150;
+  @include mq(desktop) { padding: 33px 32px; gap: 29px; }
+
+  p { max-width: 466px; }
+}
+
+// ---------- Quality ----------
+.section-head--split {
+  @include mq(desktop) {
+    display: grid;
+    grid-template-columns: 1fr 592px;
+    margin-bottom: 56px;
+  }
+}
+
+.grid--16 { gap: 16px; }
+
+.grid--5 {
+  @include mq(desktop) {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.card--sm {
+  @include mq(desktop) { padding: 28px 28px 35px; }
+  .card__top { margin-bottom: 15px; }
+}
+
+.band__note {
+  margin-top: 32px;
+  max-width: 800px;
+  @include mq(desktop) { margin-top: 50px; }
+}
+
+// ---------- Information security ----------
+.security {
+  align-items: flex-start;
+
+  .icon-tile--64 {
+    width: 64px;
+    height: 64px;
+    border-radius: $radius-md;
+    background: $navy-600;
+    color: $surface-white;
+    margin-bottom: 1px;
+    svg { width: 32px; height: 32px; }
+  }
+
+  &__lead { color: $text-primary; }
+}
+
+// ---------- Infrastructure ----------
+.infra {
+  --wm-size: 452px;
+  --wm-top: 134px;
+  --wm-left: -82px;
+
+  .tag-list { margin-block: 8px 2px; }
+}

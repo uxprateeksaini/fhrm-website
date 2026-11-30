@@ -1,0 +1,119 @@
+@use '../abstracts' as *;
+
+.strip-hero--legal {
+  .policy__date { align-self: flex-start; margin-top: 1px; }
+  .strip-hero__lead { @include mq(desktop) { max-width: 880px; } }
+}
+
+.policy {
+  display: grid;
+  gap: 32px;
+
+  @include mq(laptop) {
+    grid-template-columns: 300px 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  @include mq(desktop) {
+    grid-template-columns: minmax(0, 339fr) minmax(0, 797fr);
+    justify-content: space-between;
+    gap: 80px;
+  }
+
+  &__toc {
+    padding: 22px 16px 16px;
+    background: $surface-subtle;
+    border: 1px solid $border-default;
+    border-radius: $radius-lg;
+
+    @include mq(laptop) {
+      position: sticky;
+      top: $header-height + 24px;
+    }
+
+    h2 {
+      padding-left: 9px;
+      @include body(14px, $fw-semibold);
+      color: $text-primary;
+    }
+
+    ul {
+      display: flex;
+      flex-direction: column;
+      margin-top: 7px;
+    }
+
+    a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 8px 9px;
+      border-radius: $radius-sm;
+      border: 1px solid transparent;
+      @include body(14px, $fw-medium);
+      color: $text-secondary;
+      transition: background-color $dur-fast, color $dur-fast;
+
+      &:hover { color: $text-primary; }
+
+      &.is-active {
+        padding-left: 15px;
+        background: $surface-white;
+        border-color: $border-default;
+        color: $text-primary;
+        font-weight: $fw-semibold;
+
+        &::before {
+          content: '';
+          position: absolute;
+          left: -1px;
+          top: 5px;
+          width: 24px;
+          height: 6px;
+          background: $red;
+        }
+      }
+    }
+
+    @include mq-down(laptop) {
+      ul { max-height: 240px; overflow: auto; }
+    }
+  }
+
+  &__body {
+    section {
+      padding: 32px 0 44px;
+      border-top: 1px solid $border-default;
+      scroll-margin-top: $header-height + 24px;
+
+      h2 {
+        margin-bottom: 13px;
+        @include title-sm;
+      }
+
+      p + p { margin-top: 20px; }
+
+      strong { font-weight: $fw-semibold; }
+
+      a { color: $navy-600; text-decoration: underline; text-underline-offset: 2px; }
+    }
+  }
+
+  &__contact {
+    margin-top: 12px;
+    padding: 32px 24px !important;
+    border: 0 !important;
+    border-radius: $radius-lg;
+    background: $navy-800;
+    color: $navy-150;
+    @include mq(tablet) { padding: 40px !important; }
+
+    h2 { color: $surface-white !important; }
+
+    a { color: $surface-white !important; }
+
+    p + p { margin-top: 21px !important; }
+  }
+}

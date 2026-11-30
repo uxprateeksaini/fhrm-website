@@ -1,0 +1,130 @@
+@use '../abstracts' as *;
+
+// Floating "Back to top" button
+.back-to-top {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: $radius-md;
+  @include glass(0.85);
+  color: $navy-600;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity $dur-base $ease-out, transform $dur-base $ease-out, visibility $dur-base;
+
+  &.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  // scroll progress drawn around the button
+  &__ring {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    pointer-events: none;
+
+    rect {
+      fill: none;
+      stroke: $navy-600;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-dasharray: 100;
+      stroke-dashoffset: var(--progress, 100);
+    }
+  }
+
+  &.is-visible:hover {
+    transform: translateY(-2px);
+  }
+
+  @include mq(desktop) {
+    right: 32px;
+    bottom: 32px;
+  }
+}
+
+// Cookie banner
+.cookie-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 150;
+  display: none;
+  padding: 24px 20px;
+  border-radius: $radius-lg;
+  background: $navy-gradient;
+  box-shadow: 0 20px 48px rgba(20, 26, 51, 0.14);
+  color: $surface-white;
+
+  &.is-visible {
+    display: grid;
+    gap: 20px;
+  }
+
+  @include mq(laptop) {
+    left: 50%;
+    right: auto;
+    bottom: 24px;
+    width: min(1216px, calc(100% - 48px));
+    transform: translateX(-50%);
+    &.is-visible {
+      grid-template-columns: minmax(0, 560px) auto;
+      justify-content: space-between;
+      align-items: center;
+      gap: 32px;
+      padding: 34px 24px 34px 32px;
+    }
+  }
+
+  &__text {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    @include body(16px);
+
+    svg {
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      margin-top: 1px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    @include mq-down(tablet) {
+      flex-direction: column;
+      .btn { width: 100%; }
+    }
+  }
+}
+
+// Placeholder for client-supplied content (shown as plain text, as in Figma)
+.placeholder {
+  color: inherit;
+}

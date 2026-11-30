@@ -1,0 +1,287 @@
+@use '../abstracts' as *;
+
+// ---------- Shared inner-page pieces ----------
+.split__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.split__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  @include mq(desktop) { gap: 24px; }
+}
+
+// Large statement (Manrope 28/36 → 24/34)
+.statement {
+  @include heading(24px);
+  line-height: 34px;
+  @include mq(tablet) { font-size: 28px; line-height: 36px; }
+}
+
+.grid--24 {
+  @include mq(desktop) { gap: 24px; }
+}
+
+// Value / feature card: icon + number, title, text
+.card--value {
+  .card__top { margin-bottom: 16px; }
+  h3 { margin: 0; }
+}
+
+// Navy band title spacing
+.band__title {
+  margin-bottom: 24px;
+  @include mq(tablet) { margin-bottom: 32px; }
+  @include mq(desktop) { margin-bottom: 48px; }
+}
+
+.band .section-head {
+  @include mq(desktop) { margin-bottom: 48px; }
+}
+
+// Watermark inside a band
+.wm-in-band {
+  --wm-size: 339px;
+  --wm-top: 46px;
+  --wm-left: -12px;
+}
+
+// ---------- About ----------
+.journey {
+  --wm-size: 430px;
+  --wm-top: -66px;
+  --wm-left: -70px;
+
+  .split__body { @include mq(desktop) { gap: 32px; } }
+}
+
+.mv {
+  gap: 12px;
+  @include mq(tablet) { gap: 16px; align-items: start; }
+  @include mq(desktop) { gap: 24px; align-items: stretch; }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px;
+    border-radius: $radius-xl;
+    background: $surface-strong;
+    color: $text-primary;
+    @include mq(desktop) { padding: 48px; min-height: 405px; }
+
+    .icon-tile {
+      background: $navy-800;
+      color: $surface-white;
+    }
+
+    h3 {
+      margin-top: 16px;
+      @include title-lg;
+      @include mq(desktop) { margin-top: 24px; }
+    }
+
+    p {
+      margin-top: 16px;
+      @include lead-xl;
+      @include mq(desktop) { margin-top: 24px; }
+    }
+
+    &--navy {
+      background: $navy-600;
+      color: $surface-white;
+
+      h3 { color: $surface-white; }
+
+      .icon-tile {
+        background: $surface-white;
+        color: $navy-600;
+      }
+    }
+  }
+}
+
+// ---------- Leadership ----------
+.leaders {
+  --wm-size: 452px;
+  --wm-top: -202px;
+  --wm-right: -98px;
+
+  .section-title { margin-bottom: 24px; @include mq(desktop) { margin-bottom: 32px; } }
+}
+
+.leader-chips {
+  display: grid;
+  gap: 12px;
+  @include mq(tablet) { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @include mq(desktop) { grid-template-columns: repeat(3, 1fr); }
+}
+
+.leader-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 92px;
+  padding: 12px 16px 12px 12px;
+  background: $surface-white;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  box-shadow: $shadow-xs;
+  transition: border-color $dur-fast, box-shadow $dur-base $ease-out, transform $dur-base $ease-out;
+
+  &__avatar {
+    flex: 0 0 auto;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  &__text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__name {
+    @include body(16px, $fw-semibold);
+    color: $text-primary;
+  }
+
+  &__role {
+    @include body(14px);
+    color: $text-muted;
+  }
+
+  > svg {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    color: $text-muted;
+  }
+}
+
+.profiles {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 40px;
+  @include mq(desktop) { gap: 24px; margin-top: 48px; }
+}
+
+.profile {
+  display: grid;
+  gap: 20px;
+  padding: 20px;
+  background: $surface-subtle;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  scroll-margin-top: $header-height + 24px;
+
+  @include mq(tablet) {
+    gap: 24px;
+    padding: 24px;
+    border-radius: $radius-xl;
+  }
+
+  @include mq(desktop) {
+    grid-template-columns: 288px 1fr;
+    gap: 48px;
+    padding: 24px 56px 24px 24px;
+  }
+
+  &__photo {
+    border-radius: 20px;
+    overflow: hidden;
+    align-self: start;
+    background: $surface-strong;
+    @include mq(tablet) { width: 288px; }
+    @include mq(desktop) { width: auto; }
+
+    img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 288 / 360;
+      object-fit: cover;
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    @include mq(desktop) { padding: 24px 0 16px; }
+  }
+
+  &__head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid $border-default;
+    margin-bottom: -0px;
+
+    h3 {
+      @include title-lg;
+    }
+
+    > p {
+      @include body(16px, $fw-semibold);
+      color: $navy-600;
+    }
+  }
+
+  &__bio {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+// Leadership heading with phone-only toggle
+.profile__head {
+  .disclosure__trigger {
+    font: inherit;
+    color: inherit;
+    cursor: default;
+
+    svg {
+      display: none;
+    }
+
+    @include mq-down(tablet) {
+      cursor: pointer;
+
+      svg {
+        display: block;
+      }
+    }
+  }
+}
+
+
+// Phone: collapsed leader profiles become a compact row (64px photo + name)
+@include mq-down(tablet) {
+  .profile.is-collapsed {
+    grid-template-columns: 64px 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+
+    .profile__photo {
+      width: 64px;
+      height: 64px;
+      border-radius: $radius-sm;
+      img { height: 100%; aspect-ratio: auto; object-position: center 15%; }
+    }
+
+    .profile__head { padding-bottom: 0; border-bottom: 0; }
+  }
+
+  .profile__content { gap: 16px; }
+}

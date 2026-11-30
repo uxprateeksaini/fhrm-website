@@ -1,0 +1,158 @@
+@use '../abstracts' as *;
+
+// Image galleries (workplace 292×280, events 292×240)
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 32px;
+  @include mq(tablet) { grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; }
+  @include mq(desktop) { margin-top: 54px; }
+
+  li {
+    border-radius: $radius-md;
+    overflow: hidden;
+    background: $surface-strong;
+    @include mq(tablet) { border-radius: $radius-lg; }
+  }
+
+  img {
+    width: 100%;
+    height: 162px;
+    object-fit: cover;
+    @include mq(tablet) { height: 153px; }
+    @include mq(desktop) { height: 280px; }
+  }
+
+  &--events img {
+    height: 129px;
+    @include mq(tablet) { height: 122px; }
+    @include mq(desktop) { height: 240px; }
+  }
+}
+
+// Numbered list with dividers (Learning & Professional Development)
+.learning {
+  --wm-size: 430px;
+  --wm-top: 97px;
+  --wm-left: -70px;
+}
+
+.numbered {
+  margin-top: 16px;
+  border-bottom: 1px solid $border-default;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    padding: 19px 0 20px;
+    border-top: 1px solid $border-default;
+    @include heading(18px, $fw-semibold);
+    @include mq(tablet) { font-size: 20px; line-height: 28px; }
+
+    span {
+      flex: 0 0 auto;
+      width: 16px;
+      @include body(14px, $fw-medium);
+      color: $text-muted;
+    }
+  }
+}
+
+// Well-being cards (icon + title)
+.wellbeing {
+  margin-top: 32px;
+  @include mq(desktop) { margin-top: 59px; }
+}
+
+.wb-card {
+  @include mq(desktop) { min-height: 224px; }
+
+  .icon-tile--48 {
+    width: 48px;
+    height: 48px;
+    svg { width: 24px; height: 24px; }
+  }
+
+  h3 { margin-top: 15px; }
+}
+
+// Rewards & Recognition (image + text)
+.rewards {
+  --wm-size: 475px;
+  --wm-top: -55px;
+  --wm-right: -95px;
+  display: grid;
+  gap: 24px;
+
+  @include mq(tablet) { gap: 32px; }
+  @include mq(desktop) {
+    grid-template-columns: minmax(0, 588fr) minmax(0, 548fr);
+    justify-content: space-between;
+    align-items: center;
+    gap: 80px;
+  }
+
+  &__image img {
+    width: 100%;
+    height: 238px;
+    object-fit: cover;
+    border-radius: $radius-lg;
+    @include mq(tablet) { height: 420px; }
+    @include mq(desktop) { height: 400px; }
+  }
+}
+
+// Events band
+.events {
+  &__lead { color: $surface-white !important; }
+
+  .gallery { @include mq(desktop) { margin-top: 54px; } }
+
+  &__link {
+    margin-top: 32px;
+    @include body(16px, $fw-semibold);
+    & { color: $navy-200; }
+    @include mq(desktop) { margin-top: 50px; }
+  }
+}
+
+// Testimonials
+.stories {
+  @include mq(desktop) { margin-top: 50px; }
+}
+
+.story {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  min-height: 200px;
+  padding: 28px;
+  background: $surface-white;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  @include mq(desktop) { min-height: 260px; padding: 30px 28px 28px; }
+
+  blockquote {
+    color: $text-primary;
+  }
+
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    @include body(14px);
+    color: $text-secondary;
+
+    img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 20%;
+    }
+  }
+}

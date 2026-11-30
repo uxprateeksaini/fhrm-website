@@ -1,0 +1,199 @@
+@use 'sass:map';
+@use 'variables' as *;
+
+// ---------- Media queries (mobile-first) ----------
+// @include mq(tablet) { ... }   => min-width: 768px
+@mixin mq($bp) {
+  $value: map.get($breakpoints, $bp);
+  @if $value == null {
+    @error "Unknown breakpoint `#{$bp}`.";
+  }
+  @media (min-width: $value) {
+    @content;
+  }
+}
+
+// @include mq-down(tablet) { ... }   => max-width: 767.98px
+@mixin mq-down($bp) {
+  $value: map.get($breakpoints, $bp);
+  @media (max-width: ($value - 0.02px)) {
+    @content;
+  }
+}
+
+// ---------- Spacing helper ----------
+@function space($key) {
+  @return map.get($space, $key);
+}
+
+// ---------- Typography presets (exact Figma text styles) ----------
+// Manrope headings: size/line-height pairs from the Figma file
+@function heading-lh($size) {
+  @if $size >= 160px { @return 1; }
+  @if $size >= 120px { @return 160px; }
+  @if $size >= 88px { @return 160px; }
+  @if $size == 64px { @return 72px; }
+  @if $size == 56px { @return 64px; }
+  @if $size == 48px { @return 56px; }
+  @if $size == 40px { @return 48px; }
+  @if $size == 32px { @return 40px; }
+  @if $size == 28px { @return 36px; }
+  @if $size == 24px { @return 32px; }
+  @if $size == 20px { @return 28px; }
+  @if $size == 18px { @return 26px; }
+  @return 24px;
+}
+
+@mixin heading($size, $weight: $fw-medium) {
+  font-family: $font-heading;
+  font-size: $size;
+  font-weight: $weight;
+  line-height: heading-lh($size);
+  @if $size >= 40px {
+    letter-spacing: -0.03em;
+  } @else if $size >= 24px {
+    letter-spacing: -0.02em;
+  } @else {
+    letter-spacing: 0;
+  }
+  color: $text-primary;
+}
+
+// Inter body text: 20/32, 18/28, 16/24, 14/20
+@mixin body($size: 16px, $weight: $fw-regular) {
+  font-family: $font-body;
+  font-size: $size;
+  font-weight: $weight;
+  @if $size >= 20px {
+    line-height: 32px;
+  } @else if $size >= 18px {
+    line-height: 28px;
+  } @else if $size >= 16px {
+    line-height: 24px;
+  } @else {
+    line-height: 20px;
+  }
+}
+
+// Responsive scales (desktop → tablet → mobile, from the Figma frames)
+@mixin page-title {        // 56 → 48 → 32
+  @include heading(32px);
+  @include mq(tablet) { font-size: 48px; line-height: 56px; letter-spacing: -0.03em; }
+  @include mq(desktop) { font-size: 56px; line-height: 64px; }
+}
+
+@mixin section-title {     // 40 → 32 → 28
+  @include heading(28px);
+  @include mq(tablet) { font-size: 32px; line-height: 40px; }
+  @include mq(desktop) { font-size: 40px; line-height: 48px; letter-spacing: -0.03em; }
+}
+
+@mixin title-lg {          // 32 → 28 → 24 (Medium)
+  @include heading(24px);
+  line-height: 34px;
+  @include mq(tablet) { font-size: 28px; line-height: 36px; }
+  @include mq(desktop) { font-size: 32px; line-height: 40px; }
+}
+
+@mixin title-md {          // 28 → 28 → 24 (SemiBold)
+  @include heading(24px, $fw-semibold);
+  @include mq(tablet) { font-size: 28px; line-height: 36px; }
+}
+
+@mixin title-sm {          // 24 → 24 → 20 (SemiBold)
+  @include heading(20px, $fw-semibold);
+  @include mq(tablet) { font-size: 24px; line-height: 32px; letter-spacing: -0.02em; }
+}
+
+@mixin lead-xl {           // 20/32 → 20/32 → 18/28
+  @include body(18px);
+  @include mq(tablet) { font-size: 20px; line-height: 32px; }
+}
+
+@mixin lead {              // 18/28 → 18/28 → 16/24
+  @include body(16px);
+  @include mq(tablet) { font-size: 18px; line-height: 28px; }
+}
+
+// ---------- Layout helpers ----------
+@mixin container($width: $container) {
+  width: 100%;
+  max-width: $width + ($gutter-desktop * 2);
+  margin-inline: auto;
+  padding-inline: $gutter-mobile;
+  @include mq(tablet) { padding-inline: $gutter-tablet; }
+  @include mq(desktop) { padding-inline: $gutter-desktop; }
+}
+
+// Grey / navy inset band (1360 wide at 1440, 40px side margin)
+@mixin band($bg: $surface-subtle, $border: $border-default) {
+  max-width: $container-band;
+  margin-inline: $band-inset-mobile;
+  border-radius: $radius-lg;
+  // Pass null to skip the shorthand (it would reset an inline --bg image)
+  @if $bg {
+    background: $bg;
+  }
+  @if $border {
+    border: 1px solid $border;
+  }
+  padding: 32px 20px;
+  @include mq(tablet) {
+    margin-inline: $band-inset-tablet;
+    padding: 48px 40px;
+  }
+  @include mq(desktop) {
+    margin-inline: 40px;
+    border-radius: $radius-2xl;
+    padding: 64px 72px;
+  }
+  @include mq(wide) {
+    margin-inline: auto;
+  }
+}
+
+// Card surface
+@mixin card {
+  background: $surface-white;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+}
+
+// Liquid glass (Figma: white 74%→46% fill, white→35% stroke, blur 28)
+@mixin glass($from: 0.74, $to: 0.46, $blur: 28px) {
+  background: linear-gradient(135deg, rgba(255, 255, 255, $from) 0%, rgba(255, 255, 255, $to) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur($blur) saturate(150%);
+  -webkit-backdrop-filter: blur($blur) saturate(150%);
+}
+
+// Glass on navy (white 18%→5%, stroke 50%→8%, blur 24)
+@mixin glass-dark($radius: $radius-md) {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: $radius;
+}
+
+// Visible keyboard focus
+@mixin focus-ring($color: $navy-600) {
+  outline: 2px solid $color;
+  outline-offset: 3px;
+}
+
+// Visually hidden but readable by screen readers
+@mixin sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

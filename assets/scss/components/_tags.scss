@@ -1,0 +1,85 @@
+@use '../abstracts' as *;
+
+// Eyebrow: label pill with the four-square brand mark.
+// White version (in page) and glass version (over hero imagery).
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 7px 16px 7px 14px;
+  max-width: 100%;
+  border-radius: 18px;
+  background: $surface-white;
+  border: 1px solid $border-default;
+  @include body(14px, $fw-medium);
+  color: $text-secondary;
+
+  &--lg {
+    min-height: 38px;
+    padding-block: 8px;
+  }
+
+  &--glass {
+    @include glass(0.8, 0.55);
+    border-color: rgba(255, 255, 255, 0.85);
+  }
+
+  &--hero {
+    min-height: 42px;
+    padding: 10px 16px 10px 14px;
+    border-radius: 20px;
+  }
+}
+
+// Four squares from the H–R junction of the FHRM logo
+.brand-mark {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 4px);
+  gap: 2px;
+  flex: 0 0 auto;
+
+  span {
+    width: 4px;
+    height: 4px;
+    background: $navy-600;
+
+    &:first-child {
+      background: $red;
+    }
+  }
+}
+
+// Red brand bar (top stroke of the F)
+.brand-bar {
+  display: block;
+  width: 24px;
+  height: 6px;
+  background: $red;
+}
+
+// Figma "Tag" component: 38 high, radius 19, subtle surface, no border
+.tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 9px 16px;
+  border-radius: 19px;
+  background: $surface-subtle;
+  @include body(14px, $fw-medium);
+  color: $text-primary;
+
+  // Glass chip on navy
+  &--glass {
+    min-height: 42px;
+    padding: 11px 20px;
+    @include glass-dark($radius-sm);
+    color: $surface-white;
+  }
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

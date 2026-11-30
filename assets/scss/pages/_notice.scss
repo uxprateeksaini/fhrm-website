@@ -1,0 +1,113 @@
+@use '../abstracts' as *;
+
+// ---------- 404 ----------
+.notice-404 {
+  padding-top: 24px;
+  @include mq(desktop) { padding-top: 64px; }
+
+  &__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 56px 20px;
+    border-radius: $radius-lg;
+    overflow: hidden;
+    text-align: center;
+    background: url('../images/footer-scene-sm.webp') center 70% / cover no-repeat;
+    @include mq(tablet) { background-image: url('../images/footer-scene.webp'); }
+    @include mq(tablet) { padding: 64px 40px; border-radius: $radius-xl; }
+    @include mq(desktop) { min-height: 564px; padding: 72px; }
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.82) 50%, rgba(255, 255, 255, 0.35) 100%);
+    }
+
+    > * { position: relative; }
+
+    h1 {
+      margin-top: 25px;
+      @include section-title;
+    }
+
+    > p:not(.notice-404__code) {
+      max-width: 640px;
+      margin-top: 23px;
+      color: $text-primary;
+      @include lead;
+    }
+
+    .btn-group {
+      justify-content: center;
+      margin-top: 34px;
+    }
+  }
+
+  &__code {
+    @include heading(88px, $fw-bold);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    @include mq(tablet) { font-size: 120px; }
+    @include mq(desktop) { font-size: 160px; }
+  }
+}
+
+// ---------- Application confirmation ----------
+.confirm {
+  padding-top: 40px;
+  @include mq(desktop) { padding-top: 96px; }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 640px;
+    margin-inline: auto;
+    padding: 40px 24px;
+    text-align: center;
+    background: $surface-white;
+    border: 1px solid $border-default;
+    border-radius: $radius-xl;
+    box-shadow: $shadow-modal;
+    @include mq(tablet) { padding: 56px 64px; }
+
+    h1 {
+      max-width: 440px;
+      margin-top: 32px;
+      @include title-lg;
+    }
+
+    p {
+      max-width: 480px;
+      margin-top: 16px;
+    }
+
+    .btn { margin-top: 32px; }
+  }
+
+  &__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 88px;
+    border-radius: 44px;
+    background: $surface-brand-tint;
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 28px;
+      background: $navy-600;
+      color: $surface-white;
+    }
+
+    svg { width: 28px; height: 28px; stroke-width: 2.25; }
+  }
+}

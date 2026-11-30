@@ -1,0 +1,123 @@
+// =============================================================
+// FHRM — Design tokens
+// Mirrors the local styles in the Figma file "Website" (FHRM/…)
+// =============================================================
+
+// ---------- Colour ----------
+// Surfaces
+$surface-white:      #FFFFFF;
+$surface-subtle:     #F4F6FA;
+$surface-strong:     #E8ECF4;
+$surface-brand-tint: #E9EEFB;
+
+// Borders
+$border-subtle:  #EDF0F6;
+$border-default: #E2E6EF;
+$border-input:   #76829A;
+
+// Brand navy
+$navy-800: #1B2759;
+$navy-700: #243168;
+$navy-600: #253575;
+$navy-550: #2E4089;
+$navy-500: #3A4E9E;
+$navy-200: #B9C3F0;
+$navy-175: #C2CBEE;
+$navy-150: #CBD1EA;
+$navy-125: #D3D8EE;
+$navy-100: #DADFF2;
+
+// Accent
+$red:     #EE1D25;
+$red-700: #C4161C;
+
+// Text
+$text-primary:   #141B33;
+$text-secondary: #47506A;
+$text-muted:     #636C85;
+
+// Navy band gradient (dark sections)
+$navy-gradient: linear-gradient(127deg, $navy-800 0%, #2B3C85 100%);
+
+// ---------- Typography ----------
+$font-heading: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$font-body:    'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+$fw-regular:  400;
+$fw-medium:   500;
+$fw-semibold: 600;
+$fw-bold:     700;
+
+// ---------- Spacing (8-point scale, even numbers only) ----------
+$space: (
+  0: 0,
+  1: 4px,
+  2: 8px,
+  3: 12px,
+  4: 16px,
+  5: 20px,
+  6: 24px,
+  7: 28px,
+  8: 32px,
+  10: 40px,
+  12: 48px,
+  14: 56px,
+  16: 64px,
+  18: 72px,
+  20: 80px,
+  24: 96px,
+  30: 120px
+);
+
+// Section rhythm
+$section-gap:       120px; // between plain sections
+$section-gap-band:  96px;  // next to a band / after a hero
+
+// ---------- Radius (Apple-style, use with smoothing fallback) ----------
+$radius-sm:  12px;
+$radius-md:  16px;
+$radius-lg:  24px;
+$radius-xl:  28px;
+$radius-2xl: 32px;
+$radius-pill: 999px;
+
+// ---------- Layout ----------
+$container:        1216px; // content width
+$container-band:   1360px; // grey / navy band width
+$gutter-desktop:   112px;
+$gutter-tablet:    40px;
+$gutter-mobile:    20px;
+$band-inset-mobile: 12px;
+$band-inset-tablet: 24px;
+
+$header-height:        80px;
+$header-height-tablet: 72px;
+$header-height-mobile: 64px;
+
+// ---------- Breakpoints ----------
+$breakpoints: (
+  mobile:  480px,
+  tablet:  768px,
+  laptop:  1024px,
+  desktop: 1280px,
+  wide:    1440px
+);
+
+// ---------- Elevation ----------
+$shadow-xs:    0 2px 8px rgba(20, 28, 51, 0.05);   // stat cards, leader chips
+$shadow-card:  0 4px 16px rgba(20, 26, 51, 0.05);  // content cards
+$shadow-lg:    0 8px 24px rgba(20, 26, 51, 0.06);  // service cards
+$shadow-float: 0 12px 32px rgba(20, 26, 51, 0.14); // glass chips over imagery
+$shadow-glass: 0 16px 40px rgba(20, 26, 51, 0.18); // large glass card
+$shadow-modal: 0 16px 40px rgba(20, 26, 51, 0.08); // confirmation card
+
+// ---------- Motion ----------
+$ease-out:  cubic-bezier(0.22, 1, 0.36, 1);
+$dur-fast:  160ms;
+$dur-base:  240ms;
+$dur-slow:  600ms;
+
+// ---------- Controls ----------
+$btn-height-lg: 48px;
+$btn-height-md: 44px;
+$input-height:  48px;

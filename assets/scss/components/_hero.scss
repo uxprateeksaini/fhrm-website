@@ -1,0 +1,284 @@
+@use '../abstracts' as *;
+
+// ---------------------------------------------------------------
+// Home hero: text (560) + painting (592 × 620) at desktop
+// ---------------------------------------------------------------
+.home-hero {
+  display: grid;
+  gap: 32px;
+  @include container;
+
+  @include mq(desktop) {
+    grid-template-columns: minmax(0, 560fr) minmax(0, 592fr);
+    justify-content: space-between;
+    align-items: center;
+    gap: 64px;
+    padding-top: 56px;
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+
+    .eyebrow { margin-bottom: -8px; }
+    @include mq(tablet) { .eyebrow { margin-bottom: 0; } }
+  }
+
+  &__title {
+    @include page-title;
+  }
+
+  &__lead {
+    @include lead;
+  }
+
+  &__image {
+    position: relative;
+    height: 320px;
+    border-radius: $radius-lg - 4px;
+    overflow: hidden;
+    background: url('../images/hero-careers-sm.webp') center / cover no-repeat;
+    @include mq(tablet) { background-image: url('../images/hero-careers.webp'); }
+
+    @include mq(tablet) { height: 420px; }
+    @include mq(desktop) {
+      height: 620px;
+      border-radius: $radius-xl;
+      background-position: center;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0;
+        height: 300px;
+        background: linear-gradient(180deg, rgba(27, 39, 89, 0) 0%, rgba(27, 39, 89, 0.22) 50%, rgba(27, 39, 89, 0.45) 100%);
+      }
+    }
+  }
+
+  // Glass stat card (desktop only, as in Figma)
+  &__stat {
+    display: none;
+
+    @include mq(desktop) {
+      position: absolute;
+      z-index: 1;
+      left: 32px;
+      bottom: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      white-space: nowrap;
+      padding: 20px 28px 20px 24px;
+      border-radius: $radius-md;
+      @include glass;
+      box-shadow: $shadow-float, inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+      strong {
+        @include heading(40px);
+      }
+
+      > span {
+        @include body(14px, $fw-medium);
+        color: $text-secondary;
+      }
+    }
+  }
+}
+
+// Red "+" after a stat number
+.plus {
+  color: $red;
+}
+
+// Check list in the home hero (24px tint badges)
+.check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 4px;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    @include body(16px, $fw-medium);
+    color: $text-primary;
+  }
+}
+
+.check-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: $surface-brand-tint;
+  color: $navy-600;
+
+  svg {
+    width: 12px;
+    height: 12px;
+    stroke-width: 2.5;
+  }
+
+  // On navy
+  &--dark {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: $surface-white;
+  }
+}
+
+// ---------------------------------------------------------------
+// Inner hero: full-bleed painting (420 / 300 / 200) fading to white,
+// centred text block overlapping it
+// ---------------------------------------------------------------
+.hero {
+  position: relative;
+  text-align: center;
+
+  &__image {
+    height: 200px;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+
+    @include mq(tablet) { height: 300px; }
+    @include mq(desktop) { height: 420px; }
+
+    @include mq(desktop) {
+      &::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0;
+        height: 72%;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.6) 40%, #fff 80%, #fff 100%);
+      }
+    }
+  }
+
+  &__content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    max-width: 1040px + ($gutter-mobile * 2);
+    margin: 56px auto 0;
+    padding-inline: $gutter-mobile;
+
+    @include mq(tablet) {
+      margin-top: 80px;
+      padding-inline: $gutter-tablet;
+    }
+
+    @include mq(desktop) {
+      gap: 24px;
+      margin-top: -200px;
+    }
+
+    .eyebrow--hero {
+      @include mq-down(desktop) {
+        min-height: 46px;
+        padding: 12px 16px;
+        gap: 8px;
+      }
+    }
+  }
+
+  &__title {
+    @include page-title;
+  }
+
+  &__lead {
+    color: $text-primary;
+    max-width: 760px;
+    @include lead;
+  }
+
+  &__text {
+    max-width: 720px;
+  }
+}
+
+// ---------------------------------------------------------------
+// Strip hero: 300 painting under a white veil, text left aligned
+// (service pages, careers, contact, legal)
+// ---------------------------------------------------------------
+.strip-hero {
+  position: relative;
+  isolation: isolate;
+
+  &__bg {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 200px;
+    background-size: cover;
+    background-position: center;
+    @include mq(tablet) { height: 300px; }
+
+    // white veil (50%) plus a fade into the page
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.5) 50%, #fff 100%),
+        rgba(255, 255, 255, 0.5);
+    }
+  }
+
+  &__inner {
+    display: grid;
+    gap: 32px;
+    padding-top: 40px;
+    @include container;
+
+    @include mq(tablet) { padding-top: 56px; }
+    @include mq(desktop) {
+      grid-template-columns: minmax(0, 683fr) minmax(0, 469fr);
+      justify-content: space-between;
+      align-items: center;
+      gap: 64px;
+      padding-top: 63px;
+    }
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+
+    .eyebrow { margin-bottom: 0; }
+    @include mq(desktop) {
+      .eyebrow { margin-bottom: 6px; }
+    }
+  }
+
+  &__title {
+    @include page-title;
+  }
+
+  &__lead {
+    color: $text-primary;
+    @include lead-xl;
+  }
+
+  &--plain &__inner {
+    @include mq(desktop) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &--plain &__text {
+    @include mq(desktop) { max-width: 880px; }
+  }
+}

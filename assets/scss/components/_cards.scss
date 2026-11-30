@@ -1,0 +1,188 @@
+@use '../abstracts' as *;
+
+// Base white card (Figma: white, #E2E6EF stroke, radius 24, shadow 0 4 16 / 5%)
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  background: $surface-white;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  @include mq(tablet) { padding: 32px 28px; }
+  @include mq(desktop) { padding: 32px 32px 36px; }
+
+  &__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  &__num {
+    @include body(14px, $fw-medium);
+    color: $text-muted;
+    margin-top: 10px;
+  }
+
+  h3 {
+    @include title-sm;
+  }
+
+  &--sm h3 {
+    @include heading(20px, $fw-semibold);
+  }
+
+  p {
+    margin-top: 12px;
+  }
+
+  &--sm p {
+    margin-top: 8px;
+  }
+}
+
+// Square icon tile (Lucide icons)
+.icon-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: $radius-sm;
+  background: $surface-brand-tint;
+  color: $navy-600;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &--44 { width: 44px; height: 44px; }
+
+  &--52 {
+    width: 52px;
+    height: 52px;
+    border-radius: $radius-md;
+    background: $surface-white;
+    svg { width: 24px; height: 24px; }
+  }
+
+  &--56 {
+    width: 56px;
+    height: 56px;
+    border-radius: $radius-md;
+    svg { width: 28px; height: 28px; }
+  }
+
+}
+
+// Stat card (FHRM at a Glance)
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 24px 24px 24px;
+  background: $surface-white;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-xs;
+  @include mq(desktop) { padding: 24px 28px 28px; }
+
+  &__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  &__value {
+    @include heading(40px);
+    @include mq(tablet) { font-size: 48px; line-height: 56px; }
+    @include mq(desktop) { font-size: 64px; line-height: 72px; }
+
+    &.is-placeholder { color: $text-muted; }
+  }
+
+  &__label {
+    @include body(16px);
+    color: $text-secondary;
+  }
+}
+
+// Org card (Healthcare organizations we support)
+.org-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 20px;
+  background: $surface-subtle;
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  @include body(16px, $fw-medium);
+  color: $text-primary;
+
+  svg {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    color: $text-muted;
+  }
+
+  // Larger version on the Services overview
+  &--lg {
+    min-height: 98px;
+    padding: 20px 24px 20px 22px;
+    gap: 10px;
+    @include heading(18px, $fw-semibold);
+  }
+}
+
+// Tick list on navy bands (1px dividers, 24px glass badges)
+.ticks {
+  display: grid;
+  column-gap: 32px;
+  row-gap: 24px;
+  @include mq(desktop) { row-gap: 0; column-gap: 48px; }
+
+  &--2col {
+    @include mq(tablet) { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: $surface-white;
+    @include body(16px, $fw-medium);
+    @include mq(tablet) { font-size: 18px; line-height: 28px; }
+    @include mq(desktop) {
+      padding: 24px 0 23px;
+      border-top: 1px solid #34417c;
+      > span:last-child { max-width: 480px; }
+    }
+
+    .check-badge { margin-top: 2px; }
+  }
+
+  // the last row carries no bottom padding (Figma)
+  @include mq(desktop) {
+    li:last-child,
+    &--2col li:nth-last-child(2):nth-child(odd) { padding-bottom: 0; }
+  }
+}
+
+// Image tile
+.media {
+  border-radius: $radius-lg;
+  overflow: hidden;
+  background: $surface-strong;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}

@@ -1,0 +1,30 @@
+@use '../abstracts' as *;
+
+// Home "Our Service Capabilities" — tabs on desktop, accordion on mobile/tablet
+.disclosure {
+  &__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    text-align: left;
+
+    svg {
+      flex: 0 0 auto;
+      width: 20px;
+      height: 20px;
+      color: $navy-600;
+      transition: transform $dur-base $ease-out;
+    }
+
+    &[aria-expanded='true'] svg {
+      transform: rotate(180deg);
+    }
+  }
+
+  &__panel[hidden] {
+    display: none;
+  }
+}

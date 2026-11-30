@@ -1,0 +1,288 @@
+@use '../abstracts' as *;
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  height: $header-height-mobile;
+  @include glass(0.82);
+  border-width: 0 0 1px 0;
+  border-color: $border-default;
+  border-radius: 0;
+  box-shadow: none;
+  transition: box-shadow $dur-base $ease-out;
+
+  @include mq(tablet) { height: $header-height-tablet; }
+  @include mq(desktop) { height: $header-height; }
+
+  &.is-scrolled {
+    box-shadow: 0 6px 24px rgba(20, 27, 51, 0.08);
+  }
+
+  &__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 24px;
+    @include container;
+    @include mq(desktop) { gap: 42px; }
+  }
+
+  &__logo img {
+    height: 34px;
+    width: auto;
+    @include mq(desktop) { height: 40px; }
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  &__cta {
+    display: none !important;
+    @include mq(tablet) { display: inline-flex !important; }
+  }
+}
+
+// ---------- Desktop navigation ----------
+.nav {
+  display: none;
+
+  @include mq(desktop) {
+    display: block;
+  }
+
+  &__list {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  &__item {
+    position: relative;
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding-inline: 12px;
+    border-radius: $radius-sm;
+    @include body(14px, $fw-medium);
+    color: $text-primary;
+    transition: color $dur-fast, background $dur-fast;
+
+    &:hover,
+    &[aria-expanded='true'] {
+      color: $navy-600;
+      background: $surface-subtle;
+    }
+
+
+
+    svg {
+      width: 14px;
+      height: 14px;
+      transition: transform $dur-base $ease-out;
+    }
+
+    &[aria-expanded='true'] svg {
+      transform: rotate(180deg);
+    }
+  }
+
+  // Dropdown — anchored under its own trigger so its source is obvious
+  &__menu {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    min-width: 320px;
+    padding: 8px;
+    @include card;
+    box-shadow: $shadow-float;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity $dur-base $ease-out, transform $dur-base $ease-out, visibility $dur-base;
+
+    &::before {
+      // little pointer back to the trigger
+      content: '';
+      position: absolute;
+      top: -7px;
+      left: 28px;
+      width: 12px;
+      height: 12px;
+      background: $surface-white;
+      border-left: 1px solid $border-default;
+      border-top: 1px solid $border-default;
+      transform: rotate(45deg);
+    }
+
+    &.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: $radius-sm;
+      @include body(15px, $fw-medium);
+      color: $text-primary;
+
+      &:hover {
+        background: $surface-subtle;
+        color: $navy-600;
+      }
+    }
+  }
+}
+
+// ---------- Mobile / tablet menu ----------
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: $radius-sm;
+  background: $surface-subtle;
+  border: 1px solid $border-default;
+  color: $navy-600;
+
+  @include mq(desktop) {
+    display: none;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  background: $surface-white;
+  // clip-path (not transform) so the closed panel never widens the page
+  clip-path: inset(0 0 0 100%);
+  visibility: hidden;
+  transition: clip-path 320ms $ease-out, visibility 0s linear 320ms;
+
+  &.is-open {
+    clip-path: inset(0);
+    visibility: visible;
+    transition: clip-path 320ms $ease-out, visibility 0s;
+  }
+
+  @include mq(desktop) {
+    display: none;
+  }
+
+  &__head {
+    flex: 0 0 auto;
+    height: $header-height-mobile;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid $border-default;
+    @include container;
+    @include mq(tablet) { height: $header-height-tablet; }
+
+    img { height: 34px; width: auto; }
+  }
+
+  &__body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding-block: 8px 24px;
+    @include container;
+  }
+
+  &__link,
+  &__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 56px;
+    padding-block: 16px;
+    border-bottom: 1px solid $border-subtle;
+    @include body(18px, $fw-medium);
+    color: $text-primary;
+    text-align: left;
+
+    &[aria-current='page'] { color: $navy-600; }
+
+    svg {
+      width: 20px;
+      height: 20px;
+      color: $text-secondary;
+      transition: transform $dur-base $ease-out;
+    }
+  }
+
+  &__toggle[aria-expanded='true'] {
+    border-bottom: 0;
+    svg { transform: rotate(180deg); }
+  }
+
+  &__sub {
+    display: none;
+    padding: 8px 16px;
+    margin-bottom: 8px;
+    border-radius: $radius-md;
+    background: $surface-subtle;
+
+    &.is-open { display: block; }
+
+    a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding-block: 12px;
+      @include body(16px);
+      color: $text-secondary;
+    }
+  }
+
+  &__foot {
+    flex: 0 0 auto;
+    padding-block: 16px 24px;
+    @include container;
+
+    .btn { width: 100%; }
+  }
+}
+
+body.menu-open {
+  overflow: hidden;
+}
+
+.nav__menu--wide {
+  min-width: 420px;
+
+  a strong {
+    font-weight: $fw-semibold;
+  }
+
+  .text-muted {
+    font-size: 13px;
+    font-weight: $fw-regular;
+    line-height: 1.4;
+  }
+}
+

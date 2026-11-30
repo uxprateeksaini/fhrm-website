@@ -1,0 +1,168 @@
+@use '../abstracts' as *;
+
+// Figma "Footer": subtle surface, painted scene underneath.
+.site-footer {
+  position: relative;
+  background: $surface-subtle;
+  color: $text-secondary;
+  @include body(14px);
+  overflow: hidden;
+
+  a {
+    transition: color $dur-fast;
+    &:hover { color: $navy-600; }
+  }
+
+  &__inner {
+    position: relative;
+    z-index: 1;
+    padding-top: 48px;
+    @include container;
+    @include mq(desktop) { padding-top: 94px; }
+  }
+
+  &__top {
+    display: grid;
+    gap: 32px;
+
+    @include mq(tablet) {
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 0;
+      row-gap: 32px;
+    }
+
+    @include mq(desktop) {
+      grid-template-columns: minmax(0, 318fr) minmax(0, 250fr) minmax(0, 260fr) minmax(0, 220fr);
+      column-gap: 56px;
+    }
+  }
+
+  &__brand {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    @include mq(tablet) { grid-column: 1 / -1; }
+    @include mq(desktop) { grid-column: auto; gap: 22px; }
+
+    img {
+      width: 170px;
+      height: 44px;
+    }
+
+    p {
+      max-width: 666px;
+      @include mq(desktop) { min-height: 100px; }
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+    @include mq(desktop) { margin-top: 38px; }
+  }
+
+  &__social {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding-inline: 18px;
+    border-radius: $radius-sm;
+    background: $surface-white;
+    @include body(14px, $fw-medium);
+    color: $text-primary;
+    transition: box-shadow $dur-base $ease-out, transform $dur-base $ease-out;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  &__col {
+    h2 {
+      @include body(14px, $fw-medium);
+      color: $text-muted;
+      margin-bottom: 16px;
+    }
+
+    ul {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    a,
+    span {
+      color: $text-primary;
+    }
+
+    @include mq(tablet) { padding-right: 24px; }
+    @include mq(desktop) { padding-right: 0; }
+  }
+
+  &__contact {
+    li { color: $text-primary; }
+    address { font-style: normal; }
+    .site-footer__email {
+      font-weight: $fw-medium;
+      color: $navy-600;
+    }
+  }
+
+  &__bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-top: 32px;
+    padding-bottom: 32px;
+
+    @include mq(tablet) {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      row-gap: 32px;
+      > p { grid-column: 1 / -1; }
+    }
+
+    @include mq(desktop) {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 47px;
+      padding-top: 32px;
+      border-top: 1px solid $border-default;
+      padding-bottom: 0;
+    }
+
+    ul {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      @include mq(tablet) { display: contents; }
+      @include mq(desktop) { display: flex; flex-direction: row; gap: 24px; }
+    }
+  }
+
+  // Painted scene (480 at 1440, 300 tablet, 200 phone)
+  &__scene {
+    height: 200px;
+    background: url('../images/footer-scene-sm.webp') center 60% / cover no-repeat;
+    @include mq(tablet) { background-image: url('../images/footer-scene.webp'); }
+    @include mq(tablet) { height: 300px; }
+    @include mq(desktop) {
+      height: 480px;
+      margin-top: -90px;
+      position: relative;
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto;
+        height: 260px;
+        background: linear-gradient(180deg, $surface-subtle 0%, rgba(244, 246, 250, 0.9) 35%, rgba(244, 246, 250, 0) 100%);
+      }
+    }
+  }
+}

@@ -1,0 +1,226 @@
+@use '../abstracts' as *;
+
+// ---------- Services overview: service cards ----------
+.svc-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.svc-card {
+  display: grid;
+  padding: 16px;
+  background: $surface-white;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-lg;
+  @include mq(tablet) { padding: 24px; }
+  @include mq(laptop) { padding: 8px; }
+
+  @include mq(tablet) {
+    grid-template-columns: 392px 1fr;
+  }
+
+  @include mq-down(laptop) {
+    @include mq(tablet) { grid-template-columns: 1fr; }
+  }
+
+  @include mq(laptop) {
+    grid-template-columns: 392px 1fr;
+  }
+
+  &__image {
+    position: relative;
+    min-height: 212px;
+    border-radius: $radius-md;
+    background-size: cover;
+    background-position: center;
+    @include mq(tablet) { min-height: 290px; max-width: 392px; }
+    @include mq(laptop) { max-width: none; }
+  }
+
+  &__num {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: inline-flex;
+    align-items: center;
+    height: 46px;
+    padding: 8px 14px;
+    border-radius: $radius-sm;
+    @include glass;
+    box-shadow: $shadow-float, inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    @include heading(20px, $fw-semibold);
+    & { color: $navy-600; }
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 24px 0 0;
+    @include mq(laptop) { padding: 28px 32px; }
+    @include mq(desktop) { padding: 28px 40px; }
+
+    h3 { @include title-md; }
+
+    .link-arrow { padding-top: 8px; }
+  }
+}
+
+// ---------- Services overview: organisations split ----------
+.orgs-split {
+  --wm-size: 407px;
+  --wm-top: 59px;
+  --wm-left: -58px;
+  display: grid;
+  gap: 24px;
+
+  @include mq(desktop) {
+    grid-template-columns: minmax(0, 432fr) minmax(0, 704fr);
+    justify-content: space-between;
+    gap: 80px;
+  }
+
+  &__head {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    @include mq(desktop) { gap: 29px; }
+  }
+
+  .grid {
+    gap: 12px;
+    @include mq-down(desktop) { grid-template-columns: 1fr; }
+    @include mq(tablet) { gap: 16px; }
+    @include mq(desktop) { row-gap: 17px; }
+  }
+
+  .org-card--lg {
+    @include mq-down(desktop) { min-height: 64px; padding: 12px 20px; }
+  }
+}
+
+// ---------- Service pages ----------
+.cycle-card {
+  padding: 24px;
+  border-radius: $radius-lg;
+  @include glass(0.72, 0.42);
+  box-shadow: $shadow-float, inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  @include mq(tablet) { padding: 32px; border-radius: $radius-xl; }
+
+  h2 {
+    @include body(14px, $fw-semibold);
+    color: $text-secondary;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 15px;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 10px 16px;
+    border-radius: $radius-md;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.5) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    @include body(14px, $fw-medium);
+    color: $text-secondary;
+    transition: background-color $dur-fast, color $dur-fast;
+
+    span {
+      min-width: 16px;
+    }
+
+    &:hover {
+      background: $surface-white;
+      color: $text-primary;
+    }
+
+    &[aria-current='page'] {
+      background: $navy-800;
+      border-color: $navy-800;
+      color: $surface-white;
+      font-weight: $fw-semibold;
+    }
+  }
+}
+
+.wm-band-right {
+  --wm-size: 430px;
+  --wm-top: -160px;
+  --wm-right: -20px;
+}
+
+// Capability card: number badge + title + text
+.caps {
+  gap: 16px;
+}
+
+.cap-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px 20px;
+  background: $surface-white;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  @include mq(tablet) { gap: 20px; padding: 28px 32px 28px 28px; }
+
+  &__num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: $radius-sm;
+    background: $surface-brand-tint;
+    @include body(16px, $fw-semibold);
+    color: $navy-600;
+  }
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  h3 { @include heading(20px, $fw-semibold); }
+}
+
+// Operational approach band: text left, checklist right
+.approach {
+  display: grid;
+  gap: 24px;
+
+  @include mq(desktop) {
+    grid-template-columns: minmax(0, 484fr) minmax(0, 588fr);
+    gap: 64px 144px;
+  }
+
+  &__head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    color: $navy-150;
+    @include mq(desktop) {
+      gap: 24px;
+      .band__bar { margin-bottom: -6px; }
+    }
+  }
+
+  .ticks li {
+    @include mq(desktop) { padding: 20px 0 19px; }
+  }
+}
