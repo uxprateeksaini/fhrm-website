@@ -233,9 +233,9 @@ html [data-anim].brand-bar {
 }
 
 // =============================================================
-// Icon micro-animations (org cards + "Why FHRM" cards).
-// These cards are not links, so they don't move; on hover each icon
-// does something that matches what it draws.
+// Icon micro-animations, everywhere an icon sits: cards, lists, stats, menus.
+// The card or row never moves; on hover each icon does something that matches
+// what it draws (data-icon names the drawing).
 // =============================================================
 [data-icon] {
   overflow: visible;
@@ -251,9 +251,10 @@ html [data-anim].brand-bar {
 
 $ic-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
 
+$icon-hosts: '.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro';
+
 @media (hover: hover) and (pointer: fine) {
-  .org-card:hover,
-  .why-card:hover {
+  :is(#{$icon-hosts}):hover {
     // one person: a small nod
     [data-icon='user'] circle { animation: ic-bob 600ms $ic-spring; }
     [data-icon='user'] path { animation: ic-squash 600ms $ic-spring; transform-origin: center bottom; }
@@ -300,33 +301,95 @@ $ic-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
     // shield: a small pop, then the tick redraws
     [data-icon='shield'] path:nth-of-type(1) { animation: ic-pop 500ms $ic-spring; }
     [data-icon='shield'] [data-draw] { animation: ic-draw 450ms ease-out 200ms backwards; }
+    [data-icon='shield-plain'] { animation: ic-pop 500ms $ic-spring; }
+
+    // checked dates, checked files and clipboards: the tick draws itself
+    [data-icon='file-check'] [data-draw] { animation: ic-draw 450ms ease-out; }
+    [data-icon='calendar'] path:nth-of-type(-n + 2) { animation: ic-bob 500ms $ic-spring; }
+    [data-icon='calendar'] [data-draw] { animation: ic-draw 450ms ease-out 150ms backwards; }
+    [data-icon='clipboard'] rect { animation: ic-bob 500ms $ic-spring; }
+    [data-icon='clipboard'] [data-draw] { animation: ic-draw 450ms ease-out 150ms backwards; }
+
+    // code: the brackets open out (and the slash pops)
+    [data-icon='code'] path:nth-of-type(1),
+    [data-icon='file-code'] path:nth-of-type(2) { animation: ic-step 550ms $ic-spring; }
+    [data-icon='code'] path:nth-of-type(2),
+    [data-icon='file-code'] path:nth-of-type(1) { animation: ic-left 550ms $ic-spring; }
+    [data-icon='code'] path:nth-of-type(3) { animation: ic-pop 450ms $ic-spring 100ms; }
+
+    // data exchange: the two arrows pass each other
+    [data-icon='exchange'] path:nth-of-type(-n + 2),
+    [data-icon='swap'] path:nth-of-type(2) { animation: ic-left 600ms $ic-spring; }
+    [data-icon='exchange'] path:nth-of-type(n + 3),
+    [data-icon='swap'] path:nth-of-type(1) { animation: ic-step 600ms $ic-spring; }
+
+    // payment card: a swipe
+    [data-icon='card'] { animation: ic-swipe 600ms $ic-spring; }
+
+    // target: the rings ripple out from the centre
+    [data-icon='target'] circle:nth-of-type(3) { animation: ic-pulse 450ms $ic-spring; }
+    [data-icon='target'] circle:nth-of-type(2) { animation: ic-ring 450ms $ic-spring 90ms; }
+    [data-icon='target'] circle:nth-of-type(1) { animation: ic-ring 450ms $ic-spring 180ms; }
+
+    // eye: a blink
+    [data-icon='eye'] { animation: ic-blink 450ms ease-in-out; }
+
+    // medal: swings on its ribbon
+    [data-icon='award'] { animation: ic-swing 800ms $ic-spring; transform-origin: center top; }
+
+    // heart: a double beat
+    [data-icon='heart'] { animation: ic-beat 800ms ease-out; }
+
+    // light bulb: the bulb swells, the base lights up
+    [data-icon='bulb'] path:nth-of-type(1) { animation: ic-ring 500ms $ic-spring; }
+    [data-icon='bulb'] path:nth-of-type(n + 2) { animation: ic-light 450ms ease-out backwards; }
+
+    // growth: the line draws upward, then the arrow tip pops
+    [data-icon='trend'] [data-draw] { animation: ic-draw 550ms ease-out; }
+    [data-icon='trend'] polyline:nth-of-type(2) { animation: ic-pop 450ms $ic-spring 400ms backwards; }
+
+    // graduation cap: tossed up
+    [data-icon='cap'] { animation: ic-lift 650ms $ic-spring; }
+
+    // globe: turns
+    [data-icon='globe'] path:nth-of-type(1) { animation: ic-turn 800ms ease-in-out; }
+
+    // screen: switches on
+    [data-icon='monitor'] rect { animation: ic-light 500ms ease-out; }
+
+    // stethoscope: the chest piece beats
+    [data-icon='stethoscope'] circle { animation: ic-beat 800ms ease-out; }
+
+    // envelope: the flap opens and closes
+    [data-icon='mail'] path { animation: ic-flap 600ms $ic-spring; transform-origin: center top; }
+
+    // AI sparkle: twinkles (the small star follows)
+    [data-icon='sparkle'],
+    [data-icon='sparkles'] path:nth-of-type(1) { animation: ic-twinkle 650ms $ic-spring; }
+    [data-icon='sparkles'] path:nth-of-type(n + 2) { animation: ic-pop 450ms $ic-spring 200ms backwards; }
+
+    // bar chart: the bars grow one after another
+    [data-icon='chart'] path:nth-of-type(n + 2) { animation: ic-grow 500ms $ic-spring backwards; transform-origin: center bottom; }
+    [data-icon='chart'] path:nth-of-type(3) { animation-delay: 80ms; }
+    [data-icon='chart'] path:nth-of-type(2) { animation-delay: 160ms; }
+
+    // magnifier: looks around
+    [data-icon='search'] { animation: ic-search 700ms ease-in-out; }
+
+    // continuous improvement: one turn
+    [data-icon='refresh'] { animation: ic-spin 700ms cubic-bezier(0.65, 0, 0.35, 1); }
   }
 }
 
-// Every other icon: cards with an icon tile fill it and pop the icon; icons in
-// lists, stats and menus pop when you point at their row
+// Cards with an icon tile fill it on hover (the icon itself animates below)
 @media (hover: hover) and (pointer: fine) {
   .card:hover .icon-tile,
   .inquiry-card:hover .icon-tile {
     background: $navy-600;
     color: $surface-white;
-
-    svg { animation: ic-pop 450ms $ic-spring; }
   }
 
   .glance__item:hover .glance__icon { color: $navy-600; }
-
-  .glance__item:hover .glance__icon,
-  .people-section__points li:hover .people-section__icon,
-  .focus li:hover :is(.focus__icon, .check-badge),
-  .ticks li:hover .check-badge,
-  .check-list li:hover .check-badge,
-  .nav__menu a:hover .nav__icon,
-  .mobile-menu__tile:hover .mobile-menu__icon,
-  .svc-show__card:hover .svc-show__icon,
-  .tech-tabs__intro:hover .tech-tabs__icon {
-    svg { animation: ic-pop 450ms $ic-spring; }
-  }
 }
 
 @keyframes ic-bob { 40% { transform: translateY(-2.5px); } }
@@ -342,3 +405,15 @@ $ic-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
 @keyframes ic-down { 45% { transform: translateY(2.5px); } }
 @keyframes ic-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.12); } 100% { transform: none; } }
 @keyframes ic-pulse { 40% { transform: scale(1.35); } }
+@keyframes ic-left { 45% { transform: translateX(-2px); } }
+@keyframes ic-swipe { 40% { transform: translateX(3px); } }
+@keyframes ic-ring { 40% { transform: scale(1.12); } }
+@keyframes ic-blink { 40%, 55% { transform: scaleY(0.12); } }
+@keyframes ic-swing { 30% { transform: rotate(14deg); } 65% { transform: rotate(-8deg); } }
+@keyframes ic-beat { 20% { transform: scale(1.18); } 40% { transform: none; } 60% { transform: scale(1.1); } }
+@keyframes ic-turn { 50% { transform: scaleX(-1); } }
+@keyframes ic-flap { 45% { transform: scaleY(-0.6); } }
+@keyframes ic-grow { from { transform: scaleY(0.15); } }
+@keyframes ic-twinkle { 50% { transform: rotate(45deg) scale(0.8); } }
+@keyframes ic-search { 25% { transform: translate(-1.5px, -1px); } 50% { transform: translate(1px, -1.5px); } 75% { transform: translate(1px, 1px); } }
+@keyframes ic-spin { to { transform: rotate(360deg); } }

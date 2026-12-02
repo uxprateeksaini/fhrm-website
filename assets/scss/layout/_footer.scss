@@ -60,6 +60,15 @@
     }
   }
 
+  // the logo links home, like the one in the header
+  &__logo {
+    display: inline-flex;
+    border-radius: $radius-xs;
+    transition: opacity 150ms ease-out;
+
+    &:hover { opacity: 0.75; }
+  }
+
   // LinkedIn: white button with icon + label (as in the original design)
   &__social {
     display: inline-flex;

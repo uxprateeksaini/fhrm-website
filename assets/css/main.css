@@ -1251,6 +1251,14 @@ body.menu-open {
   line-height: 22px;
   color: #47506A;
 }
+.site-footer__logo {
+  display: inline-flex;
+  border-radius: 8px;
+  transition: opacity 150ms ease-out;
+}
+.site-footer__logo:hover {
+  opacity: 0.75;
+}
 .site-footer__social {
   display: inline-flex;
   align-items: center;
@@ -3385,111 +3393,194 @@ html [data-anim].brand-bar.is-in {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .org-card:hover [data-icon=user] circle,
-  .why-card:hover [data-icon=user] circle {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=user] circle {
     animation: ic-bob 600ms cubic-bezier(0.34, 1.5, 0.64, 1);
   }
-  .org-card:hover [data-icon=user] path,
-  .why-card:hover [data-icon=user] path {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=user] path {
     animation: ic-squash 600ms cubic-bezier(0.34, 1.5, 0.64, 1);
     transform-origin: center bottom;
   }
-  .org-card:hover [data-icon=users] circle,
-  .why-card:hover [data-icon=users] circle {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=users] circle {
     animation: ic-bob 600ms cubic-bezier(0.34, 1.5, 0.64, 1);
   }
-  .org-card:hover [data-icon=users] path:nth-of-type(n + 2),
-  .why-card:hover [data-icon=users] path:nth-of-type(n + 2) {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=users] path:nth-of-type(n + 2) {
     animation: ic-step 650ms cubic-bezier(0.34, 1.5, 0.64, 1) 60ms;
   }
-  .org-card:hover [data-icon=building] path:nth-of-type(n + 4),
-  .why-card:hover [data-icon=building] path:nth-of-type(n + 4) {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=building] path:nth-of-type(n + 4) {
     animation: ic-light 500ms ease-out backwards;
   }
-  .org-card:hover [data-icon=building] path:nth-of-type(7),
-  .why-card:hover [data-icon=building] path:nth-of-type(7) {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=building] path:nth-of-type(7) {
     animation-delay: 0ms;
   }
-  .org-card:hover [data-icon=building] path:nth-of-type(6),
-  .why-card:hover [data-icon=building] path:nth-of-type(6) {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=building] path:nth-of-type(6) {
     animation-delay: 90ms;
   }
-  .org-card:hover [data-icon=building] path:nth-of-type(5),
-  .why-card:hover [data-icon=building] path:nth-of-type(5) {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=building] path:nth-of-type(5) {
     animation-delay: 180ms;
   }
-  .org-card:hover [data-icon=building] path:nth-of-type(4),
-  .why-card:hover [data-icon=building] path:nth-of-type(4) {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=building] path:nth-of-type(4) {
     animation-delay: 270ms;
   }
-  .org-card:hover [data-icon=hospital] path:nth-of-type(1),
-  .why-card:hover [data-icon=hospital] path:nth-of-type(1) {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=hospital] path:nth-of-type(1) {
     animation: ic-pulse 600ms cubic-bezier(0.34, 1.5, 0.64, 1);
   }
-  .org-card:hover [data-icon=hospital] path:nth-of-type(2),
-  .org-card:hover [data-icon=hospital] path:nth-of-type(3),
-  .org-card:hover [data-icon=hospital] path:nth-of-type(4),
-  .why-card:hover [data-icon=hospital] path:nth-of-type(2),
-  .why-card:hover [data-icon=hospital] path:nth-of-type(3),
-  .why-card:hover [data-icon=hospital] path:nth-of-type(4) {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=hospital] path:nth-of-type(2),
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=hospital] path:nth-of-type(3),
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=hospital] path:nth-of-type(4) {
     animation: ic-light 450ms ease-out backwards;
   }
-  .org-card:hover [data-icon=hospital] path:nth-of-type(3),
-  .why-card:hover [data-icon=hospital] path:nth-of-type(3) {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=hospital] path:nth-of-type(3) {
     animation-delay: 100ms;
   }
-  .org-card:hover [data-icon=hospital] path:nth-of-type(2),
-  .why-card:hover [data-icon=hospital] path:nth-of-type(2) {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=hospital] path:nth-of-type(2) {
     animation-delay: 200ms;
   }
-  .org-card:hover [data-icon=briefcase],
-  .why-card:hover [data-icon=briefcase] {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=briefcase] {
     animation: ic-lift 650ms cubic-bezier(0.34, 1.5, 0.64, 1);
     transform-origin: center top;
   }
-  .org-card:hover [data-icon=pulse] [data-draw],
-  .why-card:hover [data-icon=pulse] [data-draw] {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=pulse] [data-draw] {
     animation: ic-draw 800ms cubic-bezier(0.65, 0, 0.35, 1);
   }
-  .org-card:hover [data-icon=layers] path:nth-of-type(1),
-  .why-card:hover [data-icon=layers] path:nth-of-type(1) {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=layers] path:nth-of-type(1) {
     animation: ic-up 600ms cubic-bezier(0.34, 1.5, 0.64, 1);
   }
-  .org-card:hover [data-icon=layers] path:nth-of-type(2),
-  .why-card:hover [data-icon=layers] path:nth-of-type(2) {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=layers] path:nth-of-type(2) {
     animation: ic-down 600ms cubic-bezier(0.34, 1.5, 0.64, 1);
   }
-  .org-card:hover [data-icon=flow] rect:nth-of-type(1),
-  .why-card:hover [data-icon=flow] rect:nth-of-type(1) {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=flow] rect:nth-of-type(1) {
     animation: ic-pop 450ms cubic-bezier(0.34, 1.5, 0.64, 1);
   }
-  .org-card:hover [data-icon=flow] [data-draw],
-  .why-card:hover [data-icon=flow] [data-draw] {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=flow] [data-draw] {
     animation: ic-draw 450ms ease-out 150ms backwards;
   }
-  .org-card:hover [data-icon=flow] rect:nth-of-type(2),
-  .why-card:hover [data-icon=flow] rect:nth-of-type(2) {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=flow] rect:nth-of-type(2) {
     animation: ic-pop 450ms cubic-bezier(0.34, 1.5, 0.64, 1) 450ms;
   }
-  .org-card:hover [data-icon=chip] rect:nth-of-type(2),
-  .why-card:hover [data-icon=chip] rect:nth-of-type(2) {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=chip] rect:nth-of-type(2) {
     animation: ic-pulse 700ms cubic-bezier(0.34, 1.5, 0.64, 1);
   }
-  .org-card:hover [data-icon=chip] path,
-  .why-card:hover [data-icon=chip] path {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=chip] path {
     animation: ic-light 400ms ease-out backwards;
   }
-  .org-card:hover [data-icon=chip] path:nth-of-type(odd),
-  .why-card:hover [data-icon=chip] path:nth-of-type(odd) {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=chip] path:nth-of-type(odd) {
     animation-delay: 120ms;
   }
-  .org-card:hover [data-icon=shield] path:nth-of-type(1),
-  .why-card:hover [data-icon=shield] path:nth-of-type(1) {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=shield] path:nth-of-type(1) {
     animation: ic-pop 500ms cubic-bezier(0.34, 1.5, 0.64, 1);
   }
-  .org-card:hover [data-icon=shield] [data-draw],
-  .why-card:hover [data-icon=shield] [data-draw] {
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=shield] [data-draw] {
     animation: ic-draw 450ms ease-out 200ms backwards;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=shield-plain] {
+    animation: ic-pop 500ms cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=file-check] [data-draw] {
+    animation: ic-draw 450ms ease-out;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=calendar] path:nth-of-type(-n + 2) {
+    animation: ic-bob 500ms cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=calendar] [data-draw] {
+    animation: ic-draw 450ms ease-out 150ms backwards;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=clipboard] rect {
+    animation: ic-bob 500ms cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=clipboard] [data-draw] {
+    animation: ic-draw 450ms ease-out 150ms backwards;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=code] path:nth-of-type(1),
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=file-code] path:nth-of-type(2) {
+    animation: ic-step 550ms cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=code] path:nth-of-type(2),
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=file-code] path:nth-of-type(1) {
+    animation: ic-left 550ms cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=code] path:nth-of-type(3) {
+    animation: ic-pop 450ms cubic-bezier(0.34, 1.5, 0.64, 1) 100ms;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=exchange] path:nth-of-type(-n + 2),
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=swap] path:nth-of-type(2) {
+    animation: ic-left 600ms cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=exchange] path:nth-of-type(n + 3),
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=swap] path:nth-of-type(1) {
+    animation: ic-step 600ms cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=card] {
+    animation: ic-swipe 600ms cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=target] circle:nth-of-type(3) {
+    animation: ic-pulse 450ms cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=target] circle:nth-of-type(2) {
+    animation: ic-ring 450ms cubic-bezier(0.34, 1.5, 0.64, 1) 90ms;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=target] circle:nth-of-type(1) {
+    animation: ic-ring 450ms cubic-bezier(0.34, 1.5, 0.64, 1) 180ms;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=eye] {
+    animation: ic-blink 450ms ease-in-out;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=award] {
+    animation: ic-swing 800ms cubic-bezier(0.34, 1.5, 0.64, 1);
+    transform-origin: center top;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=heart] {
+    animation: ic-beat 800ms ease-out;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=bulb] path:nth-of-type(1) {
+    animation: ic-ring 500ms cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=bulb] path:nth-of-type(n + 2) {
+    animation: ic-light 450ms ease-out backwards;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=trend] [data-draw] {
+    animation: ic-draw 550ms ease-out;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=trend] polyline:nth-of-type(2) {
+    animation: ic-pop 450ms cubic-bezier(0.34, 1.5, 0.64, 1) 400ms backwards;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=cap] {
+    animation: ic-lift 650ms cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=globe] path:nth-of-type(1) {
+    animation: ic-turn 800ms ease-in-out;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=monitor] rect {
+    animation: ic-light 500ms ease-out;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=stethoscope] circle {
+    animation: ic-beat 800ms ease-out;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=mail] path {
+    animation: ic-flap 600ms cubic-bezier(0.34, 1.5, 0.64, 1);
+    transform-origin: center top;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=sparkle],
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=sparkles] path:nth-of-type(1) {
+    animation: ic-twinkle 650ms cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=sparkles] path:nth-of-type(n + 2) {
+    animation: ic-pop 450ms cubic-bezier(0.34, 1.5, 0.64, 1) 200ms backwards;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=chart] path:nth-of-type(n + 2) {
+    animation: ic-grow 500ms cubic-bezier(0.34, 1.5, 0.64, 1) backwards;
+    transform-origin: center bottom;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=chart] path:nth-of-type(3) {
+    animation-delay: 80ms;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=chart] path:nth-of-type(2) {
+    animation-delay: 160ms;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=search] {
+    animation: ic-search 700ms ease-in-out;
+  }
+  :is(.org-card, .why-card, .card, .mv__card, .inquiry-card, .glance__item, .people-section__points li, .focus li, .nav__menu a, .mobile-menu__tile, .svc-show__card, .tech-tabs__intro):hover [data-icon=refresh] {
+    animation: ic-spin 700ms cubic-bezier(0.65, 0, 0.35, 1);
   }
 }
 @media (hover: hover) and (pointer: fine) {
@@ -3498,23 +3589,8 @@ html [data-anim].brand-bar.is-in {
     background: #253575;
     color: #FFFFFF;
   }
-  .card:hover .icon-tile svg,
-  .inquiry-card:hover .icon-tile svg {
-    animation: ic-pop 450ms cubic-bezier(0.34, 1.5, 0.64, 1);
-  }
   .glance__item:hover .glance__icon {
     color: #253575;
-  }
-  .glance__item:hover .glance__icon svg,
-  .people-section__points li:hover .people-section__icon svg,
-  .focus li:hover :is(.focus__icon, .check-badge) svg,
-  .ticks li:hover .check-badge svg,
-  .check-list li:hover .check-badge svg,
-  .nav__menu a:hover .nav__icon svg,
-  .mobile-menu__tile:hover .mobile-menu__icon svg,
-  .svc-show__card:hover .svc-show__icon svg,
-  .tech-tabs__intro:hover .tech-tabs__icon svg {
-    animation: ic-pop 450ms cubic-bezier(0.34, 1.5, 0.64, 1);
   }
 }
 @keyframes ic-bob {
@@ -3582,6 +3658,81 @@ html [data-anim].brand-bar.is-in {
 @keyframes ic-pulse {
   40% {
     transform: scale(1.35);
+  }
+}
+@keyframes ic-left {
+  45% {
+    transform: translateX(-2px);
+  }
+}
+@keyframes ic-swipe {
+  40% {
+    transform: translateX(3px);
+  }
+}
+@keyframes ic-ring {
+  40% {
+    transform: scale(1.12);
+  }
+}
+@keyframes ic-blink {
+  40%, 55% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes ic-swing {
+  30% {
+    transform: rotate(14deg);
+  }
+  65% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes ic-beat {
+  20% {
+    transform: scale(1.18);
+  }
+  40% {
+    transform: none;
+  }
+  60% {
+    transform: scale(1.1);
+  }
+}
+@keyframes ic-turn {
+  50% {
+    transform: scaleX(-1);
+  }
+}
+@keyframes ic-flap {
+  45% {
+    transform: scaleY(-0.6);
+  }
+}
+@keyframes ic-grow {
+  from {
+    transform: scaleY(0.15);
+  }
+}
+@keyframes ic-twinkle {
+  50% {
+    transform: rotate(45deg) scale(0.8);
+  }
+}
+@keyframes ic-search {
+  25% {
+    transform: translate(-1.5px, -1px);
+  }
+  50% {
+    transform: translate(1px, -1.5px);
+  }
+  75% {
+    transform: translate(1px, 1px);
+  }
+}
+@keyframes ic-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 @media (max-width: 767.98px) {
