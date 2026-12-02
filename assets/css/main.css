@@ -2541,8 +2541,7 @@ body.menu-open {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
+  padding: 8px 0;
   font-family: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-weight: 500;
   font-size: 14px;
@@ -2550,13 +2549,7 @@ body.menu-open {
   color: #141B33;
 }
 .why-ui__row + .why-ui__row {
-  margin-top: 4px;
-}
-.why-ui__row.is-done {
-  background: #F4F6FA;
-}
-.why-ui__row.is-active {
-  background: #E9EEFB;
+  border-top: 1px solid #EDF0F6;
 }
 .why-ui__row em {
   margin-left: auto;
@@ -2574,21 +2567,20 @@ body.menu-open {
 .why-ui__state {
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #253575;
-  color: #FFFFFF;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  color: #253575;
 }
 .why-ui__state svg {
-  width: 11px;
-  height: 11px;
+  width: 14px;
+  height: 14px;
 }
 .why-ui__state i {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #FFFFFF;
+  background: #253575;
   animation: why-pulse 1.6s ease-in-out infinite;
 }
 .why-ui--check li {

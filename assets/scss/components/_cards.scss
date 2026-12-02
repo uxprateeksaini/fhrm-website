@@ -179,19 +179,16 @@
     text-transform: uppercase;
   }
 
-  // workflow rows
+  // workflow rows: same plain list with hairlines as the compliance panel
   &__row {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 12px;
-    border-radius: $radius-sm;
+    padding: 8px 0;
     @include body(14px, $fw-medium);
     color: $text-primary;
 
-    & + & { margin-top: 4px; }
-    &.is-done { background: $surface-subtle; }
-    &.is-active { background: $surface-brand-tint; }
+    & + & { border-top: 1px solid $border-subtle; }
 
     em {
       margin-left: auto;
@@ -206,20 +203,19 @@
   &__state {
     display: grid;
     place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: $navy-600;
-    color: $surface-white;
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    color: $navy-600;
 
-    svg { width: 11px; height: 11px; }
+    svg { width: 14px; height: 14px; }
 
-    // in-progress: a soft pulsing dot
+    // in progress: a soft pulsing navy dot in place of the tick
     i {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: $surface-white;
+      background: $navy-600;
       animation: why-pulse 1.6s ease-in-out infinite;
     }
   }
