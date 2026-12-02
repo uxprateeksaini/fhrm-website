@@ -24,6 +24,17 @@
     }
   }
 
+  // Light band with the brand squares and a soft blue glow in the corner
+  // (the short statement sections: Looking Ahead, Equal Opportunity)
+  &--accent {
+    background:
+      var(--pattern-navy) right top / 348px 228px no-repeat,
+      radial-gradient(circle 520px at 100% 0, rgba(26, 100, 207, 0.09), rgba(26, 100, 207, 0) 70%),
+      $surface-subtle;
+    // phones: a smaller pattern, so it stays clear of the title
+    @include mq-down(tablet) { background-size: 174px 114px, auto, auto; }
+  }
+
   // Bands that carry the red bar above the title
   &__bar {
     margin-bottom: 18px;
@@ -54,7 +65,7 @@
 
   // the page's photo sits faintly behind: deep navy where the text is,
   // letting more of the photo through on the right
-  &[style] {
+  &[style*='--bg'] {
     background:
       var(--pattern) right top / 348px 228px no-repeat,
       linear-gradient(90deg, rgba(27, 39, 89, 0.97) 0%, rgba(27, 39, 89, 0.92) 45%, rgba(27, 39, 89, 0.78) 100%),

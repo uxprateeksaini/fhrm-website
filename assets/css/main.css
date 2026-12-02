@@ -2198,6 +2198,14 @@ body.menu-open {
 .band--navy h3 {
   color: #FFFFFF;
 }
+.band--accent {
+  background: var(--pattern-navy) right top/348px 228px no-repeat, radial-gradient(circle 520px at 100% 0, rgba(26, 100, 207, 0.09), rgba(26, 100, 207, 0) 70%), #F4F6FA;
+}
+@media (max-width: 767.98px) {
+  .band--accent {
+    background-size: 174px 114px, auto, auto;
+  }
+}
 .band__bar {
   margin-bottom: 18px;
 }
@@ -2246,11 +2254,11 @@ body.menu-open {
     padding-left: 72px;
   }
 }
-.closing[style] {
+.closing[style*="--bg"] {
   background: var(--pattern) right top/348px 228px no-repeat, linear-gradient(90deg, rgba(27, 39, 89, 0.97) 0%, rgba(27, 39, 89, 0.92) 45%, rgba(27, 39, 89, 0.78) 100%), var(--bg-sm) center/cover no-repeat;
 }
 @media (min-width: 768px) {
-  .closing[style] {
+  .closing[style*="--bg"] {
     background: var(--pattern) right top/348px 228px no-repeat, linear-gradient(90deg, rgba(27, 39, 89, 0.97) 0%, rgba(27, 39, 89, 0.92) 45%, rgba(27, 39, 89, 0.78) 100%), var(--bg) center/cover no-repeat;
   }
 }
