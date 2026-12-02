@@ -80,7 +80,21 @@
   gap: 8px;
   margin-top: 24px;
 
+  // phones: one row that scrolls sideways, so the first job stays in view
+  @include mq-down(tablet) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -$gutter-mobile;
+    padding-inline: $gutter-mobile;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+
+    &::-webkit-scrollbar { display: none; }
+  }
+
   &__chip {
+    flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -246,6 +260,39 @@
     line-height: 22px; // centred on the 14px title beside it
     color: $navy-600;
   }
+}
+
+// "Applying for …" above the form when a job's Apply button was used
+.apply-role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-block: 12px 24px;
+  padding: 10px 14px;
+  border-radius: $radius-sm;
+  background: $surface-brand-tint;
+  @include body(14px);
+  color: $text-secondary;
+
+  &[hidden] { display: none; }
+
+  strong { font-weight: $fw-semibold; color: $navy-600; }
+
+  &__change {
+    margin-left: auto;
+    @include body(14px, $fw-semibold);
+    color: $navy-600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.job__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
 }
 
 .apply-alt {

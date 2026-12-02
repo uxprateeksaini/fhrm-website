@@ -272,6 +272,16 @@
     list.scrollLeft = svcCurrent.offsetLeft - (list.clientWidth - svcCurrent.offsetWidth) / 2;
   }
 
+  // Laptop and up: the strip appears once the hero card listing the services has scrolled away
+  var svcNav = $('.svc-nav');
+  var svcCard = $('.cycle-card');
+  if (svcNav && svcCard && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      var e = entries[0];
+      svcNav.classList.toggle('is-shown', !e.isIntersecting && e.boundingClientRect.top < 0);
+    }).observe(svcCard);
+  }
+
   /* ---------- Disclosures (leadership bios, job cards) ---------- */
   var isPhone = window.matchMedia('(max-width: 767.98px)');
   $$('.disclosure__trigger').forEach(function (trigger) {
@@ -374,16 +384,55 @@
     });
   }
 
-  /* ---------- Job cards: tap anywhere on the header to open; Apply carries the role ---------- */
+  /* ---------- Careers: the role being applied for ----------
+     A job's Apply button fills Position and the form says "Apply for …";
+     "Change" takes the visitor to the Position field. */
+  var roleField = document.getElementById('position');
+  var roleNote = $('.apply-role');
+  var setRole = function (value) {
+    if (!roleField) return;
+    roleField.value = value;
+    roleField.dispatchEvent(new Event('change'));
+  };
+  if (roleField && roleNote) {
+    var roleHeading = $('#apply-form h3');
+    var roleHeadingText = roleHeading.textContent;
+    roleField.addEventListener('change', function () {
+      var v = roleField.value;
+      var specific = !!v && v !== 'General application';
+      roleNote.hidden = !specific;
+      $('strong', roleNote).textContent = specific ? v : '';
+      roleHeading.textContent = specific ? 'Apply for ' + v : roleHeadingText;
+    });
+    $('.apply-role__change', roleNote).addEventListener('click', function () {
+      roleField.focus({ preventScroll: true });
+      roleField.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    });
+  }
+
+  /* ---------- Job cards: tap the header to open; each job has its own link ---------- */
   $$('.job').forEach(function (job) {
     var toggle = $('.job__toggle', job);
     var main = $('.job__main', job);
+    var title = $('h3', job).textContent.trim();
     if (toggle && main) main.addEventListener('click', function () { toggle.click(); });
-    $$('a[href="#apply"]', job).forEach(function (a) {
-      a.addEventListener('click', function () {
-        var field = document.getElementById('position');
-        var title = $('h3', job);
-        if (field && title) field.value = title.textContent.trim();
+    // an open job puts its own address in the URL, so it can be shared
+    if (toggle) toggle.addEventListener('click', function () {
+      if (toggle.getAttribute('aria-expanded') === 'true') history.replaceState(null, '', location.href.split('#')[0] + '#' + job.id);
+    });
+    if (toggle && location.hash === '#' + job.id) toggle.click(); // opened from a shared link
+    $$('a[href="#apply-form"]', job).forEach(function (a) {
+      a.addEventListener('click', function () { setRole(title); });
+    });
+    var share = $('.job__share', job);
+    if (share) share.addEventListener('click', function () {
+      var url = location.href.split('#')[0] + '#' + job.id;
+      if (navigator.share) { navigator.share({ title: title + ' – FHRM Careers', url: url }).catch(function () {}); return; }
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(url).then(function () {
+        var label = $('.link-text', share);
+        label.textContent = 'Link copied';
+        window.setTimeout(function () { label.textContent = 'Share this role'; }, 2000);
       });
     });
   });
@@ -413,8 +462,7 @@
     item.addEventListener('click', function () {
       var dept = item.getAttribute('data-dept');
       if (!dept) {
-        var field = document.getElementById('position');
-        if (field) field.value = 'General application';
+        setRole('General application');
         return; // the link itself scrolls to the form
       }
       var chip = $('.job-filter__chip[data-dept="' + dept + '"]');
@@ -564,15 +612,42 @@
       if (form.hasAttribute('data-no-backend')) {
         e.preventDefault();
         var target = form.getAttribute('action');
-        if (target && target !== '#') { window.location.href = target; return; }
-        var note = form.querySelector('.form__sent') || document.createElement('p');
+        if (target && target !== '#') {
+          var role = form.querySelector('#position');
+          try { if (role) window.sessionStorage.setItem('fhrm-applied-role', role.value); } catch (err) { /* storage unavailable */ }
+          window.location.href = target;
+          return;
+        }
+        // until the form has a backend, hand the message to the visitor's email app, filled in
+        var note = form.querySelector('.form__sent') || document.createElement('div');
         note.className = 'form__sent';
         note.setAttribute('role', 'status');
-        note.textContent = 'Thank you. Your message is ready to send — online submission is being set up, so please email us in the meantime.';
+        note.textContent = 'Thank you. Online submission is still being set up, so please send your message by email. It is ready to go:';
+        var to = form.getAttribute('data-mailto');
+        if (to) {
+          var lines = controls.filter(function (c) { return c.type !== 'checkbox' && c.type !== 'file' && c.value.trim(); }).map(function (c) {
+            var l = form.querySelector('label[for="' + c.id + '"]');
+            return (l ? l.childNodes[0].textContent.trim() : c.name) + ': ' + c.value.trim();
+          });
+          var who = form.querySelector('[autocomplete="name"]');
+          var mail = document.createElement('a');
+          mail.className = 'btn btn--primary btn--md';
+          mail.href = 'mailto:' + to + '?subject=' + encodeURIComponent('Website inquiry' + (who && who.value ? ' from ' + who.value.trim() : '')) + '&body=' + encodeURIComponent(lines.join('\n'));
+          mail.textContent = 'Send by email';
+          note.appendChild(mail);
+        }
         form.appendChild(note);
       }
     });
   });
+
+  /* ---------- Application confirmation: name the role that was applied for ---------- */
+  var appliedRole = $('[data-applied-role]');
+  if (appliedRole) {
+    var applied = null;
+    try { applied = window.sessionStorage.getItem('fhrm-applied-role'); } catch (err) { /* storage unavailable */ }
+    if (applied && applied !== 'General application') appliedRole.textContent = ' for the ' + applied + ' role';
+  }
 
   /* ---------- File upload label ---------- */
   $$('.upload input[type="file"]').forEach(function (input) {

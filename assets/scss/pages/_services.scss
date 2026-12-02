@@ -351,6 +351,27 @@
   @include mq(tablet) { top: $header-height-tablet; }
   @include mq(desktop) { top: $header-height; margin-top: 32px; }
 
+  // Laptop and up the hero card already lists the four services, so the strip
+  // stays out of the way and slides in under the header once that card has
+  // scrolled off screen
+  @include mq(laptop) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    margin-top: 0;
+    transform: translateY(-100%);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 300ms $ease-out, opacity 200ms ease-out, visibility 0s linear 300ms;
+
+    &.is-shown {
+      transform: none;
+      opacity: 1;
+      visibility: visible;
+      transition: transform 300ms $ease-out, opacity 200ms ease-out, visibility 0s;
+    }
+  }
+
   &__inner {
     @include container;
     display: flex;
