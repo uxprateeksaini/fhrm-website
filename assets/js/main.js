@@ -14,6 +14,48 @@
   var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------- Button label slide ----------
+     Each button's label is doubled; on hover the visible copy slides up and
+     the copy below takes its place. Screen readers get the plain label from
+     an sr-only span. */
+  $$('.btn, .leader-linkedin, .site-footer__social, .email-row, .cycle-card a').forEach(function (btn) {
+    var textNode = null;
+    var host = btn;
+    Array.prototype.forEach.call(btn.childNodes, function (n) {
+      if (n.nodeType === 3 && n.textContent.trim()) textNode = n;
+    });
+    // label wrapped in a plain <span> (e.g. the email rows)
+    if (!textNode) {
+      Array.prototype.forEach.call(btn.children, function (el) {
+        if (!textNode && el.tagName === 'SPAN' && el.childNodes.length === 1 && el.firstChild.nodeType === 3) {
+          textNode = el.firstChild;
+          host = el;
+        }
+      });
+    }
+    if (!textNode) return;
+    var label = textNode.textContent.trim();
+    var wrap = document.createElement('span');
+    wrap.className = 'btn__label';
+    var sr = document.createElement('span');
+    sr.className = 'sr-only';
+    sr.textContent = label;
+    // two copies of the label stacked; on hover the pair slides up as one
+    var roll = document.createElement('span');
+    roll.className = 'btn__char';
+    roll.setAttribute('aria-hidden', 'true');
+    var a = document.createElement('span');
+    var b = document.createElement('span');
+    a.textContent = label;
+    b.textContent = label;
+    roll.appendChild(a);
+    roll.appendChild(b);
+    wrap.appendChild(sr);
+    wrap.appendChild(roll);
+    host.replaceChild(wrap, textNode);
+    btn.classList.add('has-roll');
+  });
+
   /* ---------- Sticky header shadow ---------- */
   var header = $('.site-header');
   if (header) {
@@ -22,7 +64,7 @@
       headerTick = false;
       header.classList.toggle('is-scrolled', window.scrollY > 8);
     };
-    onScroll();
+    window.requestAnimationFrame(onScroll);
     window.addEventListener('scroll', function () {
       if (!headerTick) { headerTick = true; window.requestAnimationFrame(onScroll); }
     }, { passive: true });
@@ -91,8 +133,10 @@
     };
     menuOpenBtn.addEventListener('click', openMenu);
     if (menuCloseBtn) menuCloseBtn.addEventListener('click', closeMenu);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && menu.classList.contains('is-open')) closeMenu();
+    });
     menu.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeMenu();
       if (e.key === 'Tab') {
         // keep focus inside the open menu
         var focusables = $$('a, button', menu).filter(function (el) { return el.offsetParent !== null; });
@@ -102,62 +146,131 @@
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     });
-    $$('.mobile-menu__toggle', menu).forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var sub = document.getElementById(btn.getAttribute('aria-controls'));
-        var expanded = btn.getAttribute('aria-expanded') === 'true';
-        btn.setAttribute('aria-expanded', String(!expanded));
-        sub.classList.toggle('is-open', !expanded);
-      });
-    });
     // close if the window grows to desktop
     window.matchMedia('(min-width: 1280px)').addEventListener('change', function (mq) {
       if (mq.matches && menu.classList.contains('is-open')) closeMenu();
     });
   }
 
-  /* ---------- Home: service switcher (tabs on desktop, accordion below) ---------- */
-  $$('.services-switch').forEach(function (root) {
-    var items = $$('.services-switch__item', root);
-    var panelImg = $('.services-switch__panel img', root);
-    var panelTitle = $('[data-panel-title]', root);
-    var panelNums = $$('[data-panel-num]', root);
-    var panelList = $('.services-switch__glass ul', root);
-    var desktop = window.matchMedia('(min-width: 1024px)');
+  /* ---------- Home: service showcase ----------
+     Hovering (or focusing) a service previews it in the card; clicking opens
+     its page. The tour advances every 5s, drawn by a JS timer so the line
+     resumes exactly where it paused. It holds while the pointer is on the
+     list or the card, while focus is inside, when paused by the visitor,
+     or while the section is off screen. */
+  $$('.svc-show').forEach(function (root) {
+    var tabs = $$('.svc-show__tab', root);
+    var panes = $$('.svc-show__pane', root);
+    var card = $('.svc-show__card', root);
+    var list = $('.svc-show__tabs', root);
+    var toggle = $('.svc-show__toggle', root);
+    var DURATION = 5000;
+    var idx = 0, elapsed = 0, last = 0;
+    var holds = { user: false, hover: false, focus: false, offscreen: false };
+    if (reduceMotion && toggle) toggle.hidden = true;
 
-    function select(item, toggle) {
-      var isOpen = item.classList.contains('is-open');
-      if (toggle && isOpen && !desktop.matches) {
-        item.classList.remove('is-open');
-        $('.services-switch__trigger', item).setAttribute('aria-expanded', 'false');
-        return;
-      }
-      items.forEach(function (it) {
-        var on = it === item;
-        it.classList.toggle('is-open', on);
-        $('.services-switch__trigger', it).setAttribute('aria-expanded', String(on));
+    function held() { return holds.user || holds.hover || holds.focus || holds.offscreen || reduceMotion; }
+    function paint() { tabs[idx].style.setProperty('--p', String(Math.min(elapsed / DURATION, 1))); }
+
+    function select(i) {
+      if (i === idx) return;
+      tabs[idx].style.setProperty('--p', '0');
+      idx = i;
+      elapsed = 0;
+      tabs.forEach(function (t, k) {
+        t.classList.toggle('is-active', k === i);
+        if (k === i) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
       });
-      if (panelImg && item.dataset.image && panelImg.getAttribute('src') !== item.dataset.image) {
-        // cross-fade the painting instead of swapping it abruptly
-        panelImg.style.opacity = '0';
-        window.setTimeout(function () {
-          panelImg.src = item.dataset.image;
-          var show = function () { panelImg.style.opacity = '1'; };
-          if (panelImg.decode) panelImg.decode().then(show, show); else show();
-        }, 160);
-      }
-      panelNums.forEach(function (n) { n.textContent = item.dataset.num || ''; });
-      if (panelTitle) panelTitle.textContent = $('.services-switch__title', item).textContent;
-      var src = $('.services-switch__inline ul', item);
-      if (panelList && src) panelList.innerHTML = src.innerHTML;
+      panes.forEach(function (p, k) {
+        p.classList.toggle('is-active', k === i);
+        p.setAttribute('aria-hidden', String(k !== i));
+      });
+      paint();
     }
 
-    items.forEach(function (item) {
-      var trigger = $('.services-switch__trigger', item);
-      trigger.addEventListener('click', function () { select(item, true); });
-      trigger.addEventListener('mouseenter', function () { if (desktop.matches) select(item, false); });
+    var rafId = 0;
+    function tick(now) {
+      if (held()) { rafId = 0; last = 0; return; } // loop sleeps until resume()
+      if (last) {
+        elapsed += now - last;
+        if (elapsed >= DURATION) select((idx + 1) % tabs.length);
+        paint();
+      }
+      last = now;
+      rafId = window.requestAnimationFrame(tick);
+    }
+    function resume() { if (!rafId && !held()) rafId = window.requestAnimationFrame(tick); }
+
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('mouseenter', function () { select(i); });
+      tab.addEventListener('focus', function () { select(i); });
     });
+    [list, card].forEach(function (el) {
+      // only a real mouse holds the tour: on touch screens a tap fires mouseenter but never mouseleave
+      el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') holds.hover = true; });
+      el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { holds.hover = false; resume(); } });
+    });
+    root.addEventListener('focusin', function () { holds.focus = true; });
+    root.addEventListener('focusout', function (e) { if (!root.contains(e.relatedTarget)) { holds.focus = false; resume(); } });
+    if (toggle) toggle.addEventListener('click', function () {
+      holds.user = !holds.user;
+      toggle.setAttribute('aria-pressed', String(holds.user));
+      toggle.setAttribute('aria-label', holds.user ? 'Play the service tour' : 'Pause the service tour');
+      resume();
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        holds.offscreen = !entries[0].isIntersecting;
+        resume();
+      }, { threshold: 0.25 }).observe(root);
+    }
+    resume();
   });
+
+  /* ---------- Leadership team: "See more" opens the full profile in a dialog ---------- */
+  var leaderDialog = $('.leader-dialog');
+  if (leaderDialog && leaderDialog.showModal) {
+    var lastOpener = null;
+    var closeTimer = 0;
+    var closeLeader = function () {
+      leaderDialog.classList.add('is-closing');
+      window.clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(function () {
+        leaderDialog.classList.remove('is-closing');
+        leaderDialog.close();
+      }, reduceMotion ? 0 : 220);
+    };
+    $$('[data-leader-open]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var card = btn.closest('.team-card');
+        lastOpener = btn;
+        $('.leader-dialog__avatar', leaderDialog).textContent = $('.team-card__avatar', card).textContent;
+        $('.leader-dialog__name', leaderDialog).textContent = $('.team-card__name', card).textContent;
+        $('.leader-dialog__role', leaderDialog).textContent = $('.team-card__role', card).textContent;
+        var li = $('.team-card__linkedin', card);
+        var dli = $('.leader-dialog__linkedin', leaderDialog);
+        if (dli && li) dli.setAttribute('href', li.getAttribute('href'));
+        var bio = $('.leader-dialog__bio', leaderDialog);
+        bio.innerHTML = '';
+        bio.appendChild($('.team-card__bio', card).content.cloneNode(true));
+        window.clearTimeout(closeTimer);
+        leaderDialog.classList.remove('is-closing');
+        if (!leaderDialog.open) leaderDialog.showModal();
+      });
+    });
+    $('[data-leader-close]', leaderDialog).addEventListener('click', closeLeader);
+    // click on the dimmed backdrop closes it
+    leaderDialog.addEventListener('click', function (e) { if (e.target === leaderDialog) closeLeader(); });
+    leaderDialog.addEventListener('cancel', function (e) { e.preventDefault(); closeLeader(); });
+    leaderDialog.addEventListener('close', function () { if (lastOpener) lastOpener.focus(); });
+  }
+
+  /* ---------- Service pages: keep the current service in view in the sticky strip ---------- */
+  var svcCurrent = $('.svc-nav__list [aria-current="page"]');
+  if (svcCurrent) {
+    var list = svcCurrent.closest('.svc-nav__list');
+    list.scrollLeft = svcCurrent.offsetLeft - (list.clientWidth - svcCurrent.offsetWidth) / 2;
+  }
 
   /* ---------- Disclosures (leadership bios, job cards) ---------- */
   var isPhone = window.matchMedia('(max-width: 767.98px)');
@@ -174,27 +287,82 @@
     });
   });
 
-  // Leadership bios start collapsed on phones only (except the first)
+  // Phones: the second featured bio starts collapsed so the team cards stay close
   if (isPhone.matches) {
-    $$('[data-collapse-mobile]').forEach(function (trigger) {
-      var panel = document.getElementById(trigger.getAttribute('aria-controls'));
+    $$('.profile--featured [data-mobile-only]').slice(1).forEach(function (trigger) {
       trigger.setAttribute('aria-expanded', 'false');
-      panel.hidden = true;
-      var profile = trigger.closest('.profile');
-      if (profile) profile.classList.add('is-collapsed');
+      document.getElementById(trigger.getAttribute('aria-controls')).hidden = true;
+      trigger.closest('.profile').classList.add('is-collapsed');
     });
   }
 
-  /* ---------- Back to top (appears after the 2nd fold) + progress ring ---------- */
+  // Bios collapsed on a phone must not stay stuck closed once the screen is wider
+  isPhone.addEventListener('change', function (mq) {
+    if (mq.matches) return;
+    $$('[data-mobile-only]').forEach(function (trigger) {
+      trigger.setAttribute('aria-expanded', 'true');
+      document.getElementById(trigger.getAttribute('aria-controls')).hidden = false;
+      var profile = trigger.closest('.profile');
+      if (profile) profile.classList.remove('is-collapsed');
+    });
+  });
+
+  /* ---------- Tabs (Technology page) ----------
+     Click or arrow keys switch tabs; they also advance on their own when the
+     active tab's progress bar (a CSS animation) completes. Paused while hovered,
+     focused or off screen. */
+  $$('[role="tablist"]').forEach(function (list) {
+    var root = list.parentElement;
+    var tabs = $$('[role="tab"]', list);
+    var holds = {};
+    function hold(key, on) {
+      if (on) holds[key] = true; else delete holds[key];
+      root.classList.toggle('is-paused', Object.keys(holds).length > 0);
+    }
+    function select(tab) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on);
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(tab); });
+      tab.addEventListener('keydown', function (e) {
+        var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        var next = tabs[(i + step + tabs.length) % tabs.length];
+        select(next);
+        next.focus();
+      });
+      tab.addEventListener('animationend', function (e) {
+        if (e.animationName === 'tab-progress') select(tabs[(i + 1) % tabs.length]);
+      });
+    });
+    root.addEventListener('mouseenter', function () { hold('hover', true); });
+    root.addEventListener('mouseleave', function () { hold('hover', false); });
+    root.addEventListener('focusin', function () { hold('focus', true); });
+    root.addEventListener('focusout', function (e) { if (!root.contains(e.relatedTarget)) hold('focus', false); });
+    hold('offscreen', true);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        hold('offscreen', !entries[0].isIntersecting);
+      }, { threshold: 0.4 }).observe(root);
+    } else {
+      hold('offscreen', false);
+    }
+  });
+
+  /* ---------- Back to top (appears after the 2nd fold) ---------- */
   var toTop = $('.back-to-top');
   if (toTop) {
     var ticking = false;
     var updateTop = function () {
       ticking = false;
       var y = window.scrollY;
-      var max = document.documentElement.scrollHeight - window.innerHeight;
       toTop.classList.toggle('is-visible', y > window.innerHeight * 2);
-      toTop.style.setProperty('--progress', String(100 - Math.min(100, (y / Math.max(max, 1)) * 100)));
     };
     updateTop();
     window.addEventListener('scroll', function () {
@@ -206,28 +374,195 @@
     });
   }
 
-  /* ---------- Cookie notice ---------- */
-  var cookie = $('.cookie-banner');
-  if (cookie) {
-    var stored = null;
-    try { stored = window.localStorage.getItem('fhrm-cookie-choice'); } catch (e) { /* storage unavailable */ }
-    if (!stored) cookie.classList.add('is-visible');
-    $$('[data-cookie]', cookie).forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var choice = btn.getAttribute('data-cookie');
-        if (choice === 'manage') return; // hook up a preferences dialog here
-        try { window.localStorage.setItem('fhrm-cookie-choice', choice); } catch (e) { /* ignore */ }
-        cookie.classList.remove('is-visible');
+  /* ---------- Job cards: tap anywhere on the header to open; Apply carries the role ---------- */
+  $$('.job').forEach(function (job) {
+    var toggle = $('.job__toggle', job);
+    var main = $('.job__main', job);
+    if (toggle && main) main.addEventListener('click', function () { toggle.click(); });
+    $$('a[href="#apply"]', job).forEach(function (a) {
+      a.addEventListener('click', function () {
+        var field = document.getElementById('position');
+        var title = $('h3', job);
+        if (field && title) field.value = title.textContent.trim();
+      });
+    });
+  });
+
+  /* ---------- Job openings: filter by department ---------- */
+  var jobFilter = $('.job-filter');
+  if (jobFilter) {
+    var chips = $$('button', jobFilter);
+    var jobStatus = $('[data-job-status]');
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var dept = chip.getAttribute('data-dept');
+        var shown = 0;
+        chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip); });
+        $$('.job').forEach(function (job) {
+          var match = dept === 'all' || job.getAttribute('data-dept') === dept;
+          job.hidden = !match;
+          if (match) shown++;
+        });
+        jobStatus.textContent = shown + (shown === 1 ? ' role' : ' roles') + ' shown';
       });
     });
   }
+
+  /* ---------- Forms: input filtering + instant validation ----------
+     - phone fields accept digits, spaces, + and - only; name/city fields
+       accept letters, spaces and . ' - only (typed or pasted)
+     - a field is checked when the visitor leaves it, then re-checked on
+       every keystroke until it's valid; submit checks everything and
+       moves focus to the first problem */
+  var PHONE_BAD = /[^\d\s+\-()]/g;
+  var NAME_BAD = /[^\p{L}\s.'\-]/gu;
+  var EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  $$('form.form').forEach(function (form) {
+    form.setAttribute('novalidate', '');
+    var iconTpl = $('.field__error svg', form);
+
+    function errorEl(control) {
+      var field = control.closest('.field, .check');
+      var err = field && field.querySelector('.field__error');
+      if (!err && field) {
+        err = document.createElement('p');
+        err.className = 'field__error';
+        err.id = (control.id || control.name) + '-error';
+        err.setAttribute('aria-live', 'polite');
+        if (iconTpl) err.appendChild(iconTpl.cloneNode(true));
+        err.appendChild(document.createElement('span'));
+        if (field.classList.contains('check')) field.insertAdjacentElement('afterend', err);
+        else field.appendChild(err);
+      }
+      if (err && !err.querySelector('span')) err.appendChild(document.createElement('span'));
+      if (err) err.setAttribute('aria-live', 'polite');
+      return err;
+    }
+
+    function labelOf(control) {
+      var l = control.id && form.querySelector('label[for="' + control.id + '"]');
+      var text = l ? l.childNodes[0].textContent : (control.name || 'this field');
+      return text.trim().toLowerCase();
+    }
+
+    function message(control) {
+      var v = control.type === 'file' ? control.files.length : control.value.trim();
+      if (control.type === 'checkbox') return control.required && !control.checked ? 'Please confirm to continue.' : '';
+      if (control.required && !v) {
+        if (control.tagName === 'SELECT') return 'Please select a ' + labelOf(control) + '.';
+        if (control.type === 'file') return 'Please upload your resume.';
+        return 'Please enter your ' + labelOf(control) + '.';
+      }
+      if (!v) return '';
+      if (control.type === 'file') {
+        var file = control.files[0];
+        var okType = /\.(pdf|docx?)$/i.test(file.name);
+        if (!okType) return 'Upload a PDF, DOC or DOCX file.';
+        var max = parseFloat(control.dataset.maxMb || '0');
+        if (max && file.size > max * 1048576) return 'This file is ' + (file.size / 1048576).toFixed(1) + ' MB. The maximum size is ' + max + ' MB.';
+      }
+      if (control.type === 'email' && !EMAIL_OK.test(v)) return 'Enter a valid email address, like name@example.com.';
+      if (control.type === 'tel') {
+        var digits = v.replace(/\D/g, '').length;
+        if (digits < 7 || digits > 15) return 'Enter a valid phone number (7–15 digits).';
+      }
+      if (control.dataset.kind === 'name' && v.length < 2) return 'Please enter at least 2 letters.';
+      return '';
+    }
+
+    function show(control, text) {
+      var field = control.closest('.field, .check');
+      var err = errorEl(control);
+      if (!field || !err) return;
+      field.classList.toggle('has-error', !!text);
+      err.querySelector('span').textContent = text;
+      if (text) {
+        control.setAttribute('aria-invalid', 'true');
+        var hint = control.closest('.field') && control.closest('.field').querySelector('.upload__hint');
+        if (hint && !hint.id) hint.id = err.id.replace(/-error$/, '-hint');
+        control.setAttribute('aria-describedby', err.id + (hint ? ' ' + hint.id : ''));
+      } else {
+        control.removeAttribute('aria-invalid');
+      }
+    }
+
+    function check(control) {
+      var text = message(control);
+      show(control, text);
+      return !text;
+    }
+
+    var controls = $$('input, select, textarea', form);
+    controls.forEach(function (control) {
+      // what each field may contain
+      if (control.type === 'tel') control.dataset.kind = 'phone';
+      if (/^(name|address-level2)$/.test(control.getAttribute('autocomplete') || '')) control.dataset.kind = 'name';
+
+      control.addEventListener('input', function () {
+        var bad = control.dataset.kind === 'phone' ? PHONE_BAD : control.dataset.kind === 'name' ? NAME_BAD : null;
+        if (bad && bad.test(control.value)) {
+          bad.lastIndex = 0;
+          var pos = control.selectionStart;
+          var before = control.value.length;
+          control.value = control.value.replace(bad, '');
+          if (pos != null) control.setSelectionRange(pos - (before - control.value.length), pos - (before - control.value.length));
+          show(control, control.dataset.kind === 'phone' ? 'Only numbers are allowed here.' : 'Only letters are allowed here.');
+          control.dataset.touched = '1';
+          return;
+        }
+        if (bad) bad.lastIndex = 0;
+        if (control.dataset.touched) check(control);
+      });
+      control.addEventListener('blur', function () {
+        if (control.type === 'checkbox' || control.type === 'file') return;
+        if (control.dataset.kind) control.value = control.value.replace(/\s+/g, ' ').trim(); // tidy stray spaces
+        control.dataset.touched = '1';
+        check(control);
+      });
+      control.addEventListener('change', function () {
+        if (control.tagName === 'SELECT' || control.type === 'checkbox' || control.type === 'file') {
+          control.dataset.touched = '1';
+          check(control);
+        }
+      });
+    });
+
+    form.addEventListener('submit', function (e) {
+      var firstBad = null;
+      controls.forEach(function (control) {
+        control.dataset.touched = '1';
+        if (!check(control) && !firstBad) firstBad = control;
+      });
+      if (firstBad) {
+        e.preventDefault();
+        firstBad.focus({ preventScroll: true });
+        firstBad.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+        return;
+      }
+      // TODO(backend): until a form endpoint exists nothing is sent. Careers goes
+      // to its confirmation page (without putting personal data in the URL);
+      // other forms show an inline note.
+      if (form.hasAttribute('data-no-backend')) {
+        e.preventDefault();
+        var target = form.getAttribute('action');
+        if (target && target !== '#') { window.location.href = target; return; }
+        var note = form.querySelector('.form__sent') || document.createElement('p');
+        note.className = 'form__sent';
+        note.setAttribute('role', 'status');
+        note.textContent = 'Thank you. Your message is ready to send — online submission is being set up, so please email us in the meantime.';
+        form.appendChild(note);
+      }
+    });
+  });
 
   /* ---------- File upload label ---------- */
   $$('.upload input[type="file"]').forEach(function (input) {
     var zone = input.closest('.upload');
     var label = $('.upload__file', zone);
     input.addEventListener('change', function () {
-      if (label) label.textContent = input.files.length ? input.files[0].name : '';
+      var f = input.files[0];
+      if (label) label.textContent = f ? f.name + ' \u00b7 ' + (f.size / 1048576).toFixed(1) + ' MB' : '';
     });
     ['dragenter', 'dragover'].forEach(function (ev) {
       input.addEventListener(ev, function () { zone.classList.add('is-dragover'); });
@@ -277,11 +612,11 @@
     var UNITS = [
       ['.home-hero__stat', 'up-sm'],
       ['.hero__image, .strip-hero__bg', 'zoom-out'],
-      ['.home-hero__image, .careers-card, .cycle-card, .services-switch__panel, .media, .bento__tile--image, ' +
+      ['.home-hero__image, .cycle-card, .media, .why-card--photo, ' +
        '.gallery > li, .rewards__image, .profile__photo, .svc-card__image', 'zoom'],
-      ['.card, .stat, .org-card, .bento__tile, .inquiry-card, .office, .job, .profile, .leader-chip, .svc-card, ' +
-       '.cap-card, .story, .focus, .glass-card, .mv__card, .services-switch__item, .form-card, .policy__toc, ' +
-       '.policy__body section, .people-section__card, .confirm__card, .notice-404__panel', 'up'],
+      ['.card, .glance__item, .org-card, .why-card, .inquiry-card, .office, .job, .profile, .team-card, .svc-card, ' +
+       '.cap-card, .story, .focus, .tech-tabs, .mv__card, .svc-show__tab, .form-card, .policy__toc, ' +
+       '.policy__body section, .confirm__card, .notice-404__panel, .steps__item', 'up'],
       ['.ticks > li, .numbered > li, .check-list > li, .roles > li, .focus li, .tag-list > li', 'up-sm'],
       ['.eyebrow, .brand-bar, .btn-group, .closing__actions, .link-arrow, .link-chevron', 'up-sm'],
       ['h1, h2, h3, p, address', 'up']
@@ -310,12 +645,19 @@
     units.forEach(function (el) {
       if (el.getBoundingClientRect().bottom < 0) finish(el);
     });
+    // On slow phones/networks this script can run after the page has already painted:
+    // then whatever is on screen stays as it is instead of vanishing and fading back in
+    if (performance.getEntriesByName && performance.getEntriesByName('first-contentful-paint').length) {
+      units.forEach(function (el) {
+        if (el.hasAttribute('data-anim') && el.getBoundingClientRect().top < vh) finish(el);
+      });
+    }
     void document.body.offsetHeight; // apply the hidden start state now, with no transition
     root.classList.remove('anim-setup');
     root.classList.remove('anim-pending');
 
-    var STEP = 70;      // ms between units that enter together
-    var MAX_STEPS = 8;  // cap so long lists never wait too long
+    var STEP = 50;      // ms between units that enter together
+    var MAX_STEPS = 4;  // cap so long lists never wait too long
     var io;
     var queue = [];
     var flushTimer = 0;
@@ -364,7 +706,7 @@
       var r = el.getBoundingClientRect();
       var big = r.width * Math.min(r.height, vh - r.top) > 30000;
       if (/^(H1|H2|P)$/.test(el.tagName) && (el.tagName === 'H1' || big)) el.setAttribute('data-anim', 'rise');
-      else if (el.matches('.home-hero__image, .hero__image, .strip-hero__bg, .careers-card')) el.setAttribute('data-anim', 'settle');
+      else if (el.matches('.home-hero__image, .hero__image, .strip-hero__bg')) el.setAttribute('data-anim', 'settle');
     });
     void document.body.offsetHeight;
     root.classList.remove('anim-setup');
@@ -392,6 +734,12 @@
       if (el.hasAttribute('data-anim') && firstScreen.indexOf(el) === -1) io.observe(el);
     });
     reveal(firstScreen);
+
+    // keyboard users must never land on something still hidden
+    document.addEventListener('focusin', function (e) {
+      var unit = e.target.closest && e.target.closest('[data-anim]:not(.is-in)');
+      if (unit) { io.unobserve(unit); reveal([unit]); }
+    });
   }
 
   /* ---------- Count-up for numeric stats (e.g. 20+) ---------- */

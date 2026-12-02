@@ -15,7 +15,7 @@
   @include mq(desktop) { gap: 24px; }
 }
 
-// Large statement (Manrope 28/36 → 24/34)
+// Large statement (Inter 28/36 → 24/34)
 .statement {
   @include heading(24px);
   line-height: 34px;
@@ -44,17 +44,9 @@
 }
 
 // Watermark inside a band
-.wm-in-band {
-  --wm-size: 339px;
-  --wm-top: 46px;
-  --wm-left: -12px;
-}
 
 // ---------- About ----------
 .journey {
-  --wm-size: 430px;
-  --wm-top: -66px;
-  --wm-left: -70px;
 
   .split__body { @include mq(desktop) { gap: 32px; } }
 }
@@ -71,8 +63,8 @@
     padding: 24px;
     border-radius: $radius-xl;
     background: $surface-strong;
-    color: $text-primary;
-    @include mq(desktop) { padding: 48px; min-height: 405px; }
+    color: $text-secondary;
+    @include mq(desktop) { padding: 48px; }
 
     .icon-tile {
       background: $navy-800;
@@ -92,10 +84,10 @@
     }
 
     &--navy {
-      background: $navy-600;
-      color: $surface-white;
+      @include brand-navy(216px, 141px);
+      color: $on-navy-text;
 
-      h3 { color: $surface-white; }
+      h3 { color: $on-navy; }
 
       .icon-tile {
         background: $surface-white;
@@ -107,64 +99,10 @@
 
 // ---------- Leadership ----------
 .leaders {
-  --wm-size: 452px;
-  --wm-top: -202px;
-  --wm-right: -98px;
 
   .section-title { margin-bottom: 24px; @include mq(desktop) { margin-bottom: 32px; } }
 }
 
-.leader-chips {
-  display: grid;
-  gap: 12px;
-  @include mq(tablet) { grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  @include mq(desktop) { grid-template-columns: repeat(3, 1fr); }
-}
-
-.leader-chip {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 92px;
-  padding: 12px 16px 12px 12px;
-  background: $surface-white;
-  border: 1px solid $border-default;
-  border-radius: $radius-md;
-  box-shadow: $shadow-xs;
-  transition: border-color $dur-fast, box-shadow $dur-base $ease-out, transform $dur-base $ease-out;
-
-  &__avatar {
-    flex: 0 0 auto;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-
-  &__text {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  &__name {
-    @include body(16px, $fw-semibold);
-    color: $text-primary;
-  }
-
-  &__role {
-    @include body(14px);
-    color: $text-muted;
-  }
-
-  > svg {
-    flex: 0 0 auto;
-    width: 16px;
-    height: 16px;
-    color: $text-muted;
-  }
-}
 
 .profiles {
   display: flex;
@@ -196,7 +134,7 @@
   }
 
   &__photo {
-    border-radius: 20px;
+    border-radius: $radius-md;
     overflow: hidden;
     align-self: start;
     background: $surface-strong;
@@ -208,6 +146,23 @@
       height: auto;
       aspect-ratio: 288 / 360;
       object-fit: cover;
+    }
+
+    // Until real photos arrive: navy tile with the leader's initials
+    &--initials {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 288 / 360;
+      @include brand-navy(174px, 114px);
+
+      span {
+        font-family: $font-heading;
+        font-size: 64px;
+        line-height: 1;
+        font-weight: $fw-light;
+        letter-spacing: -0.02em;
+        color: rgba(255, 255, 255, 0.92);
+      }
     }
   }
 
@@ -231,8 +186,8 @@
     }
 
     > p {
-      @include body(16px, $fw-semibold);
-      color: $navy-600;
+      @include body(16px, $fw-medium);
+      color: $text-muted;
     }
   }
 
@@ -278,10 +233,325 @@
       height: 64px;
       border-radius: $radius-sm;
       img { height: 100%; aspect-ratio: auto; object-position: center 15%; }
+      &.profile__photo--initials { aspect-ratio: auto; }
+      &.profile__photo--initials span { font-size: 22px; }
     }
 
     .profile__head { padding-bottom: 0; border-bottom: 0; }
   }
 
   .profile__content { gap: 16px; }
+}
+
+
+// ---------- Leadership team (smaller cards + dialog) ----------
+.team {
+  margin-top: 56px;
+  @include mq(desktop) { margin-top: 72px; }
+
+  &__title {
+    @include title-sm;
+    margin-bottom: 24px;
+  }
+
+  &__grid {
+    display: grid;
+    gap: 16px;
+    @include mq(tablet) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @include mq(desktop) { gap: 24px; }
+  }
+}
+
+.team-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background: $surface-white;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  @include mq(desktop) { padding: 28px 32px; }
+  transition: transform 200ms $ease-out, box-shadow 200ms $ease-out, border-color 200ms $ease-out;
+
+  // wider two-up cards: avatar sits beside the name from tablet up
+  &__head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding-right: 48px; // clear of the LinkedIn button
+    @include mq(tablet) { flex-direction: row; align-items: center; }
+  }
+
+  &__avatar {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    @include brand-navy(87px, 57px);
+    @include body(16px, $fw-semibold);
+    letter-spacing: 0.02em;
+    color: $surface-white;
+  }
+
+  &__name {
+    @include heading(18px, $fw-semibold);
+  }
+
+  &__role {
+    margin-top: 4px;
+    @include body(14px, $fw-medium);
+    color: $text-muted;
+  }
+
+  &__excerpt {
+    @include body(14px);
+    color: $text-secondary;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  &__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+    align-self: flex-start;
+    @include body(14px, $fw-semibold);
+    color: $navy-600;
+
+    svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 150ms ease-out;
+    }
+
+    &:hover svg { transform: translateX(4px); }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translate3d(0, -3px, 0);
+      border-color: $navy-150;
+      box-shadow: 0 16px 40px rgba(20, 26, 51, 0.1);
+    }
+  }
+}
+
+.leader-dialog {
+  width: min(640px, calc(100% - 32px));
+  max-height: min(80vh, 720px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-xl;
+  background: $surface-white;
+  box-shadow: 0 24px 64px rgba(20, 26, 51, 0.24);
+  color: $text-secondary;
+  overflow: auto;
+
+  &::backdrop {
+    background: rgba(20, 27, 51, 0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  &[open] {
+    animation: leader-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    &::backdrop { animation: leader-fade 320ms ease-out; }
+  }
+
+  &.is-closing {
+    animation: leader-out 220ms ease-in forwards;
+    &::backdrop { animation: leader-fade 220ms ease-in reverse forwards; }
+  }
+
+  // the page's scroll-reveal must not hide anything inside the dialog
+  [data-anim] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  &__inner {
+    position: relative;
+    padding: 32px 24px;
+    @include mq(tablet) { padding: 40px; }
+  }
+
+  &__close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: $surface-subtle;
+    color: $text-primary;
+    transition: background-color 150ms ease-out;
+
+    svg { width: 18px; height: 18px; }
+    &:hover { background: $surface-strong; }
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 48px 24px 0;
+    margin-bottom: 24px;
+    border-bottom: 1px solid $border-default;
+  }
+
+  &__avatar {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    @include brand-navy(87px, 57px);
+    @include body(16px, $fw-semibold);
+    color: $surface-white;
+  }
+
+  &__name {
+    @include title-sm;
+  }
+
+  &__role {
+    margin-top: 4px;
+    @include body(14px, $fw-semibold);
+    color: $text-muted;
+  }
+
+  &__bio {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    @include body(16px);
+  }
+}
+
+@keyframes leader-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes leader-out {
+  to { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+@keyframes leader-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+
+// ---------- LinkedIn links on leaders ----------
+.leader-linkedin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  height: 36px;
+  margin-top: 4px;
+  padding: 0 14px 0 12px;
+  border-radius: $radius-sm;
+  background: $surface-white;
+  border: 1px solid $border-default;
+  @include body(14px, $fw-semibold);
+  color: $text-primary;
+  transition: border-color 280ms ease-out, color 280ms ease-out;
+  @include smooth-corners;
+  @include hover-fill($navy-100, $navy-800);
+
+  svg { width: 15px; height: 15px; color: $navy-600; }
+
+  &:hover { border-color: $navy-200; }
+}
+
+.team-card {
+  position: relative;
+
+  &__linkedin {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    @include mq(desktop) { top: 28px; right: 28px; }
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid $border-default;
+    color: $navy-600;
+    transition: border-color 280ms ease-out;
+    @include hover-fill($navy-100, $navy-800, absolute);
+
+    svg { width: 15px; height: 15px; }
+
+    &:hover { border-color: $navy-200; }
+  }
+}
+
+.leader-dialog__linkedin { margin-top: 12px; }
+
+// Phones: featured leaders get a compact initials tile instead of a full-height portrait
+@include mq-down(tablet) {
+  .profile--featured .profile__photo--initials {
+    width: 96px;
+    aspect-ratio: 1;
+    border-radius: $radius-md;
+
+    span { font-size: 32px; }
+  }
+}
+
+// ---------- Tablets: featured profile photo beside the bio, not alone above it (3)
+@include mq(tablet) {
+  @include mq-down(desktop) {
+    .profile {
+      grid-template-columns: 200px minmax(0, 1fr);
+      align-items: start;
+      gap: 32px;
+    }
+
+    .profile__photo { width: auto; }
+  }
+}
+
+.team-card__avatar { flex: 0 0 56px; } // keeps the circle round in the row layout (4)
+
+// Phones: comfortable tap targets (20) and compact value cards (19)
+@include mq-down(tablet) {
+  .team-card__linkedin { width: 44px; height: 44px; }
+  .leader-linkedin { height: 44px; }
+
+  .card--value {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px 14px;
+
+    .card__top { display: contents; }
+    .card__num { display: none; }
+    h3 { margin: 0; }
+    p { grid-column: 1 / -1; margin: 0; }
+  }
+
+  // Mission / vision cards line up with the bands around them (22)
+  .mv { margin-inline: -8px; }
+}
+
+@include mq(tablet) {
+  @include mq-down(desktop) {
+    .mv { margin-inline: -16px; }
+  }
 }

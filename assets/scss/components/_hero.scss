@@ -6,7 +6,9 @@
 .home-hero {
   display: grid;
   gap: 32px;
+  padding-top: 28px; // breathing room under the fixed header on phones
   @include container;
+  @include mq(tablet) { padding-top: 40px; }
 
   @include mq(desktop) {
     grid-template-columns: minmax(0, 560fr) minmax(0, 592fr);
@@ -39,8 +41,25 @@
     height: 320px;
     border-radius: $radius-lg - 4px;
     overflow: hidden;
-    background: url('../images/hero-careers-sm.webp') center / cover no-repeat;
-    @include mq(tablet) { background-image: url('../images/hero-careers.webp'); }
+    background: url('../images/hero-office-sm.webp') center / cover no-repeat;
+    @include mq(tablet) { background-image: url('../images/hero-office.webp'); }
+    // 1x desktops: the frame is at most 592 x 620, which the 700px file already covers
+    @media (min-width: 1280px) and (max-resolution: 1.15dppx) { background-image: url('../images/hero-office-sm.webp'); }
+
+    // brand element: the logo squares on a soft navy wash in the top-right corner
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        var(--pattern) right top / 174px 114px no-repeat,
+        radial-gradient(circle 240px at 100% 0, rgba(27, 39, 89, 0.62) 0%, rgba(27, 39, 89, 0) 100%);
+      @include mq(desktop) {
+        background:
+          var(--pattern) right top / 232px 152px no-repeat,
+          radial-gradient(circle 320px at 100% 0, rgba(27, 39, 89, 0.62) 0%, rgba(27, 39, 89, 0) 100%);
+      }
+    }
 
     @include mq(tablet) { height: 420px; }
     @include mq(desktop) {
@@ -73,8 +92,7 @@
       white-space: nowrap;
       padding: 20px 28px 20px 24px;
       border-radius: $radius-md;
-      @include glass;
-      box-shadow: $shadow-float, inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      @include glass(0.9, 0.78);
 
       strong {
         @include heading(40px);
@@ -116,7 +134,7 @@
   flex: 0 0 auto;
   width: 24px;
   height: 24px;
-  border-radius: 12px;
+  border-radius: 50%;
   background: $surface-brand-tint;
   color: $navy-600;
 
@@ -170,11 +188,11 @@
     align-items: center;
     gap: 16px;
     max-width: 1040px + ($gutter-mobile * 2);
-    margin: 56px auto 0;
+    margin: 32px auto 0;
     padding-inline: $gutter-mobile;
 
     @include mq(tablet) {
-      margin-top: 80px;
+      margin-top: 48px;
       padding-inline: $gutter-tablet;
     }
 
@@ -183,13 +201,6 @@
       margin-top: -200px;
     }
 
-    .eyebrow--hero {
-      @include mq-down(desktop) {
-        min-height: 46px;
-        padding: 12px 16px;
-        gap: 8px;
-      }
-    }
   }
 
   &__title {
@@ -197,7 +208,6 @@
   }
 
   &__lead {
-    color: $text-primary;
     max-width: 760px;
     @include lead;
   }
@@ -205,11 +215,13 @@
   &__text {
     max-width: 720px;
   }
+
+  &__content .btn-group { margin-top: 8px; }
 }
 
 // ---------------------------------------------------------------
 // Strip hero: 300 painting under a white veil, text left aligned
-// (service pages, careers, contact, legal)
+// (service pages, legal)
 // ---------------------------------------------------------------
 .strip-hero {
   position: relative;
@@ -247,7 +259,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 64px;
-      padding-top: 63px;
+      padding-top: 64px;
     }
   }
 
@@ -268,9 +280,10 @@
   }
 
   &__lead {
-    color: $text-primary;
     @include lead-xl;
   }
+
+  &__text .btn-group { margin-top: 8px; }
 
   &--plain &__inner {
     @include mq(desktop) {
@@ -279,6 +292,19 @@
   }
 
   &--plain &__text {
-    @include mq(desktop) { max-width: 880px; }
+    @include mq(desktop) { max-width: 880px; gap: 24px; }
   }
+}
+
+// ---------- Phones ----------
+@include mq-down(tablet) {
+  // centred multi-line paragraphs are hard to read on a narrow screen (13)
+  .hero__text {
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  // hero buttons share the row or go full width, like everywhere else (8)
+  .strip-hero__text .btn-group,
+  .hero__content .btn-group { align-self: stretch; }
 }

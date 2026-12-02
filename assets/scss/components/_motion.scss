@@ -16,11 +16,12 @@
 // =============================================================
 
 // Soft "expo-out": fast start, very long gentle settle — reads as smooth, never snappy
-$reveal-ease: cubic-bezier(0.19, 1, 0.22, 1);
-$reveal-dur: 1100ms;
-$hover-ease: cubic-bezier(0.25, 1, 0.5, 1);
+// Hover language (modelled on aequify.com): quick 150–200ms colour shifts,
+// a 3px card lift with a wide soft shadow, nothing bouncy.
+$hover-ease: cubic-bezier(0.22, 1, 0.36, 1);
+$hover-shadow: 0 16px 40px rgba(20, 26, 51, 0.1);
 
-.anim-pending main {
+.anim-pending main > :not(:first-child) {
   opacity: 0;
 }
 
@@ -34,7 +35,7 @@ $hover-ease: cubic-bezier(0.25, 1, 0.5, 1);
 html [data-anim] {
   opacity: 0;
   transition:
-    opacity 900ms cubic-bezier(0.33, 1, 0.68, 1) var(--delay, 0ms),
+    opacity 500ms cubic-bezier(0.33, 1, 0.68, 1) var(--delay, 0ms),
     transform $reveal-dur $reveal-ease var(--delay, 0ms);
   backface-visibility: hidden;
 
@@ -55,8 +56,8 @@ html [data-anim] {
   &[data-anim='zoom-out'] {
     transform: scale3d(1.04, 1.04, 1);
     transition:
-      opacity 1000ms cubic-bezier(0.33, 1, 0.68, 1) var(--delay, 0ms),
-      transform 1800ms $reveal-ease var(--delay, 0ms);
+      opacity 600ms cubic-bezier(0.33, 1, 0.68, 1) var(--delay, 0ms),
+      transform 1000ms $reveal-ease var(--delay, 0ms);
   }
 
   // first-screen title: visible from the start, glides up
@@ -69,7 +70,7 @@ html [data-anim] {
   &[data-anim='settle'] {
     opacity: 1;
     transform: scale3d(1.03, 1.03, 1);
-    transition: transform 1800ms $reveal-ease var(--delay, 0ms);
+    transition: transform 1000ms $reveal-ease var(--delay, 0ms);
   }
 
   // band backgrounds just fade, their content cascades on top
@@ -114,7 +115,6 @@ html [data-anim].brand-bar {
 }
 
 // Numbers that count up keep a steady width while counting
-.stat__value,
 .home-hero__stat strong {
   font-variant-numeric: tabular-nums;
 }
@@ -124,30 +124,17 @@ html [data-anim].brand-bar {
 // on phones never leave a card stuck in its hover state.
 // =============================================================
 
-.card,
-.stat,
-.org-card,
-.bento__tile,
-.inquiry-card,
-.office,
 .job,
-.leader-chip,
-.services-switch__item,
-.svc-card,
-.cap-card,
-.story,
-.focus li,
-.roles li,
-.glass-card {
+.svc-card {
   transition:
-    transform 420ms $hover-ease,
-    box-shadow 420ms $hover-ease,
-    border-color 240ms $hover-ease,
-    background-color 240ms $hover-ease;
+    transform 200ms $hover-ease,
+    box-shadow 200ms $hover-ease,
+    border-color 200ms $hover-ease,
+    background-color 200ms $hover-ease;
 }
 
 .icon-tile {
-  transition: background-color 240ms $ease-out, color 240ms $ease-out, transform 320ms $ease-out;
+  transition: background-color 200ms $hover-ease, color 200ms $hover-ease;
 }
 
 .media img,
@@ -155,145 +142,55 @@ html [data-anim].brand-bar {
 .gallery img,
 .rewards__image img,
 .profile__photo img,
-.services-switch__panel img,
 .svc-card__image {
-  transition: transform 1200ms $reveal-ease, opacity 320ms ease;
+  transition: transform 600ms $hover-ease, opacity 320ms ease;
 }
 
-.btn {
-  transition:
-    background-color $dur-fast,
-    color $dur-fast,
-    border-color $dur-fast,
-    box-shadow 240ms $ease-out,
-    transform 240ms $ease-out;
-
-  svg {
-    transition: transform 240ms $ease-out;
-  }
+// Rounded frames whose photo scales: keep the corners clipped while the image
+// animates (browsers otherwise drop the radius on the composited layer)
+.media,
+.office__media,
+.gallery li,
+.rewards__image,
+.why-card--photo,
+.svc-show__media,
+.svc-card {
+  isolation: isolate;
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+  mask-image: radial-gradient(white, black);
 }
 
-.nav__link {
-  position: relative;
-
-  &::after {
-    content: '';
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    bottom: 6px;
-    height: 2px;
-    border-radius: 2px;
-    background: $navy-600;
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 300ms $ease-out;
-  }
-}
-
-.site-footer__col a,
-.site-footer__bottom a,
-.site-footer__contact a {
-  background-image: linear-gradient(currentColor, currentColor);
-  background-repeat: no-repeat;
-  background-position: 0 calc(100% - 6px);
-  background-size: 0 1px;
-  transition: background-size 300ms $ease-out, color $dur-fast;
+// Trailing arrow icon in a button
+.btn svg:last-child:not(:first-child) {
+  transition: transform 150ms ease-out;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  // Cards lift
-  .card:hover,
-  .stat:hover,
-  .org-card:hover,
-  .bento__tile:hover,
-  .inquiry-card:hover,
-  .office:hover,
-  .leader-chip:hover,
-  .svc-card:hover,
-  .cap-card:hover,
-  .story:hover {
-    transform: translate3d(0, -4px, 0);
-    box-shadow: $shadow-float;
+  // Service cards (the whole card is a link): border and shadow, photo eases in
+  .svc-card:hover {
     border-color: $navy-150;
+    box-shadow: $hover-shadow;
   }
+
+  .svc-card:hover .svc-card__image { transform: scale(1.03); }
 
   // Accordion-style cards don't move, they just highlight
-  .job:hover {
-    border-color: $navy-150;
-    box-shadow: $shadow-float;
-  }
-
-  .band--navy .card:hover {
-    background: rgba(255, 255, 255, 0.1) !important;
-    border-color: rgba(255, 255, 255, 0.28) !important;
-  }
-
-  // Icon tile fills with brand navy
-  .card:hover .icon-tile,
-  .stat:hover .icon-tile,
-  .bento__tile:not(.bento__tile--navy):hover .icon-tile,
-  .inquiry-card:not(.inquiry-card--navy):hover .icon-tile {
-    background: $navy-600;
-    color: $surface-white;
-    transform: scale(1.06);
-  }
-
-  .org-card:hover svg {
-    color: $red;
-  }
 
   // Images zoom inside their frame
   .media:hover img,
   .office:hover img,
   .gallery li:hover img,
   .rewards__image:hover img {
-    transform: scale(1.05);
+    transform: scale(1.04);
   }
 
-  // Services switcher rows
-  .services-switch__item:not(.is-open):hover {
-    background: rgba(255, 255, 255, 0.14);
-    border-color: rgba(255, 255, 255, 0.28);
+
+  // Buttons: only the trailing arrow nudges, the button itself stays put
+  .btn:hover svg:last-child:not(:first-child) {
+    transform: translateX(4px);
   }
 
-  .leader-chip:hover svg {
-    transform: translateY(2px);
-    color: $navy-600;
-  }
 
-  // Buttons
-  .btn--primary:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 8px 20px rgba($navy-600, 0.28);
-  }
-
-  .btn--secondary:hover,
-  .btn--light:hover,
-  .btn--outline-dark:hover {
-    transform: translateY(-1px);
-  }
-
-  .btn:hover svg {
-    transform: translateX(3px);
-  }
-
-  // Nav underline grows from the left
-  .nav__link:hover::after,
-  .nav__link[aria-expanded='true']::after {
-    transform: scaleX(1);
-  }
-
-  // Footer link underline
-  .site-footer__col a:hover,
-  .site-footer__bottom a:hover,
-  .site-footer__contact a:hover {
-    background-size: 100% 1px;
-  }
-
-  .site-footer__social:hover {
-    transform: translateY(-2px);
-  }
 
   // Linked tags
   a.tag {
@@ -307,6 +204,13 @@ html [data-anim].brand-bar {
   }
 }
 
+@keyframes icon-pop {
+  0% { transform: none; }
+  30% { transform: scale(1.18) rotate(-10deg); }
+  60% { transform: scale(0.96) rotate(4deg); }
+  100% { transform: none; }
+}
+
 // Respect the visitor's motion setting
 @media (prefers-reduced-motion: reduce) {
   html [data-anim] {
@@ -314,7 +218,101 @@ html [data-anim].brand-bar {
     transform: none !important;
   }
 
-  .anim-pending main {
+  .anim-pending main > :not(:first-child) {
     opacity: 1;
   }
+
+  .site-header__cta::after {
+    display: none;
+  }
+
+  [data-icon],
+  [data-icon] * {
+    animation: none !important;
+  }
 }
+
+// =============================================================
+// Icon micro-animations (org cards + "Why FHRM" cards).
+// These cards are not links, so they don't move; on hover each icon
+// does something that matches what it draws.
+// =============================================================
+[data-icon] {
+  overflow: visible;
+
+  * {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  // paths marked data-draw redraw themselves on hover (fully drawn at rest;
+  // real-length dashes rather than pathLength, which Safari handles badly)
+}
+
+$ic-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+
+@media (hover: hover) and (pointer: fine) {
+  .org-card:hover,
+  .why-card:hover {
+    // one person: a small nod
+    [data-icon='user'] circle { animation: ic-bob 600ms $ic-spring; }
+    [data-icon='user'] path { animation: ic-squash 600ms $ic-spring; transform-origin: center bottom; }
+
+    // group: front person nods, the one behind steps out and back
+    [data-icon='users'] circle { animation: ic-bob 600ms $ic-spring; }
+    [data-icon='users'] path:nth-of-type(n + 2) { animation: ic-step 650ms $ic-spring 60ms; }
+
+    // building: the windows light up floor by floor
+    [data-icon='building'] path:nth-of-type(n + 4) { animation: ic-light 500ms ease-out backwards; }
+    [data-icon='building'] path:nth-of-type(7) { animation-delay: 0ms; }
+    [data-icon='building'] path:nth-of-type(6) { animation-delay: 90ms; }
+    [data-icon='building'] path:nth-of-type(5) { animation-delay: 180ms; }
+    [data-icon='building'] path:nth-of-type(4) { animation-delay: 270ms; }
+
+    // hospital: the cross pulses, then the windows light up
+    [data-icon='hospital'] path:nth-of-type(1) { animation: ic-pulse 600ms $ic-spring; }
+    [data-icon='hospital'] path:nth-of-type(2),
+    [data-icon='hospital'] path:nth-of-type(3),
+    [data-icon='hospital'] path:nth-of-type(4) { animation: ic-light 450ms ease-out backwards; }
+    [data-icon='hospital'] path:nth-of-type(3) { animation-delay: 100ms; }
+    [data-icon='hospital'] path:nth-of-type(2) { animation-delay: 200ms; }
+
+    // briefcase: picked up by the handle
+    [data-icon='briefcase'] { animation: ic-lift 650ms $ic-spring; transform-origin: center top; }
+
+    // pulse line: a heartbeat redraws
+    [data-icon='pulse'] [data-draw] { animation: ic-draw 800ms cubic-bezier(0.65, 0, 0.35, 1); }
+
+    // layers: the stack fans open, then settles
+    [data-icon='layers'] path:nth-of-type(1) { animation: ic-up 600ms $ic-spring; }
+    [data-icon='layers'] path:nth-of-type(2) { animation: ic-down 600ms $ic-spring; }
+
+    // workflow: first box, connector draws, second box
+    [data-icon='flow'] rect:nth-of-type(1) { animation: ic-pop 450ms $ic-spring; }
+    [data-icon='flow'] [data-draw] { animation: ic-draw 450ms ease-out 150ms backwards; }
+    [data-icon='flow'] rect:nth-of-type(2) { animation: ic-pop 450ms $ic-spring 450ms; }
+
+    // chip: the core pulses and the pins flicker on
+    [data-icon='chip'] rect:nth-of-type(2) { animation: ic-pulse 700ms $ic-spring; }
+    [data-icon='chip'] path { animation: ic-light 400ms ease-out backwards; }
+    [data-icon='chip'] path:nth-of-type(odd) { animation-delay: 120ms; }
+
+    // shield: a small pop, then the tick redraws
+    [data-icon='shield'] path:nth-of-type(1) { animation: ic-pop 500ms $ic-spring; }
+    [data-icon='shield'] [data-draw] { animation: ic-draw 450ms ease-out 200ms backwards; }
+  }
+}
+
+@keyframes ic-bob { 40% { transform: translateY(-2.5px); } }
+@keyframes ic-squash { 40% { transform: scaleY(0.9); } }
+@keyframes ic-step { 45% { transform: translateX(2px); } }
+@keyframes ic-light { from { opacity: 0.1; } to { opacity: 1; } }
+@keyframes ic-lift {
+  35% { transform: translateY(-2px) rotate(-8deg); }
+  70% { transform: rotate(3deg); }
+}
+@keyframes ic-draw { from { stroke-dasharray: 60; stroke-dashoffset: 60; } to { stroke-dasharray: 60; stroke-dashoffset: 0; } }
+@keyframes ic-up { 45% { transform: translateY(-3px); } }
+@keyframes ic-down { 45% { transform: translateY(2.5px); } }
+@keyframes ic-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.12); } 100% { transform: none; } }
+@keyframes ic-pulse { 40% { transform: scale(1.35); } }

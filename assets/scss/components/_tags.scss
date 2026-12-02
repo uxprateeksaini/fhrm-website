@@ -3,32 +3,52 @@
 // Eyebrow: label pill with the four-square brand mark.
 // White version (in page) and glass version (over hero imagery).
 .eyebrow {
+  // On plain backgrounds the label sits directly on the page (brand mark + mono caps)
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 36px;
-  padding: 7px 16px 7px 14px;
   max-width: 100%;
-  border-radius: 18px;
-  background: $surface-white;
-  border: 1px solid $border-default;
-  @include body(14px, $fw-medium);
+  // Small mono caps label: the "slim" counterpart to the headings
+  @include mono;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: $text-secondary;
 
-  &--lg {
-    min-height: 38px;
-    padding-block: 8px;
-  }
-
+  // Over photos it keeps a frosted pill so it stays legible
   &--glass {
-    @include glass(0.8, 0.55);
-    border-color: rgba(255, 255, 255, 0.85);
-  }
-
-  &--hero {
     min-height: 42px;
     padding: 10px 16px 10px 14px;
-    border-radius: 20px;
+    border-radius: $radius-pill;
+    @include glass(0.8, 0.55, 16px, false);
+    border-color: rgba(255, 255, 255, 0.85);
+  }
+}
+
+// Breadcrumb on the service pages: same glass pill, a slightly larger readable
+// label instead of mono caps, and "Our Services" links back to the overview
+.breadcrumb {
+  @include body(14px, $fw-medium);
+  letter-spacing: 0;
+  text-transform: none;
+  color: $text-primary;
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+  }
+
+  li:not(:last-child)::after {
+    content: '/';
+    margin-left: 8px;
+    color: $text-muted;
+  }
+
+  // the page you are on reads stronger than the section you came from
+  a {
+    color: $navy-600;
+    font-weight: $fw-regular;
   }
 }
 
@@ -64,18 +84,10 @@
   align-items: center;
   min-height: 38px;
   padding: 9px 16px;
-  border-radius: 19px;
+  border-radius: $radius-pill;
   background: $surface-subtle;
   @include body(14px, $fw-medium);
   color: $text-primary;
-
-  // Glass chip on navy
-  &--glass {
-    min-height: 42px;
-    padding: 11px 20px;
-    @include glass-dark($radius-sm);
-    color: $surface-white;
-  }
 }
 
 .tag-list {

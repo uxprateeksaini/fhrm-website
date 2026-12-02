@@ -22,7 +22,7 @@
   }
 
   &__toc {
-    padding: 22px 16px 16px;
+    padding: 24px 16px 16px;
     background: $surface-subtle;
     border: 1px solid $border-default;
     border-radius: $radius-lg;
@@ -59,26 +59,25 @@
       &:hover { color: $text-primary; }
 
       &.is-active {
-        padding-left: 15px;
-        background: $surface-white;
-        border-color: $border-default;
         color: $text-primary;
         font-weight: $fw-semibold;
 
         &::before {
           content: '';
           position: absolute;
-          left: -1px;
-          top: 5px;
-          width: 24px;
-          height: 6px;
+          left: 0;
+          top: 50%;
+          width: 2px;
+          height: 16px;
+          border-radius: 1px;
           background: $red;
+          transform: translateY(-50%);
         }
       }
     }
 
     @include mq-down(laptop) {
-      ul { max-height: 240px; overflow: auto; }
+      @include mq(tablet) { ul { columns: 2; column-gap: 24px; } }
     }
   }
 
@@ -89,7 +88,7 @@
       scroll-margin-top: $header-height + 24px;
 
       h2 {
-        margin-bottom: 13px;
+        margin-bottom: 12px;
         @include title-sm;
       }
 
@@ -106,14 +105,20 @@
     padding: 32px 24px !important;
     border: 0 !important;
     border-radius: $radius-lg;
-    background: $navy-800;
-    color: $navy-150;
+    @include brand-navy(232px, 152px);
+    color: $on-navy-text;
     @include mq(tablet) { padding: 40px !important; }
 
     h2 { color: $surface-white !important; }
 
     a { color: $surface-white !important; }
 
-    p + p { margin-top: 21px !important; }
+    p + p { margin-top: 20px !important; }
   }
+}
+
+// Phones: shorter section rhythm, 44px TOC targets (18, 20)
+@include mq-down(tablet) {
+  .policy__body section { padding: 24px 0 28px; }
+  .policy__toc a { min-height: 44px; }
 }

@@ -2,12 +2,13 @@
   "name": "fhrm-website",
   "version": "1.0.0",
   "private": true,
-  "description": "Fidelity Healthcare Receivables Management – corporate website (static HTML, SCSS, vanilla JS)",
+  "description": "Fidelity Healthcare Receivables Management \u2013 corporate website (static HTML, SCSS, vanilla JS)",
   "scripts": {
     "sass": "sass assets/scss/main.scss assets/css/main.css --style=expanded --no-source-map && sass assets/scss/main.scss assets/css/main.min.css --style=compressed --no-source-map",
     "sass:watch": "sass --watch assets/scss/main.scss:assets/css/main.css --style=expanded",
     "dev": "npm run sass && npx --yes concurrently \"npm:sass:watch\" \"npx --yes live-server --port=5173 --no-browser\"",
-    "build": "npm run sass"
+    "build": "npm run sass && npm run js",
+    "js": "npx --yes terser assets/js/main.js --compress --mangle --output assets/js/main.min.js"
   },
   "devDependencies": {
     "sass": "^1.83.0"

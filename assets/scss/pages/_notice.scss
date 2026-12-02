@@ -14,35 +14,27 @@
     border-radius: $radius-lg;
     overflow: hidden;
     text-align: center;
-    background: url('../images/footer-scene-sm.webp') center 70% / cover no-repeat;
-    @include mq(tablet) { background-image: url('../images/footer-scene.webp'); }
+    // Clean surface with the brand squares (the old painted scene is retired)
+    background: var(--pattern-navy) right top / 348px 228px no-repeat, $surface-subtle;
     @include mq(tablet) { padding: 64px 40px; border-radius: $radius-xl; }
     @include mq(desktop) { min-height: 564px; padding: 72px; }
 
-    &::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.82) 50%, rgba(255, 255, 255, 0.35) 100%);
-    }
-
-    > * { position: relative; }
 
     h1 {
-      margin-top: 25px;
+      margin-top: 24px;
       @include section-title;
     }
 
     > p:not(.notice-404__code) {
       max-width: 640px;
-      margin-top: 23px;
+      margin-top: 24px;
       color: $text-primary;
       @include lead;
     }
 
     .btn-group {
       justify-content: center;
-      margin-top: 34px;
+      margin-top: 32px;
     }
   }
 
@@ -94,7 +86,7 @@
     justify-content: center;
     width: 88px;
     height: 88px;
-    border-radius: 44px;
+    border-radius: 50%;
     background: $surface-brand-tint;
 
     span {
@@ -103,7 +95,7 @@
       justify-content: center;
       width: 56px;
       height: 56px;
-      border-radius: 28px;
+      border-radius: 50%;
       background: $navy-600;
       color: $surface-white;
     }
