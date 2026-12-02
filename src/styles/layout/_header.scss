@@ -1,0 +1,617 @@
+@use '../abstracts' as *;
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  height: $header-height-mobile;
+  // solid white: no frosted blur of the content scrolling underneath
+  background: $surface-white;
+  border-bottom: 1px solid $border-default;
+  transition: box-shadow $dur-base $ease-out;
+
+  @include mq(tablet) { height: $header-height-tablet; }
+  @include mq(desktop) { height: $header-height; }
+
+  display: flex;
+  flex-direction: column;
+
+  &.is-scrolled {
+    box-shadow: 0 6px 24px rgba(20, 27, 51, 0.08);
+  }
+
+  &__inner {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 24px;
+    @include container;
+    @include mq(desktop) { gap: 40px; }
+  }
+
+  &__logo {
+    display: inline-flex;
+  }
+
+  &__logo img,
+  &__logo-svg {
+    height: 34px;
+    width: auto;
+    overflow: visible;
+    @include mq(desktop) { height: 40px; }
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  &__cta {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+
+    // phones: compact, but always one tap away
+    @include mq-down(tablet) {
+      height: 40px !important;
+      padding-inline: 14px !important;
+    }
+
+    // Shimmer: a soft diagonal light sweeps across the CTA
+    // 1s after load, then every 6s, and once more on hover.
+    // full-width layer with a diagonal light band in its middle, slid by transform
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.35) 50%, rgba(255, 255, 255, 0) 62%);
+      transform: translateX(-100%);
+      pointer-events: none;
+      animation: cta-shimmer 6s ease-in-out 1s infinite;
+    }
+
+    &:hover::after {
+      animation: cta-shimmer-once 0.8s ease-in-out;
+    }
+  }
+}
+
+// ---------- Desktop navigation ----------
+.nav {
+  display: none;
+
+  @include mq(desktop) {
+    display: block;
+  }
+
+  &__list {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  &__item {
+    position: relative;
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding-inline: 12px;
+    border-radius: $radius-sm;
+    @include body(14px, $fw-medium);
+    color: $text-primary;
+    transition: background-color 150ms ease-out;
+
+    &:hover,
+    &[aria-expanded='true'] {
+      background: $surface-strong;
+    }
+
+    &[aria-current='page'] {
+      background: $surface-brand-tint;
+      color: $navy-600;
+    }
+
+
+
+    svg {
+      width: 14px;
+      height: 14px;
+      transition: transform $dur-base $ease-out;
+    }
+
+    &[aria-expanded='true'] svg {
+      transform: rotate(180deg);
+    }
+  }
+
+  // Dropdown panel (Stripe/Linear-style): soft layered shadow, no arrow,
+  // icon + title + one-line description per item, gentle drop-in.
+  &__menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: -8px;
+    width: 340px;
+    padding: 8px;
+    background: $surface-white;
+    border: 1px solid rgba(20, 26, 51, 0.08);
+    border-radius: $radius-sm + 8px; // concentric: item radius + panel padding
+    box-shadow:
+      0 1px 2px rgba(20, 26, 51, 0.04),
+      0 12px 32px -4px rgba(20, 26, 51, 0.12),
+      0 32px 64px -16px rgba(20, 26, 51, 0.16);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px) scale(0.98);
+    transform-origin: 32px top;
+    transition: opacity 180ms ease-out, transform 260ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 260ms;
+
+    // invisible bridge so the pointer can travel from trigger to panel
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -12px 0 auto;
+      height: 12px;
+    }
+
+    &.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity 180ms ease-out, transform 260ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+    }
+
+    > li {
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 200ms ease-out, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &.is-open > li {
+      opacity: 1;
+      transform: none;
+
+      @for $i from 1 through 6 {
+        &:nth-child(#{$i}) { transition-delay: #{40ms + $i * 30ms}; }
+      }
+    }
+
+    a {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 12px;
+      border-radius: $radius-sm;
+      color: $text-primary;
+      transition: background-color 150ms ease-out;
+
+      &:hover,
+      &[aria-current='page'] {
+        background: $surface-subtle;
+      }
+
+      &:hover .nav__icon {
+        background: $navy-600;
+        color: $surface-white;
+      }
+
+      &:hover .nav__title { color: $navy-600; }
+    }
+  }
+
+  &__icon {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: $radius-sm - 2px;
+    background: $surface-brand-tint;
+    color: $navy-600;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+
+    svg { width: 18px; height: 18px; }
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__title {
+    @include body(14px, $fw-semibold);
+    color: $text-primary;
+    transition: color 150ms ease-out;
+  }
+
+  &__desc {
+    @include body(12px);
+    color: $text-muted;
+  }
+
+  // Services: 2 × 2 grid of service areas + an overview row along the bottom
+  &__menu--wide {
+    width: 660px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  &__foot {
+    grid-column: 1 / -1;
+    margin: 4px -8px -8px;
+    padding: 8px;
+    border-top: 1px solid $border-subtle;
+    background: $surface-subtle;
+    border-radius: 0 0 ($radius-sm + 8px) ($radius-sm + 8px);
+
+    a {
+      align-items: center;
+      padding: 10px 12px;
+
+      &:hover,
+      &[aria-current='page'] { background: $surface-white; }
+    }
+
+    .nav__text { flex: 1; }
+  }
+
+  &__go {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: $surface-white;
+    border: 1px solid $border-default;
+    color: $navy-600;
+    transition: transform 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+
+    svg { width: 16px; height: 16px; }
+
+    a:hover & {
+      transform: translateX(3px);
+      background: $navy-600;
+      border-color: $navy-600;
+      color: $surface-white;
+    }
+  }
+}
+
+// ---------- Mobile / tablet menu ----------
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: $radius-sm;
+  background: $surface-subtle;
+  border: 1px solid $border-default;
+  color: $navy-600;
+
+  @include mq(desktop) {
+    display: none;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  background: $surface-white;
+  // clip-path (not transform) so the closed panel never widens the page
+  clip-path: inset(0 0 0 100%);
+  visibility: hidden;
+  transition: clip-path 320ms $ease-out, visibility 0s linear 320ms;
+
+  &.is-open {
+    clip-path: inset(0);
+    visibility: visible;
+    transition: clip-path 320ms $ease-out, visibility 0s;
+  }
+
+  @include mq(desktop) {
+    display: none;
+  }
+
+  &__head {
+    flex: 0 0 auto;
+    height: $header-row-mobile;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid $border-default;
+    @include container;
+    @include mq(tablet) { height: $header-row-tablet; }
+
+    img { height: 34px; width: auto; }
+  }
+
+  &__body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding-block: 8px 24px;
+    @include container;
+  }
+
+  // small mono group titles, like the eyebrows on the pages
+  &__label {
+    margin: 20px 0 6px;
+    @include mono;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: $text-muted;
+  }
+
+  // page links: large, airy, an arrow that slides in on press/hover
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    margin-inline: -12px;
+    padding: 10px 12px;
+    border-radius: $radius-md;
+    @include heading(18px, $fw-medium);
+    @include mq(tablet) { font-size: 20px; }
+    color: $text-primary;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+    @include smooth-corners;
+
+    > span:not(.brand-mark) { flex: 1; min-width: 0; }
+
+    svg {
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      color: $navy-600;
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 150ms ease-out, transform 200ms $ease-out;
+    }
+
+    &:hover,
+    &:active { background: $surface-subtle; svg { opacity: 1; transform: none; } }
+
+    // current page: navy tint, brand mark and arrow always shown
+    &[aria-current='page'] {
+      background: $surface-brand-tint;
+      color: $navy-600;
+      font-weight: $fw-semibold;
+      svg { opacity: 1; transform: none; }
+    }
+  }
+
+  // services as icon tiles, two per row
+  &__tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  &__tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    height: 100%;
+    padding: 14px;
+    border: 1px solid $border-default;
+    border-radius: $radius-md;
+    @include body(14px, $fw-semibold);
+    color: $text-primary;
+    transition: border-color 150ms ease-out, background-color 150ms ease-out;
+    @include smooth-corners;
+
+    &:hover,
+    &:active { border-color: $navy-150; background: $surface-subtle; }
+    &[aria-current='page'] { border-color: $navy-600; background: $surface-brand-tint; color: $navy-600; }
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: $radius-sm;
+    background: $surface-brand-tint;
+    color: $navy-600;
+
+    svg { width: 18px; height: 18px; }
+  }
+
+  &__all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 8px;
+    @include body(14px, $fw-semibold);
+    color: $navy-600;
+
+    svg { width: 16px; height: 16px; transition: transform 200ms $ease-out; }
+    &:hover svg { transform: translateX(4px); }
+  }
+
+  // closing panel in the brand style: navy, square pattern, one clear action
+  // one compact row (text left, button right) so it never hides the links above
+  &__foot {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 16px;
+    margin: 0 $gutter-mobile 16px;
+    padding: 16px 16px 16px 20px;
+    border-radius: $radius-lg;
+    @include brand-navy(174px, 114px);
+    @include smooth-corners;
+    @include mq(tablet) { margin-inline: $gutter-tablet; }
+
+    p { @include heading(16px, $fw-semibold); color: $surface-white; }
+
+    .btn { grid-column: 2; grid-row: 1 / span 2; }
+  }
+
+  &__mail {
+    justify-self: start;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    @include body(14px);
+    color: $on-navy-text;
+  }
+
+  // items rise in one after another as the panel opens
+  &.is-open &__list > li,
+  &.is-open &__tiles > li,
+  &.is-open &__all {
+    animation: menu-item-in 420ms $ease-out both;
+    animation-delay: calc(80ms + var(--i, 0) * 35ms);
+  }
+}
+
+@keyframes menu-item-in {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+body.menu-open {
+  overflow: hidden;
+}
+
+
+
+// Sweep takes 0.8s, then the light waits off-screen for the rest of the cycle
+@keyframes cta-shimmer {
+  0% { transform: translateX(-100%); }
+  13.33%, 100% { transform: translateX(100%); }
+}
+
+@keyframes cta-shimmer-once {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+// ---------- Company-name strip (top of every page) ----------
+.topbar {
+  flex: 0 0 $topbar-height;
+  height: $topbar-height;
+  @include brand-navy(174px, 114px);
+  color: rgba(255, 255, 255, 0.92);
+
+  &__inner {
+    @include container;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    @include mq(tablet) { justify-content: space-between; }
+  }
+
+  &__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    @include body(12px, $fw-semibold);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+
+    .brand-mark span { background: rgba(255, 255, 255, 0.85); }
+    .brand-mark span:first-child { background: $red; }
+  }
+
+  // The name links home. Its brand mark uses the same entrance as every eyebrow
+  // (squares pop in one after another): once when the page opens, again on hover.
+  @media (prefers-reduced-motion: no-preference) {
+    &__name .brand-mark span {
+      animation: mark-in 500ms $reveal-ease both;
+
+      &:nth-child(1) { animation-delay: 200ms; }
+      &:nth-child(2) { animation-delay: 280ms; }
+      &:nth-child(3) { animation-delay: 360ms; }
+      &:nth-child(4) { animation-delay: 440ms; }
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    &__name:hover .brand-mark span {
+      animation-name: mark-in-again; // a new name restarts the same entrance
+
+      &:nth-child(1) { animation-delay: 0ms; }
+      &:nth-child(2) { animation-delay: 80ms; }
+      &:nth-child(3) { animation-delay: 160ms; }
+      &:nth-child(4) { animation-delay: 240ms; }
+    }
+  }
+
+  &__name-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__mail {
+    display: none;
+    @include body(12px, $fw-medium);
+    color: rgba(255, 255, 255, 0.75);
+    transition: color 150ms ease-out;
+    &:hover { color: $surface-white; }
+    @include mq(tablet) { display: inline; }
+  }
+}
+
+// ---------- Logo hover: red bar redraws, the H–R squares hop ----------
+.logo-red,
+.logo-sq {
+  transform-box: fill-box;
+}
+
+.logo-red { transform-origin: left center; }
+.logo-sq { transform-origin: center; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .site-header__logo:hover {
+    .logo-red { animation: logo-bar 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .logo-sq--1 { animation: logo-hop 600ms cubic-bezier(0.34, 1.4, 0.64, 1) 80ms; }
+    .logo-sq--2 { animation: logo-hop 600ms cubic-bezier(0.34, 1.4, 0.64, 1) 180ms; }
+  }
+}
+
+@keyframes logo-bar {
+  0% { transform: scaleX(1); }
+  35% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
+@keyframes mark-in {
+  from { opacity: 0; transform: scale(0.2); }
+}
+
+@keyframes mark-in-again {
+  from { opacity: 0; transform: scale(0.2); }
+}
+
+@keyframes logo-hop {
+  0%, 100% { transform: none; }
+  40% { transform: translateY(-18%) rotate(90deg); fill: #ee1d25; }
+}

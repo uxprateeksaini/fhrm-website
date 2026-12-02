@@ -1,0 +1,117 @@
+@use 'sass:math';
+@use '../abstracts' as *;
+
+
+// Grey inset band
+.band {
+  position: relative;
+  overflow: hidden;
+  @include band;
+
+  // Navy band: gradient, soft glow and the square pattern
+  &--navy {
+    @include brand-navy;
+    border: 0;
+    color: $on-navy-text;
+
+    @include mq(desktop) {
+      padding-block: 72px;
+    }
+
+    h2,
+    h3 {
+      color: $surface-white;
+    }
+  }
+
+  // Bands that carry the red bar above the title
+  &__bar {
+    margin-bottom: 18px;
+    @include mq(desktop) {
+      margin-top: -24px;
+    }
+  }
+}
+
+// Closing / call-to-action panel: brand navy over a faint photo, text + inline
+// actions on the left
+.closing {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 28px;
+  color: $on-navy-text;
+  @include band(null, false);
+  & {
+    @include brand-navy;
+  }
+
+  @include mq(desktop) {
+    column-gap: 56px;
+    padding: 56px;
+    padding-left: 72px;
+  }
+
+  // the page's photo sits faintly behind: deep navy where the text is,
+  // letting more of the photo through on the right
+  &[style] {
+    background:
+      var(--pattern) right top / 348px 228px no-repeat,
+      linear-gradient(90deg, rgba(27, 39, 89, 0.97) 0%, rgba(27, 39, 89, 0.92) 45%, rgba(27, 39, 89, 0.78) 100%),
+      var(--bg-sm) center / cover no-repeat;
+
+    @include mq(tablet) {
+      background:
+        var(--pattern) right top / 348px 228px no-repeat,
+        linear-gradient(90deg, rgba(27, 39, 89, 0.97) 0%, rgba(27, 39, 89, 0.92) 45%, rgba(27, 39, 89, 0.78) 100%),
+        var(--bg) center / cover no-repeat;
+    }
+  }
+
+  > * {
+    position: relative;
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 600px;
+
+    &--wide { max-width: 680px; }
+  }
+
+  h2 {
+    @include section-title;
+    & { color: $surface-white; }
+  }
+
+  &__lead {
+    color: $surface-white;
+    @include lead;
+  }
+
+  &__divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  &__tagline {
+    @include heading(20px, $fw-semibold);
+    color: $on-navy;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-self: start;
+
+    @include mq-down(tablet) {
+      flex-direction: column;
+      align-self: stretch;
+      .btn { width: 100%; }
+    }
+  }
+}
+

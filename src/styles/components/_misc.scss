@@ -1,0 +1,98 @@
+@use '../abstracts' as *;
+
+// Floating "Back to top" pill: white, hairline border, soft shadow.
+// Appears in place: a small circle grows in at the right edge, widens leftwards
+// into the pill, then the label fades in (reverses on the way out).
+.back-to-top {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding-inline: 14px;
+  white-space: nowrap;
+  border-radius: $radius-pill;
+  background: $surface-white;
+  border: 1px solid $border-default;
+  box-shadow: 0 1px 2px rgba(20, 26, 51, 0.04), 0 8px 24px rgba(20, 26, 51, 0.08);
+  @include body(16px, $fw-medium);
+  color: $text-secondary;
+  max-width: 48px;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.6);
+  transform-origin: right center;
+  // leaving: label out, collapse to the circle, then shrink away
+  transition:
+    max-width 450ms cubic-bezier(0.65, 0, 0.35, 1) 100ms,
+    padding 450ms cubic-bezier(0.65, 0, 0.35, 1) 100ms,
+    transform 300ms ease-in 450ms,
+    opacity 300ms ease-in 450ms,
+    visibility 0s 750ms,
+    color 150ms ease-out, border-color 150ms ease-out;
+
+  span {
+    opacity: 0;
+    transition: opacity 200ms ease-out;
+  }
+
+  svg {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.5; // bolder arrow than the default 1.75 icon stroke
+    transition: transform 150ms ease-out;
+  }
+
+  // entering: the circle grows in, widens right-to-left into the pill, then the label fades in
+  &.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    max-width: 220px;
+    padding-inline: 20px 24px;
+    transition:
+      opacity 300ms ease-out,
+      transform 450ms cubic-bezier(0.34, 1.4, 0.64, 1),
+      max-width 650ms cubic-bezier(0.65, 0, 0.35, 1) 250ms,
+      padding 650ms cubic-bezier(0.65, 0, 0.35, 1) 250ms,
+      visibility 0s,
+      color 150ms ease-out, border-color 150ms ease-out;
+
+    span {
+      opacity: 1;
+      transition: opacity 350ms ease-out 550ms;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: $text-primary;
+      border-color: $navy-150;
+
+      svg { transform: translateY(-2px); }
+    }
+  }
+
+  // Phones: icon-only circle (just grows in) so it never covers content
+  @include mq-down(tablet) {
+    &,
+    &.is-visible { width: 48px; max-width: 48px; padding: 0; justify-content: center; }
+
+    span { @include sr-only; }
+  }
+
+  @include mq(desktop) {
+    right: 32px;
+    bottom: 64px; // sits above the footer's bottom row, so Privacy / Terms stay visible at the end
+  }
+}
+
+// Placeholder for client-supplied content (shown as plain text, as in Figma)
+.placeholder {
+  color: inherit;
+}

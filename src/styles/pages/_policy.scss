@@ -1,0 +1,124 @@
+@use '../abstracts' as *;
+
+.strip-hero--legal {
+  .policy__date { align-self: flex-start; margin-top: 1px; }
+  .strip-hero__lead { @include mq(desktop) { max-width: 880px; } }
+}
+
+.policy {
+  display: grid;
+  gap: 32px;
+
+  @include mq(laptop) {
+    grid-template-columns: 300px 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  @include mq(desktop) {
+    grid-template-columns: minmax(0, 339fr) minmax(0, 797fr);
+    justify-content: space-between;
+    gap: 80px;
+  }
+
+  &__toc {
+    padding: 24px 16px 16px;
+    background: $surface-subtle;
+    border: 1px solid $border-default;
+    border-radius: $radius-lg;
+
+    @include mq(laptop) {
+      position: sticky;
+      top: $header-height + 24px;
+    }
+
+    h2 {
+      padding-left: 9px;
+      @include body(14px, $fw-semibold);
+      color: $text-primary;
+    }
+
+    ul {
+      display: flex;
+      flex-direction: column;
+      margin-top: 7px;
+    }
+
+    a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 8px 9px;
+      border-radius: $radius-sm;
+      border: 1px solid transparent;
+      @include body(14px, $fw-medium);
+      color: $text-secondary;
+      transition: background-color $dur-fast, color $dur-fast;
+
+      &:hover { color: $text-primary; }
+
+      &.is-active {
+        color: $text-primary;
+        font-weight: $fw-semibold;
+
+        &::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 50%;
+          width: 2px;
+          height: 16px;
+          border-radius: 1px;
+          background: $red;
+          transform: translateY(-50%);
+        }
+      }
+    }
+
+    @include mq-down(laptop) {
+      @include mq(tablet) { ul { columns: 2; column-gap: 24px; } }
+    }
+  }
+
+  &__body {
+    section {
+      padding: 32px 0 44px;
+      border-top: 1px solid $border-default;
+      scroll-margin-top: $header-height + 24px;
+
+      h2 {
+        margin-bottom: 12px;
+        @include title-sm;
+      }
+
+      p + p { margin-top: 20px; }
+
+      strong { font-weight: $fw-semibold; }
+
+      a { color: $navy-600; text-decoration: underline; text-underline-offset: 2px; }
+    }
+  }
+
+  &__contact {
+    margin-top: 12px;
+    padding: 32px 24px !important;
+    border: 0 !important;
+    border-radius: $radius-lg;
+    @include brand-navy(232px, 152px);
+    color: $on-navy-text;
+    @include mq(tablet) { padding: 40px !important; }
+
+    h2 { color: $surface-white !important; }
+
+    a { color: $surface-white !important; }
+
+    p + p { margin-top: 20px !important; }
+  }
+}
+
+// Phones: shorter section rhythm, 44px TOC targets (18, 20)
+@include mq-down(tablet) {
+  .policy__body section { padding: 24px 0 28px; }
+  .policy__toc a { min-height: 44px; }
+}

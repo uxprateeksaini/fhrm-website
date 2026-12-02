@@ -1,0 +1,130 @@
+'use client';
+
+import { useEffect } from 'react';
+
+// Saves the Careers and Contact forms to Firebase. main.js validates the form and,
+// when it is valid, fires `site:submit` on it. Firebase loads only at that point,
+// so the pages stay light for visitors who never submit.
+
+const RESUME_TYPES: Record<string, string> = {
+  pdf: 'application/pdf',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+};
+
+const text = (fd: FormData, name: string, max = 200) =>
+  String(fd.get(name) ?? '')
+    .trim()
+    .slice(0, max);
+
+function note(form: HTMLFormElement, message: string, isError: boolean) {
+  const el = form.querySelector<HTMLElement>('.form__sent') ?? document.createElement('p');
+  el.className = 'form__sent' + (isError ? ' form__sent--error' : '');
+  el.setAttribute('role', isError ? 'alert' : 'status');
+  el.textContent = message;
+  form.appendChild(el);
+}
+
+// The button holds styled spans (hover animation), so keep its markup and put it back afterwards
+const buttonMarkup = new WeakMap<HTMLButtonElement, string>();
+
+function busy(form: HTMLFormElement, on: boolean) {
+  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+  form.setAttribute('aria-busy', String(on));
+  if (!button) return;
+  button.disabled = on;
+  if (on) {
+    buttonMarkup.set(button, button.innerHTML);
+    button.textContent = 'Sending…';
+  } else if (buttonMarkup.has(button)) {
+    button.innerHTML = buttonMarkup.get(button)!;
+    buttonMarkup.delete(button);
+  }
+}
+
+async function sendApplication(form: HTMLFormElement) {
+  const [{ db, storage }, { collection, doc, serverTimestamp, setDoc }, { ref, uploadBytes }] = await Promise.all([
+    import('@/lib/firebase-public'),
+    import('firebase/firestore'),
+    import('firebase/storage'),
+  ]);
+  const fd = new FormData(form);
+  const file = fd.get('resume') as File;
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  const contentType = RESUME_TYPES[ext];
+  if (!contentType) throw new Error('Unsupported resume type');
+
+  // The application id is also the resume's folder, which the security rules check
+  const id = doc(collection(db, 'applications')).id;
+  const safeName = file.name.replace(/[^\w.\- ]+/g, '_').slice(-120);
+  const resumePath = `resumes/${id}/${safeName}`;
+  await uploadBytes(ref(storage, resumePath), file, { contentType });
+
+  await setDoc(doc(db, 'applications', id), {
+    fullName: text(fd, 'full-name', 100),
+    email: text(fd, 'email', 150),
+    phone: text(fd, 'mobile', 30),
+    city: text(fd, 'city', 100),
+    position: text(fd, 'position', 150),
+    qualification: text(fd, 'qualification', 150),
+    totalExperience: text(fd, 'total-experience', 50),
+    relevantExperience: text(fd, 'relevant-experience', 50),
+    employer: text(fd, 'employer', 150),
+    noticePeriod: text(fd, 'notice', 50),
+    message: text(fd, 'additional', 3000),
+    resumePath,
+    resumeName: safeName,
+    consent: fd.get('privacy') === 'on',
+    retentionConsent: fd.get('retention') === 'on',
+    status: 'new',
+    createdAt: serverTimestamp(),
+  });
+  window.location.href = form.getAttribute('action') || '/application-confirmation';
+}
+
+async function sendInquiry(form: HTMLFormElement) {
+  const [{ db }, { addDoc, collection, serverTimestamp }] = await Promise.all([
+    import('@/lib/firebase-public'),
+    import('firebase/firestore'),
+  ]);
+  const fd = new FormData(form);
+  await addDoc(collection(db, 'inquiries'), {
+    name: text(fd, 'name', 100),
+    email: text(fd, 'c-email', 150),
+    phone: text(fd, 'telephone', 30),
+    company: text(fd, 'company', 150),
+    message: text(fd, 'inquiry', 3000),
+    status: 'new',
+    createdAt: serverTimestamp(),
+  });
+  form.reset();
+  note(form, 'Thank you. We have received your message and will reply by email.', false);
+}
+
+export function FormSubmit() {
+  useEffect(() => {
+    async function onSubmit(e: Event) {
+      const form = e.target as HTMLFormElement;
+      const kind = form.dataset.form;
+      if (kind !== 'application' && kind !== 'inquiry') return;
+      form.querySelector('.form__sent')?.remove();
+      busy(form, true);
+      try {
+        if (kind === 'application') await sendApplication(form);
+        else await sendInquiry(form);
+        if (kind === 'inquiry') busy(form, false);
+      } catch (err) {
+        console.error(err);
+        busy(form, false);
+        note(
+          form,
+          'Sorry, we could not send this. Please check your connection and try again. If it keeps failing, email us instead.',
+          true,
+        );
+      }
+    }
+    document.addEventListener('site:submit', onSubmit);
+    return () => document.removeEventListener('site:submit', onSubmit);
+  }, []);
+  return null;
+}

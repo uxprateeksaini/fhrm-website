@@ -1,0 +1,41 @@
+// =============================================================
+// FHRM — Fidelity Healthcare Receivables Management
+// Main stylesheet entry. Compiled to assets/css/main.css
+//
+//   npm run sass        → one-off build (expanded + minified)
+//   npm run sass:watch  → rebuild on every save
+// =============================================================
+
+// Fonts (Inter with optical sizing for headings and body, IBM Plex Mono for labels) are loaded with <link> tags
+// in each HTML page's <head>, so they start downloading before the CSS.
+
+// Base
+@use 'base/reset';
+@use 'base/typography';
+
+// Layout
+@use 'layout/container';
+@use 'layout/header';
+@use 'layout/footer';
+
+// Components
+@use 'components/buttons';
+@use 'components/tags';
+@use 'components/hero';
+@use 'components/bands';
+@use 'components/cards';
+@use 'components/accordion';
+@use 'components/forms';
+@use 'components/misc';
+@use 'components/motion';
+
+// Pages
+@use 'pages/home';
+@use 'pages/about';
+@use 'pages/services';
+@use 'pages/technology';
+@use 'pages/people';
+@use 'pages/careers';
+@use 'pages/contact';
+@use 'pages/policy';
+@use 'pages/notice';

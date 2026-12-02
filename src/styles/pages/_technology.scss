@@ -1,0 +1,271 @@
+@use '../abstracts' as *;
+
+// 548 + 588 split (Technology, Security, Infrastructure)
+.split--wide {
+  @include mq(desktop) {
+    grid-template-columns: minmax(0, 548fr) minmax(0, 588fr);
+    gap: 80px;
+  }
+}
+
+// Hairline list (icon or tick + text) — no panel, no nested white rows
+.focus {
+  &__label {
+    @include body(14px, $fw-medium);
+    color: $text-secondary;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    margin-top: 12px;
+    border-top: 1px solid $border-default;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid $border-default;
+    @include heading(16px, $fw-semibold);
+  }
+
+  &__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: $navy-600;
+    svg { width: 22px; height: 22px; }
+  }
+}
+
+// ---------- AI band ----------
+.ai-band__head {
+  display: grid;
+  gap: 16px;
+
+  @include mq(desktop) {
+    grid-template-columns: minmax(0, 484fr) minmax(0, 524fr);
+    gap: 144px;
+  }
+
+  .band__bar { margin-bottom: 18px; }
+
+  p { color: $on-navy-text; }
+  .lead-xl { color: $surface-white; }
+}
+
+// Icon tabs (icon over label on phones, beside it from tablet up). They advance
+// on their own: the active tab's underline fills as a progress bar, pausing
+// while the tabs are hovered, focused or off screen.
+.tech-tabs {
+  display: grid;
+  margin-top: 32px;
+  @include mq(desktop) { margin-top: 56px; }
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  &__tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 8px;
+    @include body(14px, $fw-medium);
+    color: $on-navy-muted;
+    text-align: center;
+    transition: color 150ms ease-out;
+
+    @include mq(tablet) {
+      flex-direction: row;
+      justify-content: center;
+      gap: 10px;
+      padding-block: 20px;
+      font-size: 16px;
+      line-height: 26px;
+    }
+
+    svg { flex: 0 0 auto; width: 22px; height: 22px; }
+
+    // progress bar
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: $surface-white;
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+
+    &:hover,
+    &[aria-selected='true'] { color: $surface-white; }
+    &[aria-selected='true']::after { animation: tab-progress 7s linear forwards; }
+  }
+
+  &.is-paused &__tab::after { animation-play-state: paused; }
+
+  // all panels share one cell, so the band keeps the height of the tallest
+  // and nothing below jumps when the tab changes
+  &__panel {
+    display: grid;
+    grid-area: 2 / 1;
+    align-items: start;
+    align-content: start; // a shorter panel keeps its spacing; the spare height goes below it
+    gap: 24px;
+    padding-top: 32px;
+
+    // text and card share the row and the same height, so neither side floats in empty navy
+    @include mq(laptop) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: stretch;
+      gap: 48px;
+      padding-top: 48px;
+    }
+
+    &[hidden] { visibility: hidden; }
+    &:not([hidden]) { animation: tab-in 400ms $ease-out; }
+  }
+
+  &__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+
+    h3 { @include title-md; color: $surface-white; }
+    p { max-width: 480px; color: $on-navy-text; }
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 4px;
+    border-radius: $radius-sm;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: $surface-white;
+    @include smooth-corners;
+
+    svg { width: 22px; height: 22px; }
+  }
+
+  // the checklist card: left-aligned, two columns from tablet up
+  &__card {
+    margin-top: 0;
+    padding: 24px;
+    @include mq(laptop) { align-self: center; padding: 28px 32px; }
+
+    ul {
+      display: grid;
+      column-gap: 32px;
+      @include mq(tablet) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    li { padding-block: 12px; }
+
+    // one hairline between rows (two items per row from tablet up)
+    li + li { border-top: 1px solid $border-subtle; }
+    @include mq(tablet) {
+      li:nth-child(2) { border-top: 0; }
+    }
+  }
+}
+
+@keyframes tab-progress {
+  to { transform: none; }
+}
+
+@keyframes tab-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+// no auto-advance: the active tab simply shows a full underline
+@media (prefers-reduced-motion: reduce) {
+  .tech-tabs__tab[aria-selected='true']::after { animation: none; transform: none; }
+  .tech-tabs__panel:not([hidden]) { animation: none; }
+}
+
+// ---------- Quality ----------
+.section-head--split {
+  @include mq(desktop) {
+    display: grid;
+    grid-template-columns: 1fr 592px;
+    margin-bottom: 56px;
+  }
+}
+
+.grid--16 { gap: 16px; }
+
+.grid--5 {
+  @include mq(desktop) {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.card--sm {
+  @include mq(desktop) { padding: 28px 28px 36px; }
+  .card__top { margin-bottom: 16px; }
+}
+
+// Quality principles: a numbered row list (number · title · description)
+.quality-list {
+  border-top: 1px solid $border-default;
+
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr); // not the 2-column phone layout of the About value cards
+    gap: 6px;
+    padding: 20px 0;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid $border-default;
+    border-radius: 0;
+    box-shadow: none;
+
+    @include mq(tablet) {
+      grid-template-columns: 56px minmax(0, 260px) minmax(0, 1fr);
+      align-items: baseline;
+      gap: 24px;
+      padding: 24px 0;
+    }
+  }
+
+  .card__top { margin: 0; }
+  .icon-tile { display: none; }
+
+  .card__num {
+    @include mono($fw-regular);
+    color: $text-muted;
+  }
+
+  h3 { @include heading(18px, $fw-semibold); }
+  p { margin: 0; }
+}
+
+.band__note {
+  margin-top: 32px;
+  max-width: 800px;
+  @include mq(desktop) { margin-top: 48px; }
+}
+
+// ---------- Information security ----------
+.security {
+  align-items: flex-start;
+
+}
+
+// ---------- Infrastructure ----------
+.infra {
+
+  .tag-list { margin-block: 8px 2px; }
+}

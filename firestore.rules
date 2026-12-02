@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    // Access comes from users/{uid} (written only by Cloud Functions), not the sign-in token,
+    // so a changed role or a disabled account takes effect immediately
+    function staffDoc() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function role() {
+      return !signedIn() ? null
+           : !exists(/databases/$(db)/documents/users/$(request.auth.uid)) ? null
+           : staffDoc().get('disabled', false) == true ? null
+           : staffDoc().role;
+    }
+    function isStaff() { return role() in ['admin', 'hr', 'editor']; }
+
+    // Public website content: anyone reads, staff edit (jobs: admin/HR only)
+    match /{col}/{id} {
+      allow read: if col in ['settings', 'pages', 'leaders', 'jobs', 'gallery', 'milestones'];
+      allow write: if col in ['settings', 'pages', 'leaders', 'gallery', 'milestones'] && role() in ['admin', 'editor']
+                   || col == 'jobs' && role() in ['admin', 'hr'];
+    }
+
+    // Text field: a string no longer than max characters
+    function str(v, max) { return v is string && v.size() <= max; }
+    function req(v, max) { return str(v, max) && v.size() > 0; }
+
+    // Job applications: visitors may only create one (fields and sizes checked); HR/Admin read and manage
+    function validApplication(id, d) {
+      return d.keys().hasOnly(['fullName', 'email', 'phone', 'city', 'position', 'qualification', 'totalExperience',
+                               'relevantExperience', 'employer', 'noticePeriod', 'message', 'resumePath', 'resumeName',
+                               'consent', 'retentionConsent', 'status', 'createdAt'])
+        && req(d.fullName, 100) && req(d.email, 150) && req(d.phone, 30) && req(d.city, 100)
+        && req(d.position, 150) && req(d.qualification, 150) && req(d.totalExperience, 50)
+        && str(d.get('relevantExperience', ''), 50) && str(d.get('employer', ''), 150)
+        && str(d.get('noticePeriod', ''), 50) && str(d.get('message', ''), 3000)
+        && req(d.resumeName, 150) && str(d.resumePath, 200) && d.resumePath.matches('resumes/' + id + '/.+')
+        && d.consent == true && d.get('retentionConsent', false) is bool
+        && d.status == 'new' && d.createdAt == request.time;
+    }
+    match /applications/{id} {
+      allow create: if validApplication(id, request.resource.data);
+      allow read, update, delete: if role() in ['admin', 'hr'];
+    }
+
+    // Contact form messages
+    function validInquiry(d) {
+      return d.keys().hasOnly(['name', 'email', 'phone', 'company', 'message', 'status', 'createdAt'])
+        && req(d.name, 100) && req(d.email, 150) && str(d.get('phone', ''), 30) && str(d.get('company', ''), 150)
+        && req(d.message, 3000) && d.status == 'new' && d.createdAt == request.time;
+    }
+    match /inquiries/{id} {
+      allow create: if validInquiry(request.resource.data);
+      allow read, update, delete: if isStaff();
+    }
+
+    // Staff profiles and the audit log: admin only (written by Cloud Functions)
+    match /users/{uid} { allow read: if role() == 'admin' || request.auth.uid == uid; }
+    match /activity/{id} { allow read: if role() == 'admin'; }
+  }
+}

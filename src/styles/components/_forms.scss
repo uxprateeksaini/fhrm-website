@@ -1,0 +1,319 @@
+@use '../abstracts' as *;
+
+.form {
+  display: grid;
+  gap: 20px;
+
+  @include mq(tablet) {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 20px;
+  }
+
+  &__full {
+    @include mq(tablet) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  // titled groups (careers form): each spans the full width and lays its own fields out
+  &__group {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    @include mq(tablet) {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 16px;
+    }
+
+    // divider on the bottom edge, where no group title can cover it (same in every browser)
+    &:not(:last-of-type) {
+      padding-bottom: 24px;
+      border-bottom: 1px solid $border-subtle;
+    }
+  }
+
+  &__legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    margin-bottom: 20px;
+    @include body(14px, $fw-semibold);
+    color: $text-primary;
+    @include mq(tablet) { grid-column: 1 / -1; }
+
+    span {
+      @include mono;
+      color: $navy-600;
+    }
+  }
+
+  &__consent {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border-radius: $radius-sm;
+    background: $surface-subtle;
+    @include mq(tablet) { grid-column: 1 / -1; }
+
+    .check + .check { margin-top: 0; }
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  label {
+    @include body(14px, $fw-medium);
+    color: $text-primary;
+  }
+
+  .optional {
+    color: $text-muted;
+    font-weight: $fw-regular;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    min-height: $input-height;
+    padding: 12px 16px;
+    border-radius: $radius-sm;
+    border: 1px solid $border-input;
+    background: $surface-white;
+    @include body(16px);
+    color: $text-primary;
+    transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+
+    &::placeholder {
+      color: $text-muted;
+    }
+
+    &:hover {
+      border-color: $navy-500;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $navy-600;
+      box-shadow: 0 0 0 3px rgba($navy-600, 0.18);
+    }
+  }
+
+  textarea {
+    min-height: 96px;
+    resize: vertical;
+  }
+
+  // dropdowns get the same chevron language as the rest of the site
+  select {
+    appearance: none;
+    padding-right: 44px;
+    background: $surface-white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2347506A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 16px center / 16px no-repeat;
+    cursor: pointer;
+
+    &:invalid { color: $text-muted; }
+    option { color: $text-primary; }
+  }
+
+  &.has-error {
+    input,
+    select,
+    textarea {
+      border-color: $red-700;
+    }
+  }
+
+  &__error {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    @include body(14px);
+    color: $red-700;
+
+    .has-error & {
+      display: flex;
+    }
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+}
+
+// File upload drop zone
+.upload {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 96px;
+  padding: 16px;
+  border: 1.5px dashed $navy-200;
+  border-radius: $radius-sm;
+  background: $surface-subtle;
+  color: $navy-600;
+  text-align: center;
+  cursor: pointer;
+  transition: background $dur-fast, border-color $dur-fast;
+
+  &:hover,
+  &.is-dragover {
+    background: $surface-brand-tint;
+    border-color: $navy-600;
+  }
+
+  &:focus-within {
+    @include focus-ring;
+  }
+
+  input[type='file'] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  &__label {
+    @include body(14px, $fw-semibold);
+  }
+
+  &__hint {
+    @include body(12px);
+    color: $text-muted;
+  }
+
+  &__file {
+    @include body(14px);
+    color: $text-secondary;
+  }
+}
+
+// Checkbox
+.check {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  @include body(14px);
+  color: $text-secondary;
+  cursor: pointer;
+
+  @include mq(tablet) {
+    grid-column: 1 / -1;
+  }
+
+  input {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    accent-color: $navy-600;
+    cursor: pointer;
+  }
+
+  a {
+    color: $navy-600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+// Note box with leading icon
+.note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: $radius-sm;
+  background: $surface-subtle;
+  border: 1px solid $border-default;
+  @include body(14px);
+  color: $text-secondary;
+
+  svg {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    color: $navy-600;
+  }
+
+  @include mq(tablet) {
+    grid-column: 1 / -1;
+  }
+}
+
+// Form card wrapper
+.form-card {
+  @include card;
+  padding: 24px 20px;
+
+  @include mq(tablet) {
+    padding: 32px;
+  }
+
+  @include mq(desktop) {
+    padding: 40px;
+  }
+
+  h2,
+  h3 {
+    @include heading(24px, $fw-semibold);
+    margin-bottom: 24px;
+  }
+}
+
+.check + .check {
+  margin-top: 12px;
+}
+
+.field__label {
+  @include body(14px, $fw-medium);
+  color: $text-primary;
+}
+
+.form {
+  @include mq(tablet) { row-gap: 18px; column-gap: 16px; }
+}
+
+// Validation states for controls that aren't plain inputs
+.check.has-error + .field__error { display: flex; }
+.check.has-error input { outline: 2px solid $red-700; outline-offset: 2px; }
+.field.has-error .upload { border-color: $red-700; background: rgba($red-700, 0.04); }
+
+// Result note after submitting (success, or --error when sending failed)
+.form__sent {
+  padding: 14px 16px;
+  border-radius: $radius-sm;
+  background: $surface-brand-tint;
+  @include body(14px, $fw-medium);
+  color: $navy-800;
+  @include mq(tablet) { grid-column: 1 / -1; }
+}
+
+// Phones: full-width submit, and less nesting around the fields
+@include mq-down(tablet) {
+  .form-card button[type='submit'] { width: 100%; }
+  .band .form-card { margin-inline: -8px; padding: 20px 16px; }
+}
+
+.form__sent--error {
+  background: rgba($red-700, 0.06);
+  color: $red-700;
+}

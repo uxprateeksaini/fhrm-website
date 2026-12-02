@@ -1,0 +1,274 @@
+@use 'sass:map';
+@use 'variables' as *;
+
+// ---------- Media queries (mobile-first) ----------
+// @include mq(tablet) { ... }   => min-width: 768px
+@mixin mq($bp) {
+  $value: map.get($breakpoints, $bp);
+  @if $value == null {
+    @error "Unknown breakpoint `#{$bp}`.";
+  }
+  @media (min-width: $value) {
+    @content;
+  }
+}
+
+// @include mq-down(tablet) { ... }   => max-width: 767.98px
+@mixin mq-down($bp) {
+  $value: map.get($breakpoints, $bp);
+  @media (max-width: ($value - 0.02px)) {
+    @content;
+  }
+}
+
+// ---------- Spacing helper ----------
+@function space($key) {
+  @return map.get($space, $key);
+}
+
+// ---------- Typography presets (exact Figma text styles) ----------
+// Inter headings: size/line-height pairs from the Figma file
+@function heading-lh($size) {
+  @if $size >= 160px { @return 1; }
+  @if $size >= 120px { @return 160px; }
+  @if $size >= 88px { @return 160px; }
+  @if $size == 64px { @return 72px; }
+  @if $size == 56px { @return 64px; }
+  @if $size == 48px { @return 56px; }
+  @if $size == 40px { @return 48px; }
+  @if $size == 32px { @return 40px; }
+  @if $size == 28px { @return 36px; }
+  @if $size == 24px { @return 32px; }
+  @if $size == 20px { @return 28px; }
+  @if $size == 18px { @return 26px; }
+  @return 24px;
+}
+
+@mixin heading($size, $weight: $fw-medium) {
+  font-family: $font-heading;
+  font-size: $size;
+  font-weight: $weight;
+  line-height: heading-lh($size);
+  font-optical-sizing: auto;
+  @if $size >= 40px {
+    letter-spacing: -0.03em;
+  } @else if $size >= 24px {
+    letter-spacing: -0.02em;
+  } @else if $size >= 18px {
+    letter-spacing: -0.01em;
+  } @else {
+    letter-spacing: 0;
+  }
+  color: $text-primary;
+}
+
+// Inter body text — the site uses exactly three sizes: 16/26, 14/22, 12/16.
+// Anything asked for in between snaps to the nearest of them.
+@mixin body($size: 16px, $weight: $fw-regular) {
+  font-family: $font-body;
+  font-weight: $weight;
+  @if $size >= 16px {
+    font-size: 16px;
+    line-height: 26px;
+  } @else if $size >= 14px {
+    font-size: 14px;
+    line-height: 22px;
+  } @else {
+    font-size: 12px;
+    line-height: 16px;
+  }
+}
+
+// Responsive scales (desktop → tablet → mobile, from the Figma frames)
+// Headings are kept calm (mollie.com-style): medium weight, moderate sizes.
+@mixin page-title {        // 48 → 40 → 32
+  @include heading(32px);
+  @include mq(tablet) { font-size: 40px; line-height: 48px; letter-spacing: -0.03em; }
+  @include mq(desktop) { font-size: 48px; line-height: 56px; }
+}
+
+@mixin section-title {     // 36 → 32 → 26
+  @include heading(26px);
+  line-height: 34px;
+  @include mq(tablet) { font-size: 32px; line-height: 40px; }
+  @include mq(desktop) { font-size: 36px; line-height: 44px; letter-spacing: -0.03em; }
+}
+
+@mixin title-lg {          // 28 → 24 → 22 (Medium)
+  @include heading(22px);
+  line-height: 30px;
+  @include mq(tablet) { font-size: 24px; line-height: 32px; }
+  @include mq(desktop) { font-size: 28px; line-height: 36px; }
+}
+
+// Small IBM Plex Mono label (numbers, indexes, captions)
+@mixin mono($weight: $fw-medium) {
+  font-family: $font-mono;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: $weight;
+}
+
+@mixin title-md {          // 24 → 24 → 22 (SemiBold)
+  @include heading(22px, $fw-semibold);
+  line-height: 30px;
+  @include mq(tablet) { font-size: 24px; line-height: 32px; }
+}
+
+@mixin title-sm {          // 20 → 20 → 18 (SemiBold)
+  @include heading(18px, $fw-semibold);
+  @include mq(tablet) { font-size: 20px; line-height: 28px; }
+}
+
+// Intro paragraphs stay at the 16px body size; they stand out by colour instead.
+@mixin lead-xl {
+  @include body(16px);
+}
+
+@mixin lead {
+  @include body(16px);
+}
+
+// ---------- Layout helpers ----------
+@mixin container($width: $container) {
+  width: 100%;
+  max-width: $width + ($gutter-desktop * 2);
+  margin-inline: auto;
+  padding-inline: $gutter-mobile;
+  @include mq(tablet) { padding-inline: $gutter-tablet; }
+  @include mq(desktop) { padding-inline: $gutter-desktop; }
+}
+
+// Grey / navy inset band (1360 wide at 1440, 40px side margin)
+@mixin band($bg: $surface-subtle, $border: false) {
+  max-width: $container-band;
+  margin-inline: $band-inset-mobile;
+  border-radius: $radius-lg;
+  // Pass null to skip the shorthand (it would reset an inline --bg image)
+  @if $bg {
+    background: $bg;
+  }
+  @if $border {
+    border: 1px solid $border;
+  }
+  padding: 32px 20px;
+  @include mq(tablet) {
+    margin-inline: $band-inset-tablet;
+    padding: 48px 40px;
+  }
+  @include mq(desktop) {
+    margin-inline: 40px;
+    border-radius: $radius-2xl;
+    padding: 64px 72px;
+  }
+  @include mq(wide) {
+    margin-inline: auto;
+  }
+}
+
+// Navy brand surface: square pattern (top-right) + soft glow + navy gradient.
+// Used on every navy panel so they all carry the same brand element.
+@mixin brand-navy($w: 348px, $h: 228px) {
+  background:
+    var(--pattern) right top / $w $h no-repeat,
+    radial-gradient(circle 500px at calc(100% - 300px) -60px, rgba(84, 102, 209, 0.55), rgba(84, 102, 209, 0)),
+    $navy-gradient;
+}
+
+// Apple-style continuous ("squircle-ish") corners where supported
+@mixin smooth-corners {
+  @supports (corner-shape: superellipse(1.5)) {
+    corner-shape: superellipse(1.5);
+  }
+}
+
+// Hover fill shared by every CTA-style control: $fill fades in softly
+// behind the label, text turning $text. Pair with .has-roll (main.js)
+// for the label slide.
+// $position: pass `absolute` for controls that are already pinned in place
+@mixin hover-fill($fill, $text, $position: relative) {
+  position: $position;
+  overflow: hidden;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+    background: $fill;
+    opacity: 0;
+    transition: opacity 240ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: $text;
+      &::before { opacity: 1; }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before { transition: none; }
+  }
+}
+
+// Card surface
+@mixin card {
+  background: $surface-white;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+}
+
+// Liquid glass (light): frosted fill, a soft specular sheen from the top-left,
+// a bright top edge and an inner glow, floating on a wide soft shadow
+// $lift: false for small labels (eyebrows) that should sit flat, without a drop shadow
+@mixin glass($from: 0.74, $to: 0.46, $blur: 16px, $lift: true) {
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, $from) 0%, rgba(255, 255, 255, $to) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  $inner: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(255, 255, 255, 0.35), inset 0 0 14px rgba(255, 255, 255, 0.28);
+  @if $lift {
+    box-shadow: $inner, 0 10px 30px -6px rgba(20, 26, 51, 0.16), 0 1px 2px rgba(20, 26, 51, 0.06);
+  } @else {
+    box-shadow: $inner;
+  }
+  backdrop-filter: blur($blur) saturate(170%);
+  -webkit-backdrop-filter: blur($blur) saturate(170%);
+}
+
+// Liquid glass on navy: same recipe, tuned down for a dark surface
+@mixin glass-dark($radius: $radius-md) {
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 24px -8px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-radius: $radius;
+}
+
+// Visible keyboard focus
+@mixin focus-ring($color: $navy-600) {
+  outline: 2px solid var(--focus, #{$color});
+  outline-offset: 3px;
+}
+
+// Visually hidden but readable by screen readers
+@mixin sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

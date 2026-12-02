@@ -39,3 +39,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Firebase
+*-debug.log
+.firebase/
+
+# Service account keys
+service-account*.json
+*-firebase-adminsdk-*.json
+emulator-data/
+.dev-credentials
+
+# Templates for the files above (no secrets)
+!.env.example

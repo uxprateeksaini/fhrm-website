@@ -1,0 +1,169 @@
+@use '../abstracts' as *;
+
+// Footer: quiet grey surface, hairline top border, clear columns.
+// No imagery — hierarchy comes from type and spacing alone.
+.site-footer {
+  position: relative;
+  // Brand element: the logo's square pattern, navy 5%, tucked into the top-right
+  // corner (partly off the edge) so it never sits behind the columns
+  background: $surface-subtle;
+  @include mq(desktop) {
+    background: var(--pattern-navy) right top -40px / 232px 152px no-repeat, $surface-subtle;
+  }
+  border-top: 1px solid $border-default;
+  color: $text-secondary;
+  @include body(14px);
+
+  &__inner {
+    @include container;
+    padding-top: 56px;
+    @include mq(tablet) { padding-top: 64px; }
+    @include mq(desktop) { padding-top: 88px; }
+  }
+
+  &__top {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 24px;
+    padding-bottom: 48px;
+
+    @include mq(tablet) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 48px 32px;
+    }
+
+    @include mq(desktop) {
+      grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+      column-gap: 64px;
+      padding-bottom: 72px;
+    }
+  }
+
+  // ----- Brand column -----
+  &__brand {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    @include mq(desktop) { grid-column: auto; gap: 24px; }
+
+    img {
+      width: 154px;
+      height: auto;
+    }
+
+    p {
+      max-width: 380px;
+      @include body(14px);
+      color: $text-secondary;
+    }
+  }
+
+  // LinkedIn: white button with icon + label (as in the original design)
+  &__social {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding-inline: 16px 18px;
+    border-radius: $radius-sm;
+    background: $surface-white;
+    border: 1px solid $border-default;
+    @include body(14px, $fw-semibold);
+    color: $text-primary;
+    transition: border-color 280ms ease-out, color 280ms ease-out;
+    @include hover-fill($navy-100, $navy-800);
+
+    svg {
+      width: 18px;
+      height: 18px;
+      color: $navy-600;
+    }
+
+    &:hover {
+      border-color: $navy-200;
+    }
+  }
+
+  // ----- Link columns -----
+  &__col {
+    h2 {
+      font-family: $font-body;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: $fw-semibold;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: $text-muted;
+      margin-bottom: 20px;
+    }
+
+    ul {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    a,
+    span,
+    address {
+      @include body(14px);
+      color: $text-primary;
+    }
+
+    a:hover { color: $navy-600; }
+  }
+
+  // Contact sits under the brand on phones, as its own column elsewhere
+  &__contact {
+    grid-column: 1 / -1;
+    @include mq(tablet) { grid-column: auto; }
+
+    ul { gap: 16px; }
+    address { font-style: normal; color: $text-secondary; }
+
+    .site-footer__email {
+      font-weight: $fw-medium;
+      color: $navy-600;
+    }
+  }
+
+  // ----- Bottom bar -----
+  &__bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-block: 24px 32px;
+    border-top: 1px solid $border-default;
+    @include body(12px);
+    color: $text-muted;
+
+    @include mq(desktop) {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      padding-block: 28px;
+    }
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+    }
+
+    a {
+      color: $text-muted;
+      transition: color 150ms ease-out;
+      &:hover { color: $text-primary; }
+    }
+  }
+}
+
+// Phones: footer links get finger-sized targets (21)
+@include mq-down(tablet) {
+  .site-footer__col ul { gap: 0; }
+  .site-footer__col a { display: inline-block; padding-block: 11px; --u-inset: 9px; }
+  .site-footer__bottom ul { gap: 0 24px; }
+  .site-footer__bottom a { display: inline-block; padding-block: 14px; --u-inset: 12px; }
+}

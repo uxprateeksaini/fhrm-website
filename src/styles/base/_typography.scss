@@ -1,0 +1,149 @@
+@use '../abstracts' as *;
+
+// Fonts are served from the site itself (latin subset): no third-party request, nothing render-blocking.
+// Inter is the variable file (weights 300-700, optical size 14-32); both are under the SIL Open Font License.
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+// Arial adjusted to Inter's metrics: shown until Inter loads, so text keeps its size and nothing jumps
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  size-adjust: 107.4%;
+  ascent-override: 90.2%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-mono-500-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+// Brand square pattern, inlined once and shared by every surface that shows it
+:root {
+  --pattern: url("#{$square-pattern}");
+  --pattern-navy: url("#{$square-pattern-navy}");
+}
+
+html {
+  overflow-x: clip; // decorative watermarks may extend past the viewport
+  scroll-behavior: smooth;
+  scroll-padding-top: $header-height + 16px;
+}
+
+body {
+  overflow-x: clip;
+  @include body(16px);
+  color: $text-secondary;
+  background: $surface-white;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: $font-heading;
+  color: $text-primary;
+}
+
+.section-title {
+  @include section-title;
+}
+
+// Light second half of a headline ("Bold statement. <span class="t-soft">quiet follow-up</span>")
+.t-soft {
+  font-weight: $fw-light;
+  color: $text-muted;
+}
+
+.band--navy .t-soft {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.lead-xl {
+  @include lead-xl;
+}
+
+strong {
+  font-weight: $fw-semibold;
+  color: $text-primary;
+}
+
+:focus-visible {
+  @include focus-ring;
+}
+
+::selection {
+  background: $navy-100;
+  color: $navy-800;
+}
+
+.sr-only {
+  @include sr-only;
+}
+
+.skip-link {
+  @include sr-only;
+  &:focus {
+    position: fixed !important;
+    top: 12px;
+    left: 12px;
+    width: auto;
+    height: auto;
+    clip: auto;
+    z-index: 1000;
+    padding: 12px 16px;
+    background: $navy-700;
+    color: $surface-white;
+    border-radius: $radius-sm;
+  }
+}
+
+// Inline painted backgrounds: small file on phones, full size from tablet up.
+// Inline paths are absolute (e.g. url('/images/x.webp')), so they resolve the same from any page.
+[style*='--bg'] {
+  background-image: var(--bg-sm);
+  @include mq(tablet) { background-image: var(--bg); }
+}
+
+// Continuous corners on every rounded surface (cards, panels, buttons, media).
+// Circles and pills are left alone.
+:where(.btn, .card, .band, .closing, .profile, .profile__photo, .team-card, .job,
+  .svc-card, .cap-card, .org-card, .why-card, .why-ui, .svc-show__card,
+  .media, .nav__menu, .nav__menu a, .nav__icon, .leader-dialog, .icon-tile,
+  .inquiry-card, .office, .mv__card, .story, .home-hero__image, .hero__image,
+  .cycle-card, .gallery li, .field input, .field select, .field textarea, .upload,
+  .site-footer__social, .notice-404__panel, .confirm__card, .focus li, .roles li, .menu-toggle) {
+  @supports (corner-shape: superellipse(1.5)) {
+    corner-shape: superellipse(1.5);
+  }
+}
+
+// White focus ring wherever the surface is navy
+.band--navy, .closing, .topbar, .mv__card--navy {
+  --focus: #{$surface-white};
+}
+
+// Inline text links are underlined, so they don't rely on colour alone
+:where(main p, .check) a:not(.btn) {
+  text-decoration: underline;
+  text-decoration-color: rgba(37, 53, 117, 0.35);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease-out;
+
+  &:hover { text-decoration-color: currentColor; }
+}

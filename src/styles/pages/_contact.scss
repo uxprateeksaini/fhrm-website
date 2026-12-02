@@ -1,0 +1,145 @@
+@use '../abstracts' as *;
+
+.inquiries {
+  @include mq(desktop) { margin-top: 64px !important; }
+}
+
+.inquiry-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 300px;
+  padding: 24px;
+  background: $surface-white;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  box-shadow: 0 8px 24px rgba(20, 26, 51, 0.07);
+  @include mq(tablet) { padding: 32px; }
+  @include mq(desktop) { min-height: 434px; }
+
+  h2 {
+    margin-top: 24px;
+    @include heading(20px, $fw-semibold);
+  }
+
+  > p { margin-top: 8px; }
+
+  &__links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .email-row { margin-top: auto; }
+  > :nth-last-child(2) { margin-bottom: 24px; }
+
+}
+
+.icon-tile--52t {
+  width: 52px;
+  height: 52px;
+  border-radius: $radius-md;
+  svg { width: 24px; height: 24px; }
+}
+
+.email-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 14px 16px;
+  border-radius: $radius-sm;
+  background: $surface-subtle;
+  border: 1px solid $border-default;
+  @include body(16px, $fw-semibold);
+  color: $navy-600;
+  transition: border-color 280ms ease-out, color 280ms ease-out;
+  @include hover-fill($navy-100, $navy-800);
+
+  > span { flex: 1; overflow-wrap: anywhere; }
+
+  svg {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    &:last-child { width: 16px; height: 16px; transition: transform 200ms ease-out; }
+  }
+
+  &:hover { border-color: $navy-200; }
+  &:hover svg:last-child { transform: translate(2px, -2px); }
+
+}
+
+// Office cards
+.office {
+  padding: 8px;
+  background: $surface-white;
+  border: 1px solid $border-default;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+
+  // the photo zooms inside its own rounded frame, never past it
+  &__media {
+    overflow: hidden;
+    border-radius: $radius-md;
+    @include smooth-corners;
+
+    img {
+      width: 100%;
+      height: 125px;
+      object-fit: cover;
+      @include mq(tablet) { height: 120px; }
+      @include mq(desktop) { height: 240px; }
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px 16px 24px;
+    @include mq(desktop) { padding: 24px 24px 36px; }
+
+    h3 { @include title-md; }
+
+    address {
+      margin-top: 16px;
+      font-style: normal;
+    }
+  }
+
+  &__link {
+    margin-top: 24px;
+    @include body(16px, $fw-semibold);
+    @include mq(desktop) { margin-top: 36px; }
+  }
+}
+
+// Get in touch (navy band with form)
+.split--contact {
+  @include mq(desktop) {
+    grid-template-columns: minmax(0, 376fr) minmax(0, 696fr);
+    gap: 64px 144px;
+  }
+
+  .split__body {
+    align-items: flex-start;
+    p { color: $on-navy-text; }
+  }
+}
+
+.split--contact textarea { min-height: 126px; }
+
+.note {
+  border: 0;
+  padding: 16px;
+  gap: 12px;
+  svg { width: 20px; height: 20px; color: $navy-600; margin-top: 0; }
+}
+
+// ---------- Phones & tablets ----------
+.split--contact { @include mq-down(desktop) { grid-template-columns: 1fr; gap: 24px; } }

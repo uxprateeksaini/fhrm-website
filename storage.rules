@@ -1,0 +1,26 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Same source of truth as firestore.rules: the staff profile in users/{uid}
+    function role() {
+      return request.auth == null ? null
+           : !firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) ? null
+           : firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.get('disabled', false) == true ? null
+           : firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    // Resumes: anyone may upload one new file (PDF/DOC/DOCX, under 5 MB); only HR/Admin read or delete
+    match /resumes/{applicationId}/{file} {
+      allow create: if request.resource.size < 5 * 1024 * 1024
+                    && request.resource.contentType.matches(
+                         'application/(pdf|msword|vnd[.]openxmlformats-officedocument[.]wordprocessingml[.]document)');
+      allow read, delete: if role() in ['admin', 'hr'];
+    }
+    // Public images (leaders, gallery): anyone reads, admin/editor upload
+    match /public/{path=**} {
+      allow read: if true;
+      allow write: if role() in ['admin', 'editor']
+                   && request.resource.contentType.matches('image/.*') && request.resource.size < 8 * 1024 * 1024;
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "leaders": [
+    {
+      "name": "Vickram Bindra",
+      "role": "Chief Executive Officer",
+      "group": "featured",
+      "bio": "<p>Vickram Bindra is an entrepreneur and business leader with over 25 years of experience in healthcare outsourcing, business process management and international healthcare services.</p><p>Having established his first healthcare services business in 1999, he has extensive experience in building organizations supporting the administrative and operational requirements of healthcare providers across international markets.</p><p>As CEO of FHRM, he provides strategic direction and oversees long-term growth, operational capabilities, technology initiatives and organizational development. His leadership philosophy emphasizes professional integrity, operational excellence, continuous improvement, investment in people and sustainable long-term value.</p>"
+    },
+    {
+      "name": "Arvind Sehdev",
+      "role": "Chief Operating Officer",
+      "group": "featured",
+      "bio": "<p>Arvind Sehdev is one of FHRM's longest-serving leaders and plays a key role in overseeing the organization's business operations, service delivery, and operational development.</p><p>His responsibilities encompass cross-functional coordination, process improvement, service quality, and strengthening operational capabilities to support the organization's long-term objectives.</p><p>Arvind holds an engineering degree and an MBA in Marketing. His professional background in SAP consulting and international recruitment brings a multidisciplinary perspective to business operations, technology, and organizational management.</p><p>His approach emphasizes operational efficiency, accountability, collaboration, and continuous improvement, with a focus on building scalable processes and maintaining high standards of service delivery.</p>"
+    },
+    {
+      "name": "Firoz Nabi",
+      "role": "Vice President – Revenue Cycle Management",
+      "group": "team",
+      "bio": "<p>Firoz Nabi brings more than 20 years of experience in healthcare revenue cycle management. He leads FHRM’s revenue cycle operations, with a focus on improving revenue performance, strengthening client service, and building processes that can scale while meeting compliance requirements.</p>"
+    },
+    {
+      "name": "Aakash Kumar",
+      "role": "Vice President – Sales",
+      "group": "team",
+      "bio": ""
+    },
+    {
+      "name": "Aktar Sadat Shaik",
+      "role": "Assistant Vice President – Revenue Cycle Management",
+      "group": "team",
+      "bio": "<p>Aktar Sadat Shaik brings over 19 years of experience in US healthcare revenue cycle management, including 17 years with Fidelity Healthcare Receivables Management Pvt Ltd.</p><p>He oversees revenue cycle operations, quality assurance, client relationships, and team development, with a focus on operational efficiency and continuous improvement.</p><p>Aktar plays a key role in integrating artificial intelligence and automation into medical billing operations. His expertise in healthcare Electronic Data Interchange (EDI) and revenue cycle workflows supports the development and implementation of in-house billing software.</p><p>He also leads training initiatives, enhances reporting capabilities, and drives workflow standardization to improve productivity, accuracy, and operational scalability.</p>"
+    },
+    {
+      "name": "Shakil Ahmed",
+      "role": "Assistant Vice President - Credentialing",
+      "group": "team",
+      "bio": "<p>Shakil Ahmed brings over 17 years of experience in US healthcare operations, with specialized expertise in provider credentialing, payer enrollment, primary source verification, claims adjudication, and revenue cycle management.</p><p>Having worked with several multinational organizations, he brings extensive knowledge of healthcare administrative processes, payer requirements, and operational management.</p><p>At FHRM, Shakil plays a key role in overseeing provider credentialing and enrollment operations, with a focus on process efficiency, quality assurance, team development, and operational performance.</p><p>He also contributes to business development initiatives, bringing together his operational expertise and understanding of the evolving requirements of the US healthcare industry.</p><p>His approach emphasizes accuracy, accountability, continuous improvement, and the development of scalable operational capabilities.</p>"
+    }
+  ],
+  "gallery": {
+    "workplace": [
+      { "src": "/images/people-workplace-1.webp", "alt": "FHRM office meeting room" },
+      { "src": "/images/people-workplace-2.webp", "alt": "A workspace at FHRM" },
+      { "src": "/images/people-workplace-3.webp", "alt": "FHRM office building" },
+      { "src": "/images/people-workplace-4.webp", "alt": "FHRM team workspace" }
+    ],
+    "events": [
+      { "src": "/images/people-event-1.webp", "alt": "Festive celebration at FHRM" },
+      { "src": "/images/people-event-2.webp", "alt": "Awards event at FHRM" },
+      { "src": "/images/people-event-3.webp", "alt": "Team outing" },
+      { "src": "/images/people-event-4.webp", "alt": "Company milestone celebration" }
+    ]
+  }
+}
