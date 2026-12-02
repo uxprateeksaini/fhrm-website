@@ -124,11 +124,27 @@
     option { color: $text-primary; }
   }
 
+  // error: rose border and a soft pink field
   &.has-error {
     input,
     select,
     textarea {
-      border-color: $red-700;
+      border-color: $error;
+      background-color: $error-tint;
+    }
+  }
+
+  // filled in correctly: green border, and a tick inside text fields
+  &.is-valid {
+    input,
+    select,
+    textarea {
+      border-color: $success;
+    }
+
+    input:not([type='file']) {
+      padding-right: 44px;
+      background: $surface-white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312805C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") right 16px center / 16px no-repeat;
     }
   }
 
@@ -137,7 +153,7 @@
     align-items: center;
     gap: 6px;
     @include body(14px);
-    color: $red-700;
+    color: $error;
 
     .has-error & {
       display: flex;
@@ -294,16 +310,18 @@
 
 // Validation states for controls that aren't plain inputs
 .check.has-error + .field__error { display: flex; }
-.check.has-error input { outline: 2px solid $red-700; outline-offset: 2px; }
-.field.has-error .upload { border-color: $red-700; background: rgba($red-700, 0.04); }
+.check.has-error input { outline: 2px solid $error; outline-offset: 2px; }
+.field.has-error .upload { border-color: $error; background: $error-tint; }
+.field.is-valid .upload { border-style: solid; border-color: $success; background: $success-tint; }
+.field.is-valid .upload__file { color: $success-strong; font-weight: $fw-semibold; }
 
 // Shown after a valid submit while no form endpoint is connected
 .form__sent {
   padding: 14px 16px;
   border-radius: $radius-sm;
-  background: $surface-brand-tint;
+  background: $success-tint;
   @include body(14px, $fw-medium);
-  color: $navy-800;
+  color: $success-strong;
   @include mq(tablet) { grid-column: 1 / -1; }
 }
 

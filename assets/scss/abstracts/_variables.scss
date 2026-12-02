@@ -29,7 +29,6 @@ $navy-100: #DADFF2;
 
 // Accent
 $red:     #EE1D25;
-$red-700: #C4161C;
 
 // Text
 $text-primary:   #141B33;
@@ -145,3 +144,11 @@ $square-pattern-navy: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 // Scroll-reveal motion (also used by the top-bar brand mark)
 $reveal-ease: cubic-bezier(0.19, 1, 0.22, 1);
 $reveal-dur: 600ms;
+
+// Form states only: error and filled-in-correctly. Both pass 4.5:1 on white and on
+// their tint. The error red is deeper than the brand red, so it never reads as branding.
+$success:        #12805C;
+$success-strong: #0E6B4C; // text on $success-tint
+$success-tint:   #E7F6EF;
+$error:          #C81E3A;
+$error-tint:     #FDECEF;

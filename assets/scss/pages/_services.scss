@@ -143,6 +143,32 @@
     @include mono;
     color: $text-muted;
   }
+
+  // played once on first sight (data-live): each marker pops in, then the track
+  // draws on to the next step (downwards on phones, across from tablet up)
+  &.is-armed &__item {
+    &::after { opacity: 0; transform: scale(0.3); }
+    &::before { transform: scaleY(0); transform-origin: center top; }
+    @include mq(tablet) { &::before { transform: scaleX(0); transform-origin: left center; } }
+  }
+
+  &.is-live &__item {
+    &::after {
+      opacity: 1;
+      transform: none;
+      transition: opacity 250ms ease-out, transform 500ms cubic-bezier(0.34, 1.5, 0.64, 1);
+    }
+
+    &::before {
+      transform: none;
+      transition: transform 600ms $ease-out;
+    }
+
+    @for $i from 1 through 4 {
+      &:nth-child(#{$i})::after { transition-delay: #{($i - 1) * 380 + 150}ms; }
+      &:nth-child(#{$i})::before { transition-delay: #{($i - 1) * 380 + 300}ms; }
+    }
+  }
 }
 
 // ---------- Services overview: organisations split ----------

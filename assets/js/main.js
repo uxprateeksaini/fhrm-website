@@ -408,6 +408,21 @@
     });
   }
 
+  /* ---------- Careers: business-function tiles open the matching openings ---------- */
+  $$('.roles__item').forEach(function (item) {
+    item.addEventListener('click', function () {
+      var dept = item.getAttribute('data-dept');
+      if (!dept) {
+        var field = document.getElementById('position');
+        if (field) field.value = 'General application';
+        return; // the link itself scrolls to the form
+      }
+      var chip = $('.job-filter__chip[data-dept="' + dept + '"]');
+      if (chip) chip.click();
+      document.getElementById('openings').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+
   /* ---------- Forms: input filtering + instant validation ----------
      - phone fields accept digits, spaces, + and - only; name/city fields
        accept letters, spaces and . ' - only (typed or pasted)
@@ -476,6 +491,9 @@
       var err = errorEl(control);
       if (!field || !err) return;
       field.classList.toggle('has-error', !!text);
+      // green "done" state for a field that has a value and passed its check
+      var filled = control.type === 'file' ? control.files.length > 0 : control.type !== 'checkbox' && control.value.trim() !== '';
+      field.classList.toggle('is-valid', !text && filled);
       err.querySelector('span').textContent = text;
       if (text) {
         control.setAttribute('aria-invalid', 'true');
@@ -562,7 +580,9 @@
     var label = $('.upload__file', zone);
     input.addEventListener('change', function () {
       var f = input.files[0];
-      if (label) label.textContent = f ? f.name + ' \u00b7 ' + (f.size / 1048576).toFixed(1) + ' MB' : '';
+      // small files read as KB, so a resume never shows as "0.0 MB"
+      var size = f && (f.size < 1048576 ? Math.max(1, Math.round(f.size / 1024)) + ' KB' : (f.size / 1048576).toFixed(1) + ' MB');
+      if (label) label.textContent = f ? f.name + ' \u00b7 ' + size : '';
     });
     ['dragenter', 'dragover'].forEach(function (ev) {
       input.addEventListener(ev, function () { zone.classList.add('is-dragover'); });
@@ -739,6 +759,24 @@
     document.addEventListener('focusin', function (e) {
       var unit = e.target.closest && e.target.closest('[data-anim]:not(.is-in)');
       if (unit) { io.unobserve(unit); reveal([unit]); }
+    });
+  }
+
+  /* ---------- Live panels: a short sequence that plays once when it scrolls into view ----------
+     Content is fully visible without JS or with reduced motion; only then is it
+     "armed" (start state) and played on first sight. */
+  var lives = $$('[data-live]');
+  if (lives.length && !reduceMotion && 'IntersectionObserver' in window) {
+    var liveIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-live');
+        liveIo.unobserve(e.target);
+      });
+    }, { threshold: 0.45 });
+    lives.forEach(function (el) {
+      el.classList.add('is-armed');
+      liveIo.observe(el);
     });
   }
 

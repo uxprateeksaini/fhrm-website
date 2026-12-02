@@ -107,6 +107,7 @@
     top: 24px;
     right: 16px;
     color: $navy-200;
+    transition: color 200ms ease-out;
     @include mq(tablet) { top: 32px; right: 24px; }
 
     svg { width: 20px; height: 20px; }
@@ -165,6 +166,18 @@
 
   h3 { margin-top: 12px; @include heading(20px, $fw-semibold); }
   p { @include body(14px); color: $text-secondary; }
+
+  // the white panel starts the same distance below the text in every card and
+  // fills to the bottom, so both panels line up and the link sits at the base
+  > .why-ui {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    margin-top: 24px;
+
+    ul { margin-bottom: 12px; }
+    .why-ui__link { margin-top: auto; }
+  }
 
   &__icon {
     display: inline-flex;

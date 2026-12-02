@@ -303,6 +303,32 @@ $ic-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
   }
 }
 
+// Every other icon: cards with an icon tile fill it and pop the icon; icons in
+// lists, stats and menus pop when you point at their row
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .icon-tile,
+  .inquiry-card:hover .icon-tile {
+    background: $navy-600;
+    color: $surface-white;
+
+    svg { animation: ic-pop 450ms $ic-spring; }
+  }
+
+  .glance__item:hover .glance__icon { color: $navy-600; }
+
+  .glance__item:hover .glance__icon,
+  .people-section__points li:hover .people-section__icon,
+  .focus li:hover :is(.focus__icon, .check-badge),
+  .ticks li:hover .check-badge,
+  .check-list li:hover .check-badge,
+  .nav__menu a:hover .nav__icon,
+  .mobile-menu__tile:hover .mobile-menu__icon,
+  .svc-show__card:hover .svc-show__icon,
+  .tech-tabs__intro:hover .tech-tabs__icon {
+    svg { animation: ic-pop 450ms $ic-spring; }
+  }
+}
+
 @keyframes ic-bob { 40% { transform: translateY(-2.5px); } }
 @keyframes ic-squash { 40% { transform: scaleY(0.9); } }
 @keyframes ic-step { 45% { transform: translateX(2px); } }
