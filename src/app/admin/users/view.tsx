@@ -36,12 +36,15 @@ const ROLE_HELP: Record<Role, string> = {
 };
 const roleOptions = ROLES.map((r) => ({ value: r, label: `${ROLE_LABEL[r]} – ${ROLE_HELP[r]}` }));
 
-const createStaffUser = httpsCallable<{ email: string; name: string; role: Role }, { uid: string; passwordLink: string }>(
+// What the functions return after creating a password link; emailed is false when the email didn't go out
+type Invite = { passwordLink: string | null; emailed: boolean };
+
+const createStaffUser = httpsCallable<{ email: string; name: string; role: Role }, { uid: string } & Invite>(
   functions,
   'createStaffUser',
 );
 const updateStaffUser = httpsCallable<{ uid: string; role?: Role; disabled?: boolean }, { ok: boolean }>(functions, 'updateStaffUser');
-const resendStaffInvite = httpsCallable<{ uid: string }, { passwordLink: string }>(functions, 'resendStaffInvite');
+const resendStaffInvite = httpsCallable<{ uid: string }, Invite>(functions, 'resendStaffInvite');
 
 // Callable errors carry the message written in the function (e.g. "There is already an account…")
 const fail = (what: string) => (err: unknown) => {
@@ -58,7 +61,7 @@ export default function UsersPage() {
   const [staff, setStaff] = useState<Staff[] | null>(null);
   const [activity, setActivity] = useState<Activity[]>([]);
   const [adding, setAdding] = useState(false);
-  const [link, setLink] = useState<{ email: string; url: string } | null>(null);
+  const [link, setLink] = useState<{ email: string; url: string | null; emailed: boolean } | null>(null);
 
   useEffect(
     () =>
@@ -111,7 +114,7 @@ export default function UsersPage() {
 
   const resend = (s: Staff) =>
     resendStaffInvite({ uid: s.id })
-      .then(({ data }) => setLink({ email: s.email, url: data.passwordLink }))
+      .then(({ data }) => setLink({ email: s.email, url: data.passwordLink, emailed: data.emailed }))
       .catch(fail('send the link'));
 
   return (
@@ -233,27 +236,48 @@ export default function UsersPage() {
       <AddUser
         opened={adding}
         onClose={() => setAdding(false)}
-        onCreated={(email, url) => {
+        onCreated={(email, invite) => {
           setAdding(false);
-          setLink({ email, url });
+          setLink({ email, url: invite.passwordLink, emailed: invite.emailed });
         }}
       />
 
-      <Modal opened={!!link} onClose={() => setLink(null)} title={<Text fw={700}>Password link sent</Text>}>
+      <Modal
+        opened={!!link}
+        onClose={() => setLink(null)}
+        title={<Text fw={700}>{link?.emailed ? 'Password link sent' : 'The email could not be sent'}</Text>}
+      >
         {link && (
           <Stack>
             <Text size="sm">
-              We have emailed <b>{link.email}</b> a link to set their password. If the email does not arrive, copy the link below and
-              send it to them yourself. Do not share it with anyone else.
+              {link.emailed ? (
+                <>
+                  We have emailed <b>{link.email}</b> a link to set their password. If the email does not arrive, copy the link below
+                  and send it to them yourself.
+                </>
+              ) : link.url ? (
+                <>
+                  The account for <b>{link.email}</b> is ready, but the email did not go out. Copy the link below and send it to them
+                  yourself.
+                </>
+              ) : (
+                <>
+                  The account for <b>{link.email}</b> is ready, but the password link could not be created. Try again later with Manage →
+                  Send a new password link.
+                </>
+              )}{' '}
+              Do not share the link with anyone else.
             </Text>
             <Group>
-              <CopyButton value={link.url}>
-                {({ copied, copy }) => (
-                  <Button variant="light" onClick={copy}>
-                    {copied ? 'Copied' : 'Copy link'}
-                  </Button>
-                )}
-              </CopyButton>
+              {link.url && (
+                <CopyButton value={link.url}>
+                  {({ copied, copy }) => (
+                    <Button variant="light" onClick={copy}>
+                      {copied ? 'Copied' : 'Copy link'}
+                    </Button>
+                  )}
+                </CopyButton>
+              )}
               <Button variant="default" onClick={() => setLink(null)}>
                 Done
               </Button>
@@ -281,7 +305,7 @@ function describe(a: Activity, emailOf: Record<string, string>) {
   return a.action;
 }
 
-function AddUser({ opened, onClose, onCreated }: { opened: boolean; onClose: () => void; onCreated: (email: string, url: string) => void }) {
+function AddUser({ opened, onClose, onCreated }: { opened: boolean; onClose: () => void; onCreated: (email: string, invite: Invite) => void }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<Role>('hr');
@@ -294,7 +318,7 @@ function AddUser({ opened, onClose, onCreated }: { opened: boolean; onClose: () 
     setError('');
     try {
       const { data } = await createStaffUser({ email: email.trim(), name: name.trim(), role });
-      onCreated(email.trim().toLowerCase(), data.passwordLink);
+      onCreated(email.trim().toLowerCase(), data);
       setName('');
       setEmail('');
       setRole('hr');

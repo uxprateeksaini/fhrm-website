@@ -9,9 +9,11 @@ service firebase.storage {
            : firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role;
     }
 
-    // Resumes: anyone may upload one new file (PDF/DOC/DOCX, under 5 MB); only HR/Admin read or delete
+    // Resumes: anyone may upload one new file (PDF/DOC/DOCX, under 5 MB), never replace one;
+    // only HR/Admin read or delete
     match /resumes/{applicationId}/{file} {
-      allow create: if request.resource.size < 5 * 1024 * 1024
+      allow create: if resource == null
+                    && request.resource.size < 5 * 1024 * 1024
                     && request.resource.contentType.matches(
                          'application/(pdf|msword|vnd[.]openxmlformats-officedocument[.]wordprocessingml[.]document)');
       allow read, delete: if role() in ['admin', 'hr'];
@@ -19,8 +21,10 @@ service firebase.storage {
     // Public images (leaders, gallery): anyone reads, admin/editor upload
     match /public/{path=**} {
       allow read: if true;
-      allow write: if role() in ['admin', 'editor']
-                   && request.resource.contentType.matches('image/.*') && request.resource.size < 8 * 1024 * 1024;
+      allow create, update: if role() in ['admin', 'editor']
+                            && request.resource.contentType.matches('image/.*') && request.resource.size < 8 * 1024 * 1024;
+      // Separate rule: a delete has no request.resource, so the image checks above would always refuse it
+      allow delete: if role() in ['admin', 'editor'];
     }
   }
 }

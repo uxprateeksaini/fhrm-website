@@ -6,7 +6,7 @@ Staff edit the content, post jobs and review applications in an admin panel at `
 - **Website:** Next.js 16 (App Router, Cache Components) and TypeScript. The original SCSS design and `public/js/main.js` are kept as they were.
 - **Backend:** Firebase: Firestore, Storage, Auth and Cloud Functions, all in region `asia-south1` (Mumbai).
 - **Admin panel:** Mantine UI, with the Tiptap rich-text editor.
-- **Email:** ZeptoMail. HR gets each application with the resume attached.
+- **Email:** SMTP from the Cloud Functions (Gmail with an App password by default). HR gets each application with the resume attached.
 
 ## What it does
 
@@ -88,11 +88,11 @@ cp functions/.env.example functions/.env
 Then create `functions/.secret.local` with these two lines:
 
 ```
-ZEPTO_TOKEN=dev
+SMTP_PASSWORD=dev
 REVALIDATE_SECRET=<the same value as in .env.local>
 ```
 
-`ZEPTO_TOKEN=dev` logs emails to the emulator console instead of sending them.
+`SMTP_PASSWORD=dev` logs emails to the emulator console instead of sending them.
 
 ### Every time
 
@@ -145,12 +145,12 @@ Emulator data is saved to `emulator-data/` when the emulators stop, and loaded a
 |---|---|---|
 | `.env.local` | No | Firebase web config, emulator hosts, `REVALIDATE_SECRET` (template: `.env.example`) |
 | `functions/.env` | No | `MAIL_FROM`, `HR_EMAIL`, `CONTACT_EMAIL`, `SITE_URL` (template: `functions/.env.example`) |
-| `functions/.secret.local` | No | `ZEPTO_TOKEN`, `REVALIDATE_SECRET`, for the emulators only |
+| `functions/.secret.local` | No | `SMTP_PASSWORD`, `REVALIDATE_SECRET`, for the emulators only |
 
 In production the secrets live in Secret Manager:
 
 ```bash
-firebase functions:secrets:set ZEPTO_TOKEN
+firebase functions:secrets:set SMTP_PASSWORD
 ```
 ```bash
 firebase functions:secrets:set REVALIDATE_SECRET
@@ -163,9 +163,10 @@ Never commit service-account keys, tokens or `.env*` files other than the exampl
 - [ ] Create the Firebase project(s) on the Blaze plan in `asia-south1`, and set a billing alert. A separate dev project is recommended.
 - [ ] Point `.env.local`, `.firebaserc` and `functions/.env` at the real project, and put in the client's real email addresses.
 - [ ] Deploy the rules. The Storage rules read Firestore, so allow the permission Firebase asks for on the first deploy.
-- [ ] Set the ZeptoMail token, and add the SPF and DKIM records for the sending domain.
+- [ ] Set `MAIL_FROM` and `SMTP_PASSWORD` (a Gmail App password, or another provider's SMTP login with `SMTP_HOST`/`SMTP_PORT`). For a company domain, add its SPF and DKIM records.
 - [ ] App Check with reCAPTCHA. Watch the metrics before enforcing it.
 - [ ] Choose hosting. The cache refresh needs a host whose cache is shared across instances (Vercel does this; App Hosting / Cloud Run needs checking). The build must be able to reach Firestore.
+- [ ] Add every domain the site runs on (the App Hosting URL and the custom domain) to Firebase **Authentication → Settings → Authorized domains**. Without it, staff invite links fail with "Domain not allowlisted".
 - [ ] Create the first admin, then invite the other staff from the Users screen.
 - [ ] Get the client's content: phone, CIN, LinkedIn, figures, leader photos and bios, milestones, job descriptions.
 

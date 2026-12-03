@@ -1,1 +1,6 @@
-{ "projects": { "default": "demo-fhrm" } }
+{
+  "projects": {
+    "default": "fhrm-f7f1a",
+    "demo": "demo-fhrm"
+  }
+}

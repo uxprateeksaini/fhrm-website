@@ -38,7 +38,7 @@ export async function getSettings(): Promise<SiteSettings> {
   cacheTag('settings');
   try {
     const snap = await db.doc('settings/site').get();
-    cacheLife('max');
+    cacheLife('content');
     return normalise(snap.data());
   } catch (err) {
     // Keep the fallback only briefly, so real values return soon after Firestore is reachable again

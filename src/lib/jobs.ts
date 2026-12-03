@@ -9,7 +9,7 @@ export async function getOpenJobs(): Promise<Job[]> {
   cacheTag('jobs');
   try {
     const snap = await db.collection('jobs').get(); // a handful of documents: filter/sort here, no index needed
-    cacheLife('max');
+    cacheLife('content');
     return snap.docs
       .map((d) => {
         const j = d.data();

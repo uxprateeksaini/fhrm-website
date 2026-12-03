@@ -33,7 +33,7 @@ export async function getLeaders(): Promise<Leader[]> {
   cacheTag('leaders');
   try {
     const snap = await db.collection('leaders').get();
-    cacheLife('max');
+    cacheLife('content');
     return snap.docs
       .map((d) => {
         const l = d.data();
@@ -64,7 +64,7 @@ export async function getGallery(id: GalleryId): Promise<GalleryItem[]> {
   const fallback = seed.gallery[id].map((it) => ({ ...it, path: '' }));
   try {
     const snap = await db.doc(`gallery/${id}`).get();
-    cacheLife('max');
+    cacheLife('content');
     const items = ((snap.data()?.items as unknown[]) ?? [])
       .map((it) => {
         const x = it as Partial<GalleryItem>;
@@ -86,7 +86,7 @@ export async function getMilestones(): Promise<Milestone[]> {
   cacheTag('milestones');
   try {
     const snap = await db.collection('milestones').get();
-    cacheLife('max');
+    cacheLife('content');
     return snap.docs
       .map((d) => {
         const m = d.data();

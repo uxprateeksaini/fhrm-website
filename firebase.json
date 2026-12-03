@@ -15,6 +15,27 @@
       ]
     }
   ],
+  "apphosting": [
+    {
+      "backendId": "fhrm-web",
+      "rootDir": "/",
+      "ignore": [
+        "node_modules",
+        ".git",
+        ".next",
+        ".firebase",
+        "functions",
+        "emulator-data",
+        "firebase-debug.log",
+        "*-debug.log",
+        ".env",
+        ".env.*",
+        ".dev-credentials",
+        ".claude",
+        "tsconfig.tsbuildinfo"
+      ]
+    }
+  ],
   "emulators": {
     "auth": {
       "port": 9099
