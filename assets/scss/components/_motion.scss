@@ -204,12 +204,6 @@ html [data-anim].brand-bar {
   }
 }
 
-@keyframes icon-pop {
-  0% { transform: none; }
-  30% { transform: scale(1.18) rotate(-10deg); }
-  60% { transform: scale(0.96) rotate(4deg); }
-  100% { transform: none; }
-}
 
 // Respect the visitor's motion setting
 @media (prefers-reduced-motion: reduce) {

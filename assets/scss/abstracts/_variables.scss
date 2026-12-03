@@ -24,7 +24,6 @@ $navy-500: #3A4E9E;
 $navy-200: #B9C3F0;
 $navy-175: #C2CBEE;
 $navy-150: #CBD1EA;
-$navy-125: #D3D8EE;
 $navy-100: #DADFF2;
 
 // Accent
@@ -79,8 +78,6 @@ $space: (
 );
 
 // Section rhythm
-$section-gap:       120px; // between plain sections
-$section-gap-band:  96px;  // next to a band / after a hero
 
 // ---------- Radius (Apple-style, use with smoothing fallback) ----------
 $radius-xs:  8px;
@@ -118,16 +115,13 @@ $breakpoints: (
 );
 
 // ---------- Elevation ----------
-$shadow-xs:    0 2px 8px rgba(20, 28, 51, 0.05);   // stat cards, leader chips
 $shadow-card:  0 4px 16px rgba(20, 26, 51, 0.05);  // content cards
-$shadow-lg:    0 8px 24px rgba(20, 26, 51, 0.06);  // service cards
 $shadow-modal: 0 16px 40px rgba(20, 26, 51, 0.08); // confirmation card
 
 // ---------- Motion ----------
 $ease-out:  cubic-bezier(0.22, 1, 0.36, 1);
 $dur-fast:  160ms;
 $dur-base:  240ms;
-$dur-slow:  600ms;
 
 // ---------- Controls ----------
 $btn-height-lg: 48px;
