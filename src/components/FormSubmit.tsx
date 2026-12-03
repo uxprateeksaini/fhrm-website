@@ -79,6 +79,12 @@ async function sendApplication(form: HTMLFormElement) {
     status: 'new',
     createdAt: serverTimestamp(),
   });
+  // the confirmation page names the role
+  try {
+    sessionStorage.setItem('fhrm-applied-role', text(fd, 'position', 150));
+  } catch {
+    // storage unavailable
+  }
   window.location.href = form.getAttribute('action') || '/application-confirmation';
 }
 
@@ -93,6 +99,7 @@ async function sendInquiry(form: HTMLFormElement) {
     email: text(fd, 'c-email', 150),
     phone: text(fd, 'telephone', 30),
     company: text(fd, 'company', 150),
+    topic: text(fd, 'topic', 100),
     message: text(fd, 'inquiry', 3000),
     status: 'new',
     createdAt: serverTimestamp(),

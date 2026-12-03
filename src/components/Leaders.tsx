@@ -20,7 +20,7 @@ function Featured({ leader, index }: { leader: Leader; index: number }) {
         <div className="profile__photo">
           <img
             src={leader.photo.src}
-            alt={leader.name}
+            alt={`${leader.name}, ${leader.role}`}
             width={leader.photo.width}
             height={leader.photo.height}
             loading={index === 0 ? 'eager' : 'lazy'}
@@ -87,7 +87,7 @@ function TeamCard({ leader }: { leader: Leader }) {
       )}
       <div className="team-card__head">
         <span className={'team-card__avatar' + (leader.photo ? ' team-card__avatar--photo' : '')} aria-hidden="true">
-          {leader.photo ? <img src={leader.photo.src} alt="" width={56} height={56} loading="lazy" decoding="async" /> : initials(leader.name)}
+          {leader.photo ? <img src={leader.photo.src} alt="" width={192} height={192} loading="lazy" decoding="async" /> : initials(leader.name)}
         </span>
         <div>
           <h3 className="team-card__name">{leader.name}</h3>

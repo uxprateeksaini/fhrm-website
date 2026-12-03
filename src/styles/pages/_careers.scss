@@ -8,26 +8,59 @@
 }
 
 // ---------- Career opportunities: plain list on navy (they are not buttons) ----------
+// Each business function is a tile: functions with openings filter the list
+// below, the others go to the general application form
 .roles {
-  column-gap: 32px;
-  row-gap: 0;
+  gap: 10px;
 
-  li {
-    display: flex;
+  &__item {
+    display: grid;
+    grid-template-columns: 6px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 12px;
-    padding: 14px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-    @include body(16px, $fw-medium);
+    gap: 2px 12px;
+    width: 100%;
+    height: 100%;
+    min-height: 64px;
+    padding: 12px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: $radius-md;
+    background: rgba(255, 255, 255, 0.06);
+    text-align: left;
     color: $on-navy;
+    transition: background-color 200ms ease-out, border-color 200ms ease-out;
+    @include smooth-corners;
 
     // brand square as the bullet
     &::before {
       content: '';
-      flex: 0 0 auto;
+      grid-row: 1 / span 2;
       width: 6px;
       height: 6px;
       background: $red;
+    }
+
+    span { @include body(16px, $fw-medium); }
+
+    small {
+      grid-column: 2;
+      @include body(12px);
+      color: $on-navy-muted;
+    }
+
+    svg {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+      width: 16px;
+      height: 16px;
+      opacity: 0.6;
+      transition: opacity 200ms ease-out, transform 250ms $ease-out;
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.3);
+
+      svg { opacity: 1; transform: translateX(3px); }
     }
   }
 }
@@ -47,7 +80,21 @@
   gap: 8px;
   margin-top: 24px;
 
+  // phones: one row that scrolls sideways, so the first job stays in view
+  @include mq-down(tablet) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -$gutter-mobile;
+    padding-inline: $gutter-mobile;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+
+    &::-webkit-scrollbar { display: none; }
+  }
+
   &__chip {
+    flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -213,6 +260,39 @@
     line-height: 22px; // centred on the 14px title beside it
     color: $navy-600;
   }
+}
+
+// "Applying for …" above the form when a job's Apply button was used
+.apply-role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-block: 12px 24px;
+  padding: 10px 14px;
+  border-radius: $radius-sm;
+  background: $surface-brand-tint;
+  @include body(14px);
+  color: $text-secondary;
+
+  &[hidden] { display: none; }
+
+  strong { font-weight: $fw-semibold; color: $navy-600; }
+
+  &__change {
+    margin-left: auto;
+    @include body(14px, $fw-semibold);
+    color: $navy-600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.job__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
 }
 
 .apply-alt {

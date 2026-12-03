@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 import { BackToTop } from './BackToTop';
+import { CookieBanner } from './CookieBanner';
 import { getCurrentYear, getSettings } from '@/lib/settings';
 import '@/styles/main.scss';
 
@@ -42,6 +43,7 @@ export async function SiteDocument({ children }: { children: ReactNode }) {
         <main id="main">{children}</main>
         <SiteFooter settings={settings} year={year} />
         <BackToTop />
+        <CookieBanner />
       </body>
     </html>
   );

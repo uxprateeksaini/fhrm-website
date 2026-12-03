@@ -27,10 +27,10 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   ],
   stats: [
     { label: 'Years of Experience', value: '20+' },
-    { label: 'Healthcare Professionals', value: '' },
-    { label: 'Medical Specialties', value: '' },
-    { label: 'Healthcare Providers Supported', value: '' },
-    { label: 'Technology Platforms', value: '' },
-    { label: 'Annual Claims Processed', value: '' },
+    { label: 'Healthcare Professionals', value: '265+' },
+    { label: 'Medical Specialties', value: '35+' },
+    { label: 'Healthcare Providers Supported', value: '520+' },
+    { label: 'Technology Platforms', value: '31+' },
+    { label: 'Annual Claims Processed', value: '240K+' },
   ],
 };

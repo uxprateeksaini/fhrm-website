@@ -24,12 +24,12 @@ $navy-500: #3A4E9E;
 $navy-200: #B9C3F0;
 $navy-175: #C2CBEE;
 $navy-150: #CBD1EA;
-$navy-125: #D3D8EE;
+$navy-125: #D3D8EE; // fhrm-web only: About page milestone timeline
 $navy-100: #DADFF2;
 
 // Accent
 $red:     #EE1D25;
-$red-700: #C4161C;
+$red-700: #C4161C; // fhrm-web only: milestone year
 
 // Text
 $text-primary:   #141B33;
@@ -80,8 +80,6 @@ $space: (
 );
 
 // Section rhythm
-$section-gap:       120px; // between plain sections
-$section-gap-band:  96px;  // next to a band / after a hero
 
 // ---------- Radius (Apple-style, use with smoothing fallback) ----------
 $radius-xs:  8px;
@@ -89,7 +87,6 @@ $radius-sm:  12px;
 $radius-md:  16px;
 $radius-lg:  24px;
 $radius-xl:  32px;
-$radius-2xl: 32px;
 $radius-pill: 999px;
 
 // ---------- Layout ----------
@@ -120,16 +117,13 @@ $breakpoints: (
 );
 
 // ---------- Elevation ----------
-$shadow-xs:    0 2px 8px rgba(20, 28, 51, 0.05);   // stat cards, leader chips
 $shadow-card:  0 4px 16px rgba(20, 26, 51, 0.05);  // content cards
-$shadow-lg:    0 8px 24px rgba(20, 26, 51, 0.06);  // service cards
 $shadow-modal: 0 16px 40px rgba(20, 26, 51, 0.08); // confirmation card
 
 // ---------- Motion ----------
 $ease-out:  cubic-bezier(0.22, 1, 0.36, 1);
 $dur-fast:  160ms;
 $dur-base:  240ms;
-$dur-slow:  600ms;
 
 // ---------- Controls ----------
 $btn-height-lg: 48px;
@@ -145,3 +139,11 @@ $square-pattern-navy: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 // Scroll-reveal motion (also used by the top-bar brand mark)
 $reveal-ease: cubic-bezier(0.19, 1, 0.22, 1);
 $reveal-dur: 600ms;
+
+// Form states only: error and filled-in-correctly. Both pass 4.5:1 on white and on
+// their tint. The error red is deeper than the brand red, so it never reads as branding.
+$success:        #12805C;
+$success-strong: #0E6B4C; // text on $success-tint
+$success-tint:   #E7F6EF;
+$error:          #C81E3A;
+$error-tint:     #FDECEF;

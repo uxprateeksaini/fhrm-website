@@ -29,12 +29,28 @@ export default function ApplicationConfirmationPage() {
           </span>
           <h1>Thank you for your interest in a career with FHRM.</h1>
           <p>
-            Your application has been successfully submitted to our Human Resources team. We will review your profile and contact you if
-            your qualifications and experience match our requirements.
+            Your application
+            <span data-applied-role="" /> has been successfully submitted to our Human Resources team.
           </p>
-          <a className="btn btn--primary" href="/">
-            Return to homepage
-          </a>
+          <ol className="apply-steps">
+            <li>
+              <span>01</span>Our Human Resources team reviews your profile.
+            </li>
+            <li>
+              <span>02</span>If your experience matches a role, we contact you to arrange the next steps.
+            </li>
+            <li>
+              <span>03</span>Questions in the meantime? Email <a href="mailto:hr@fhrmpl.com">hr@fhrmpl.com</a>
+            </li>
+          </ol>
+          <div className="btn-group">
+            <a className="btn btn--primary" href="/careers#openings">
+              Back to openings
+            </a>
+            <a className="btn btn--secondary" href="/people-culture">
+              Life at FHRM
+            </a>
+          </div>
         </div>
       </section>
       {/* last, so it runs after this page has hydrated */}

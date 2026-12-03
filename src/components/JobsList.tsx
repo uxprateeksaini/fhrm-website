@@ -1,8 +1,62 @@
-import { Icon } from '@/lib/nav';
+import { ArrowRight, Icon } from '@/lib/nav';
+import { slug } from '@/lib/content-shared';
 import { DEPARTMENTS, departmentLabel, type Job } from '@/lib/jobs-shared';
 
 // Same markup as the static site, so main.js keeps handling the filter chips,
-// the expand/collapse toggles and "Apply for this role" (which fills the position field).
+// the expand/collapse toggles, the share buttons and "Apply for this role" (which fills the position field).
+
+// Each job's anchor (#medical-billing-executive), so an open job can be shared; repeated titles get a number
+export function jobAnchors(jobs: Job[]) {
+  const seen = new Map<string, number>();
+  return jobs.map((j) => {
+    const base = slug(j.title) || 'job';
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    return n === 1 ? base : `${base}-${n}`;
+  });
+}
+
+// "Career Opportunities" tiles: a function with openings filters the list; the others go to the general application
+const FUNCTIONS: { label: string; dept: string | null }[] = [
+  { label: 'Revenue Cycle Management', dept: 'revenue-cycle-management' },
+  { label: 'Medical Billing', dept: 'revenue-cycle-management' },
+  { label: 'Medical Coding', dept: null },
+  { label: 'Accounts Receivable Management', dept: 'revenue-cycle-management' },
+  { label: 'Provider Credentialing & Enrollment', dept: 'credentialing-enrollment' },
+  { label: 'Quality Assurance & Training', dept: 'quality-assurance' },
+  { label: 'Information Technology & Software Development', dept: 'information-technology' },
+  { label: 'Sales & Business Development', dept: null },
+  { label: 'Corporate & Support Functions', dept: 'corporate-support' },
+];
+
+export function RoleTiles({ jobs }: { jobs: Job[] }) {
+  return (
+    <ul className="grid grid--3 roles">
+      {FUNCTIONS.map((f) => {
+        const count = f.dept ? jobs.filter((j) => j.department === f.dept).length : 0;
+        return (
+          <li key={f.label}>
+            {count ? (
+              <button className="roles__item" type="button" data-dept={f.dept!}>
+                <span>{f.label}</span>
+                <small>
+                  {count} {count === 1 ? 'opening' : 'openings'}
+                </small>
+                <ArrowRight />
+              </button>
+            ) : (
+              <a className="roles__item" href="#apply" data-general="">
+                <span>{f.label}</span>
+                <small>Send your resume</small>
+                <ArrowRight />
+              </a>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 function Detail({ title, html, fallback }: { title: string; html: string; fallback: string }) {
   return (
@@ -44,10 +98,11 @@ export function JobCards({ jobs }: { jobs: Job[] }) {
       </p>
     );
   }
+  const anchors = jobAnchors(jobs);
   return (
     <div className="jobs">
       {jobs.map((job, i) => (
-        <article key={job.id} className="job" data-dept={job.department}>
+        <article key={job.id} className="job" id={anchors[i]} data-dept={job.department}>
           <div className="job__main">
             <h3>{job.title}</h3>
             <p className="job__dept">{departmentLabel(job.department)}</p>
@@ -98,9 +153,18 @@ export function JobCards({ jobs }: { jobs: Job[] }) {
               <Detail title="Key responsibilities" html={job.responsibilities} fallback="[Responsibilities]" />
               <Detail title="What we look for" html={job.requirements} fallback="[Qualifications and skills]" />
             </div>
-            <a className="btn btn--primary btn--md" href="#apply">
-              Apply for this role
-            </a>
+            <div className="job__actions">
+              <a className="btn btn--primary btn--md" href="#apply-form">
+                Apply for this role
+              </a>
+              <button className="link-chevron link-chevron--sm job__share" type="button">
+                <Icon>
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </Icon>
+                <span className="link-text">Share this role</span>
+              </button>
+            </div>
           </div>
         </article>
       ))}

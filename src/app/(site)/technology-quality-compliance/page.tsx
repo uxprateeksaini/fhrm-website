@@ -60,6 +60,7 @@ export default function TechnologyQualityCompliancePage() {
             <li>
               <span className="focus__icon">
                 <svg
+                  data-icon="sparkle"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -76,6 +77,7 @@ export default function TechnologyQualityCompliancePage() {
             <li>
               <span className="focus__icon">
                 <svg
+                  data-icon="code"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -94,6 +96,7 @@ export default function TechnologyQualityCompliancePage() {
             <li>
               <span className="focus__icon">
                 <svg
+                  data-icon="exchange"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -113,6 +116,7 @@ export default function TechnologyQualityCompliancePage() {
             <li>
               <span className="focus__icon">
                 <svg
+                  data-icon="flow"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -122,7 +126,7 @@ export default function TechnologyQualityCompliancePage() {
                   aria-hidden="true"
                 >
                   <rect width="8" height="8" x="3" y="3" rx="2" />
-                  <path d="M7 11v4a2 2 0 0 0 2 2h4" />
+                  <path data-draw="" d="M7 11v4a2 2 0 0 0 2 2h4" />
                   <rect width="8" height="8" x="13" y="13" rx="2" />
                 </svg>
               </span>
@@ -131,6 +135,7 @@ export default function TechnologyQualityCompliancePage() {
             <li>
               <span className="focus__icon">
                 <svg
+                  data-icon="chart"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -233,6 +238,7 @@ export default function TechnologyQualityCompliancePage() {
               <div className="tech-tabs__intro">
                 <span className="tech-tabs__icon" aria-hidden="true">
                   <svg
+                    data-icon="sparkles"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -318,6 +324,7 @@ export default function TechnologyQualityCompliancePage() {
               <div className="tech-tabs__intro">
                 <span className="tech-tabs__icon" aria-hidden="true">
                   <svg
+                    data-icon="code"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -416,6 +423,7 @@ export default function TechnologyQualityCompliancePage() {
               <div className="tech-tabs__intro">
                 <span className="tech-tabs__icon" aria-hidden="true">
                   <svg
+                    data-icon="swap"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -541,6 +549,7 @@ export default function TechnologyQualityCompliancePage() {
               <div className="card__top">
                 <span className="icon-tile">
                   <svg
+                    data-icon="flow"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -550,7 +559,7 @@ export default function TechnologyQualityCompliancePage() {
                     aria-hidden="true"
                   >
                     <rect width="8" height="8" x="3" y="3" rx="2" />
-                    <path d="M7 11v4a2 2 0 0 0 2 2h4" />
+                    <path data-draw="" d="M7 11v4a2 2 0 0 0 2 2h4" />
                     <rect width="8" height="8" x="13" y="13" rx="2" />
                   </svg>
                 </span>
@@ -563,6 +572,7 @@ export default function TechnologyQualityCompliancePage() {
               <div className="card__top">
                 <span className="icon-tile">
                   <svg
+                    data-icon="shield"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -572,7 +582,7 @@ export default function TechnologyQualityCompliancePage() {
                     aria-hidden="true"
                   >
                     <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-                    <path d="m9 12 2 2 4-4" />
+                    <path data-draw="" d="m9 12 2 2 4-4" />
                   </svg>
                 </span>
                 <span className="card__num">02</span>
@@ -584,6 +594,7 @@ export default function TechnologyQualityCompliancePage() {
               <div className="card__top">
                 <span className="icon-tile">
                   <svg
+                    data-icon="search"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -605,6 +616,7 @@ export default function TechnologyQualityCompliancePage() {
               <div className="card__top">
                 <span className="icon-tile">
                   <svg
+                    data-icon="chart"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -628,6 +640,7 @@ export default function TechnologyQualityCompliancePage() {
               <div className="card__top">
                 <span className="icon-tile">
                   <svg
+                    data-icon="refresh"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -789,6 +802,25 @@ export default function TechnologyQualityCompliancePage() {
             Through continued investment in technology, infrastructure, and our people, we remain committed to building efficient,
             resilient, and future-ready healthcare operations.
           </p>
+        </div>
+      </section>
+      <section className="section section--band">
+        <div className="closing">
+          <div className="closing__text closing__text--wide">
+            <span className="brand-bar" aria-hidden="true" />
+            <h2>Talk to Our Team</h2>
+            <p className="closing__lead">
+              Learn how our technology, quality management and information security practices can support your healthcare operations.
+            </p>
+          </div>
+          <div className="closing__actions">
+            <a className="btn btn--light btn--wrap" href="/contact">
+              Contact us
+            </a>
+            <a className="btn btn--outline-dark btn--wrap" href="/services">
+              Explore our services
+            </a>
+          </div>
         </div>
       </section>
       {/* last, so it runs after this page has hydrated */}

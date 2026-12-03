@@ -23,7 +23,7 @@ const fallbackLeaders = (): Leader[] =>
     id: `seed-${i}`,
     group: l.group as Leader['group'],
     linkedin: '',
-    photo: null,
+    photo: photo('photo' in l ? l.photo : null),
     visible: true,
     order: i,
   }));

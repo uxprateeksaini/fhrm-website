@@ -13,7 +13,14 @@ export function NotFoundContent() {
       <section className="section section--hero container notice-404">
         <div className="notice-404__panel">
           <p className="notice-404__code" aria-hidden="true">
-            404
+            4
+            <span className="notice-404__mark">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+            4
           </p>
           <h1>Page Not Found</h1>
           <p>

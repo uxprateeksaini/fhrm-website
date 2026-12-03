@@ -14,6 +14,7 @@ type Inquiry = {
   email: string;
   phone?: string;
   company?: string;
+  topic?: string;
   message: string;
   status: 'new' | 'done';
   createdAt?: Timestamp | null;
@@ -127,6 +128,14 @@ export default function InquiriesPage() {
                     <Text size="xs" c="dimmed">
                       Received {when(q.createdAt)}
                     </Text>
+                    {q.topic && (
+                      <Text size="sm">
+                        <Text span c="dimmed">
+                          Topic:
+                        </Text>{' '}
+                        {q.topic}
+                      </Text>
+                    )}
                     <Text size="sm">
                       <Anchor href={`mailto:${q.email}`}>{q.email}</Anchor>
                       {q.phone && (

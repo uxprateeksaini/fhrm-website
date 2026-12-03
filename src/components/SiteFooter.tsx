@@ -9,14 +9,16 @@ export function SiteFooter({ settings, year }: { settings: SiteSettings; year: n
       <div className="site-footer__inner">
         <div className="site-footer__top">
           <div className="site-footer__brand">
-            <img
-              src="/images/logo.svg"
-              alt="Fidelity Healthcare Receivables Management"
-              width="170"
-              height="44"
-              loading="lazy"
-              decoding="async"
-            />
+            <a className="site-footer__logo" href="/" aria-label="FHRM home">
+              <img
+                src="/images/logo.svg"
+                alt="Fidelity Healthcare Receivables Management"
+                width="170"
+                height="44"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
             <p>
               Fidelity Healthcare Receivables Management Pvt Ltd is a specialized healthcare outsourcing organization supporting revenue
               cycle management and provider credentialing operations for the US healthcare industry.
@@ -110,6 +112,11 @@ export function SiteFooter({ settings, year }: { settings: SiteSettings; year: n
             </li>
             <li>
               <a href="/terms-of-use">Terms of Use</a>
+            </li>
+            <li>
+              <a href="/privacy-policy#cookies-and-website-analytics" data-cookie-open="">
+                Cookie Preferences
+              </a>
             </li>
           </ul>
         </div>

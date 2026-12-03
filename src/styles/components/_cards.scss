@@ -179,19 +179,16 @@
     text-transform: uppercase;
   }
 
-  // workflow rows
+  // workflow rows: same plain list with hairlines as the compliance panel
   &__row {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 12px;
-    border-radius: $radius-sm;
+    padding: 8px 0;
     @include body(14px, $fw-medium);
     color: $text-primary;
 
-    & + & { margin-top: 4px; }
-    &.is-done { background: $surface-subtle; }
-    &.is-active { background: $surface-brand-tint; }
+    & + & { border-top: 1px solid $border-subtle; }
 
     em {
       margin-left: auto;
@@ -203,23 +200,42 @@
     &.is-active em { color: $navy-600; font-weight: $fw-semibold; }
   }
 
+  // played once on first sight (data-live): the steps tick off one after another
+  &.is-armed &__row {
+    .why-ui__state { opacity: 0; transform: scale(0.3); }
+    em { opacity: 0; transform: translateX(-6px); }
+  }
+
+  &.is-live &__row {
+    .why-ui__state,
+    em {
+      opacity: 1;
+      transform: none;
+      transition: opacity 300ms ease-out, transform 500ms cubic-bezier(0.34, 1.5, 0.64, 1);
+    }
+
+    @for $i from 1 through 4 {
+      &:nth-child(#{$i}) .why-ui__state { transition-delay: #{($i - 1) * 450 + 200}ms; }
+      &:nth-child(#{$i}) em { transition-delay: #{($i - 1) * 450 + 320}ms; }
+    }
+  }
+
   &__state {
     display: grid;
     place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: $navy-600;
-    color: $surface-white;
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    color: $navy-600;
 
-    svg { width: 11px; height: 11px; }
+    svg { width: 14px; height: 14px; }
 
-    // in-progress: a soft pulsing dot
+    // in progress: a soft pulsing navy dot in place of the tick
     i {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: $surface-white;
+      background: $navy-600;
       animation: why-pulse 1.6s ease-in-out infinite;
     }
   }
@@ -247,7 +263,7 @@
     gap: 8px;
     margin-top: 12px;
     padding: 10px 12px;
-    border-radius: $radius-sm;
+    border-radius: $radius-xs; // concentric: panel 24 - padding 16
     background: $surface-subtle;
     @include body(14px, $fw-semibold);
     color: $text-primary;

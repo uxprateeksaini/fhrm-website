@@ -53,8 +53,8 @@ export default function ProviderCredentialingEnrollmentPage() {
               documentation standards, and structured application management processes.
             </p>
           </div>
-          <nav className="cycle-card" aria-label="The healthcare revenue cycle">
-            <h2>The healthcare revenue cycle</h2>
+          <nav className="cycle-card" aria-label="Our services">
+            <h2>Our services</h2>
             <ul>
               <li>
                 <a href="/front-end-revenue-cycle-services">

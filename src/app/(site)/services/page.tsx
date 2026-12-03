@@ -226,12 +226,12 @@ export default function ServicesPage() {
           </div>
         </div>
       </section>
-      <section className="section container">
+      <section className="section container" id="how-we-work">
         <div className="section-head">
           <h2 className="section-title">How We Work With You</h2>
           <p>A clear, phased path from the first conversation to steady, measured operations.</p>
         </div>
-        <ol className="steps">
+        <ol className="steps" data-live="">
           <li className="steps__item">
             <span className="steps__num">01</span>
             <h3>Discovery</h3>

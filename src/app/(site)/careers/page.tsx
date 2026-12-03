@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { SiteBehaviour } from '@/components/SiteBehaviour';
 import { FormSubmit } from '@/components/FormSubmit';
-import { JobCards, JobFilter } from '@/components/JobsList';
+import { JobCards, JobFilter, RoleTiles } from '@/components/JobsList';
 import { getOpenJobs } from '@/lib/jobs';
 
 export const metadata: Metadata = {
@@ -63,6 +63,7 @@ export default async function CareersPage() {
               <div className="card__top">
                 <span className="icon-tile">
                   <svg
+                    data-icon="trend"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -83,6 +84,7 @@ export default async function CareersPage() {
               <div className="card__top">
                 <span className="icon-tile">
                   <svg
+                    data-icon="cap"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -104,6 +106,7 @@ export default async function CareersPage() {
               <div className="card__top">
                 <span className="icon-tile">
                   <svg
+                    data-icon="globe"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -125,6 +128,7 @@ export default async function CareersPage() {
               <div className="card__top">
                 <span className="icon-tile">
                   <svg
+                    data-icon="monitor"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -146,6 +150,7 @@ export default async function CareersPage() {
               <div className="card__top">
                 <span className="icon-tile">
                   <svg
+                    data-icon="users"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -168,6 +173,7 @@ export default async function CareersPage() {
               <div className="card__top">
                 <span className="icon-tile">
                   <svg
+                    data-icon="stethoscope"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -199,17 +205,7 @@ export default async function CareersPage() {
             </div>
             <p>We offer career opportunities across various business functions, including:</p>
           </div>
-          <ul className="grid grid--3 roles">
-            <li>Revenue Cycle Management</li>
-            <li>Medical Billing</li>
-            <li>Medical Coding</li>
-            <li>Accounts Receivable Management</li>
-            <li>Provider Credentialing & Enrollment</li>
-            <li>Quality Assurance & Training</li>
-            <li>Information Technology & Software Development</li>
-            <li>Sales & Business Development</li>
-            <li>Corporate & Support Functions</li>
-          </ul>
+          <RoleTiles jobs={jobs} />
         </div>
       </section>
       <section className="section container split split--jobs" id="openings">
@@ -247,8 +243,14 @@ export default async function CareersPage() {
                 Prefer email? Send your resume to <a href="mailto:hr@fhrmpl.com">hr@fhrmpl.com</a>
               </p>
             </div>
-            <div className="form-card">
+            <div className="form-card" id="apply-form">
               <h3>Submit your resume</h3>
+              <p className="apply-role" hidden>
+                Applying for <strong />
+                <button className="apply-role__change" type="button">
+                  Change
+                </button>
+              </p>
               <form className="form" action="/application-confirmation" method="post" encType="multipart/form-data" data-form="application">
                 <fieldset className="form__group">
                   <legend className="form__legend">
@@ -561,7 +563,7 @@ export default async function CareersPage() {
         </div>
       </section>
       <section className="section section--band">
-        <div className="band">
+        <div className="band band--accent">
           <div className="split">
             <h2 className="section-title">Equal Opportunity</h2>
             <p className="lead-xl">

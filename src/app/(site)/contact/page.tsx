@@ -48,11 +48,197 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+      <section className="section section--band" id="contact-form">
+        <div className="band band--navy">
+          <div className="split split--contact">
+            <div className="split__body">
+              <span className="brand-bar band__bar" aria-hidden="true" />
+              <h2 className="section-title">Get in Touch</h2>
+              <p>Please complete the contact form below, and the appropriate member of our team will respond to your inquiry.</p>
+            </div>
+            <div className="form-card">
+              <form className="form" action="#" method="post" data-form="inquiry">
+                <div className="field">
+                  <label htmlFor="name">Name</label>
+                  <input id="name" name="name" type="text" placeholder="Enter name" required autoComplete="name" />
+                  <p className="field__error" id="name-error">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" x2="12" y1="8" y2="12" />
+                      <line x1="12" x2="12.01" y1="16" y2="16" />
+                    </svg>
+                    <span>[Error message]</span>
+                  </p>
+                </div>
+                <div className="field">
+                  <label htmlFor="c-email">Email</label>
+                  <input id="c-email" name="c-email" type="email" placeholder="name@example.com" required autoComplete="email" />
+                  <p className="field__error" id="c-email-error">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" x2="12" y1="8" y2="12" />
+                      <line x1="12" x2="12.01" y1="16" y2="16" />
+                    </svg>
+                    <span>[Error message]</span>
+                  </p>
+                </div>
+                <div className="field">
+                  <label htmlFor="telephone">
+                    Telephone <span className="optional">(optional)</span>
+                  </label>
+                  <input
+                    id="telephone"
+                    name="telephone"
+                    type="tel"
+                    inputMode="tel"
+                    maxLength={20}
+                    placeholder="Enter telephone number"
+                    autoComplete="tel"
+                  />
+                  <p className="field__error" id="telephone-error">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" x2="12" y1="8" y2="12" />
+                      <line x1="12" x2="12.01" y1="16" y2="16" />
+                    </svg>
+                    <span>[Error message]</span>
+                  </p>
+                </div>
+                <div className="field">
+                  <label htmlFor="company">Company or professional affiliation</label>
+                  <input
+                    id="company"
+                    name="company"
+                    type="text"
+                    placeholder="Enter company or affiliation"
+                    required
+                    autoComplete="organization"
+                  />
+                  <p className="field__error" id="company-error">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" x2="12" y1="8" y2="12" />
+                      <line x1="12" x2="12.01" y1="16" y2="16" />
+                    </svg>
+                    <span>[Error message]</span>
+                  </p>
+                </div>
+                <div className="field form__full">
+                  <label htmlFor="topic">Topic</label>
+                  <select id="topic" name="topic" required defaultValue="">
+                    <option value="" disabled>
+                      What is your inquiry about?
+                    </option>
+                    <option>Revenue cycle management services</option>
+                    <option>Provider credentialing &amp; enrollment</option>
+                    <option>Partnership</option>
+                    <option>Careers</option>
+                    <option>Something else</option>
+                  </select>
+                  <p className="field__error" id="topic-error">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" x2="12" y1="8" y2="12" />
+                      <line x1="12" x2="12.01" y1="16" y2="16" />
+                    </svg>
+                    <span>[Error message]</span>
+                  </p>
+                </div>
+                <div className="field form__full">
+                  <label htmlFor="inquiry">Inquiry</label>
+                  <textarea id="inquiry" name="inquiry" placeholder="Write the inquiry" required />
+                  <p className="field__error" id="inquiry-error">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" x2="12" y1="8" y2="12" />
+                      <line x1="12" x2="12.01" y1="16" y2="16" />
+                    </svg>
+                    <span>[Error message]</span>
+                  </p>
+                </div>
+                <p className="note">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 16v-4" />
+                    <path d="M12 8h.01" />
+                  </svg>
+                  <span>
+                    Visitors must not submit patient information, medical records, financial account details or other confidential or
+                    sensitive information through general inquiry forms.
+                  </span>
+                </p>
+                <div className="form__full">
+                  <button className="btn btn--primary-dark" type="submit">
+                    Send inquiry
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
       <section className="section container inquiries">
         <div className="grid grid--3">
           <div className="inquiry-card">
             <span className="icon-tile icon-tile--52t">
               <svg
+                data-icon="mail"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -98,6 +284,7 @@ export default function ContactPage() {
           <div className="inquiry-card">
             <span className="icon-tile icon-tile--52t">
               <svg
+                data-icon="briefcase"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -177,6 +364,7 @@ export default function ContactPage() {
           <div className="inquiry-card">
             <span className="icon-tile icon-tile--52t">
               <svg
+                data-icon="building"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -195,7 +383,7 @@ export default function ContactPage() {
               </svg>
             </span>
             <h2>Corporate & Business Inquiries</h2>
-            <p>For corporate communications, strategic partnerships, and other business-related inquiries:</p>
+            <p>For corporate communications, strategic partnerships, and other business-related inquiries.</p>
             <a className="email-row" href="mailto:corporate@fhrmpl.com">
               <svg
                 viewBox="0 0 24 24"
@@ -320,161 +508,6 @@ export default function ContactPage() {
                   </svg>
                 </a>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section className="section section--band" id="contact-form">
-        <div className="band band--navy">
-          <div className="split split--contact">
-            <div className="split__body">
-              <span className="brand-bar band__bar" aria-hidden="true" />
-              <h2 className="section-title">Get in Touch</h2>
-              <p>Please complete the contact form below, and the appropriate member of our team will respond to your inquiry.</p>
-            </div>
-            <div className="form-card">
-              <form className="form" action="#" method="post" data-form="inquiry">
-                <div className="field">
-                  <label htmlFor="name">Name</label>
-                  <input id="name" name="name" type="text" placeholder="Enter name" required autoComplete="name" />
-                  <p className="field__error" id="name-error">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.75"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <line x1="12" x2="12" y1="8" y2="12" />
-                      <line x1="12" x2="12.01" y1="16" y2="16" />
-                    </svg>
-                    <span>[Error message]</span>
-                  </p>
-                </div>
-                <div className="field">
-                  <label htmlFor="c-email">Email</label>
-                  <input id="c-email" name="c-email" type="email" placeholder="name@example.com" required autoComplete="email" />
-                  <p className="field__error" id="c-email-error">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.75"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <line x1="12" x2="12" y1="8" y2="12" />
-                      <line x1="12" x2="12.01" y1="16" y2="16" />
-                    </svg>
-                    <span>[Error message]</span>
-                  </p>
-                </div>
-                <div className="field">
-                  <label htmlFor="telephone">Telephone</label>
-                  <input
-                    id="telephone"
-                    name="telephone"
-                    type="tel"
-                    inputMode="tel"
-                    maxLength={20}
-                    placeholder="Enter telephone number"
-                    required
-                    autoComplete="tel"
-                  />
-                  <p className="field__error" id="telephone-error">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.75"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <line x1="12" x2="12" y1="8" y2="12" />
-                      <line x1="12" x2="12.01" y1="16" y2="16" />
-                    </svg>
-                    <span>[Error message]</span>
-                  </p>
-                </div>
-                <div className="field">
-                  <label htmlFor="company">Company or professional affiliation</label>
-                  <input
-                    id="company"
-                    name="company"
-                    type="text"
-                    placeholder="Enter company or affiliation"
-                    required
-                    autoComplete="organization"
-                  />
-                  <p className="field__error" id="company-error">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.75"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <line x1="12" x2="12" y1="8" y2="12" />
-                      <line x1="12" x2="12.01" y1="16" y2="16" />
-                    </svg>
-                    <span>[Error message]</span>
-                  </p>
-                </div>
-                <div className="field form__full">
-                  <label htmlFor="inquiry">Inquiry</label>
-                  <textarea id="inquiry" name="inquiry" placeholder="Write the inquiry" required />
-                  <p className="field__error" id="inquiry-error">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.75"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <line x1="12" x2="12" y1="8" y2="12" />
-                      <line x1="12" x2="12.01" y1="16" y2="16" />
-                    </svg>
-                    <span>[Error message]</span>
-                  </p>
-                </div>
-                <p className="note">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="M12 16v-4" />
-                    <path d="M12 8h.01" />
-                  </svg>
-                  <span>
-                    Visitors must not submit patient information, medical records, financial account details or other confidential or
-                    sensitive information through general enquiry forms.
-                  </span>
-                </p>
-                <div className="form__full">
-                  <button className="btn btn--primary-dark" type="submit">
-                    Submit
-                  </button>
-                </div>
-              </form>
             </div>
           </div>
         </div>

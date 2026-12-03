@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 
 // Shared stroke icon wrapper (Lucide-style, 24px grid)
-export function Icon({ children, width = 1.75 }: { children: ReactNode; width?: number }) {
+export function Icon({ children, width = 1.75, name }: { children: ReactNode; width?: number; name?: string }) {
   return (
     <svg
+      data-icon={name}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -33,17 +34,18 @@ export const ChevronDown = () => (
 const shield = (
   <>
     <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-    <path d="m9 12 2 2 4-4" />
+    <path data-draw="" d="m9 12 2 2 4-4" />
   </>
 );
 
-export type NavItem = { href: string; title: string; desc: string; short?: string; icon: ReactNode };
+export type NavItem = { href: string; title: string; desc: string; short?: string; icon: ReactNode; iconName: string };
 
 export const COMPANY: NavItem[] = [
   {
     href: '/about',
     title: 'About Us',
     desc: 'Who we are and how we work',
+    iconName: 'building',
     icon: (
       <>
         <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
@@ -60,6 +62,7 @@ export const COMPANY: NavItem[] = [
     href: '/leadership',
     title: 'Leadership',
     desc: 'The people guiding FHRM',
+    iconName: 'users',
     icon: (
       <>
         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -73,6 +76,7 @@ export const COMPANY: NavItem[] = [
     href: '/technology-quality-compliance',
     title: 'Technology, Quality & Compliance',
     desc: 'How we keep work accurate and secure',
+    iconName: 'shield',
     icon: shield,
   },
 ];
@@ -83,13 +87,14 @@ export const SERVICES: NavItem[] = [
     title: 'Front-End Revenue Cycle Services',
     short: 'Front-End Revenue Cycle',
     desc: 'Patient information, insurance verification and authorization management.',
+    iconName: 'calendar',
     icon: (
       <>
         <path d="M8 2v4" />
         <path d="M16 2v4" />
         <rect width="18" height="18" x="3" y="4" rx="2" />
         <path d="M3 10h18" />
-        <path d="m9 16 2 2 4-4" />
+        <path data-draw="" d="m9 16 2 2 4-4" />
       </>
     ),
   },
@@ -98,6 +103,7 @@ export const SERVICES: NavItem[] = [
     title: 'Mid-Revenue Cycle Services',
     short: 'Mid-Revenue Cycle',
     desc: 'Medical coding, charge capture, claims preparation and submission.',
+    iconName: 'file-code',
     icon: (
       <>
         <path d="M10 12.5 8 15l2 2.5" />
@@ -112,6 +118,7 @@ export const SERVICES: NavItem[] = [
     title: 'Back-End Revenue Cycle Services',
     short: 'Back-End Revenue Cycle',
     desc: 'Payment posting, accounts receivable, denial management and reconciliation.',
+    iconName: 'card',
     icon: (
       <>
         <rect width="20" height="14" x="2" y="5" rx="2" />
@@ -124,6 +131,7 @@ export const SERVICES: NavItem[] = [
     title: 'Provider Credentialing & Enrollment',
     short: 'Credentialing & Enrollment',
     desc: 'Credentialing, payer enrollment, recredentialing and provider information management.',
+    iconName: 'shield',
     icon: shield,
   },
 ];

@@ -44,8 +44,9 @@ service cloud.firestore {
 
     // Contact form messages
     function validInquiry(d) {
-      return d.keys().hasOnly(['name', 'email', 'phone', 'company', 'message', 'status', 'createdAt'])
+      return d.keys().hasOnly(['name', 'email', 'phone', 'company', 'topic', 'message', 'status', 'createdAt'])
         && req(d.name, 100) && req(d.email, 150) && str(d.get('phone', ''), 30) && str(d.get('company', ''), 150)
+        && str(d.get('topic', ''), 100)
         && req(d.message, 3000) && d.status == 'new' && d.createdAt == request.time;
     }
     match /inquiries/{id} {

@@ -48,8 +48,8 @@ export default function MidRevenueCycleServicesPage() {
             </p>
             <p>FHRM supports the accurate transformation of healthcare service information into structured billing and claims data.</p>
           </div>
-          <nav className="cycle-card" aria-label="The healthcare revenue cycle">
-            <h2>The healthcare revenue cycle</h2>
+          <nav className="cycle-card" aria-label="Our services">
+            <h2>Our services</h2>
             <ul>
               <li>
                 <a href="/front-end-revenue-cycle-services">

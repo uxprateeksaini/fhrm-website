@@ -6,8 +6,10 @@ const nextConfig: NextConfig = {
   cacheLife: {
     // Site content from Firestore. Saving in the admin panel refreshes the server cache at once
     // (onContentWritten → /api/revalidate), but the App Hosting CDN in front of it isn't told, so
-    // keep its copy of each page short: it rechecks with the server after a minute.
-    content: { stale: 60, revalidate: 60, expire: 60 * 60 * 24 * 365 },
+    // keep its copy of each page short: it rechecks with the server after a minute (revalidate).
+    // stale is only the browser's client-side router cache; Next needs at least 5 minutes there
+    // to keep the data in the static page shell (below that it warns "URL data outside of Suspense").
+    content: { stale: 300, revalidate: 60, expire: 60 * 60 * 24 * 365 },
   },
   partialPrefetching: true,
   experimental: {

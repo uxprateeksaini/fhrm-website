@@ -18,7 +18,7 @@
      Each button's label is doubled; on hover the visible copy slides up and
      the copy below takes its place. Screen readers get the plain label from
      an sr-only span. */
-  $$('.btn, .leader-linkedin, .site-footer__social, .email-row, .cycle-card a').forEach(function (btn) {
+  $$('.btn, .leader-linkedin, .site-footer__social, .cookie-banner__btn, .email-row, .cycle-card a').forEach(function (btn) {
     var textNode = null;
     var host = btn;
     Array.prototype.forEach.call(btn.childNodes, function (n) {
@@ -283,6 +283,16 @@
     list.scrollLeft = svcCurrent.offsetLeft - (list.clientWidth - svcCurrent.offsetWidth) / 2;
   }
 
+  // Laptop and up: the strip appears once the hero card listing the services has scrolled away
+  var svcNav = $('.svc-nav');
+  var svcCard = $('.cycle-card');
+  if (svcNav && svcCard && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      var e = entries[0];
+      svcNav.classList.toggle('is-shown', !e.isIntersecting && e.boundingClientRect.top < 0);
+    }).observe(svcCard);
+  }
+
   /* ---------- Disclosures (leadership bios, job cards) ---------- */
   var isPhone = window.matchMedia('(max-width: 767.98px)');
   $$('.disclosure__trigger').forEach(function (trigger) {
@@ -385,16 +395,55 @@
     });
   }
 
-  /* ---------- Job cards: tap anywhere on the header to open; Apply carries the role ---------- */
+  /* ---------- Careers: the role being applied for ----------
+     A job's Apply button fills Position and the form says "Apply for …";
+     "Change" takes the visitor to the Position field. */
+  var roleField = document.getElementById('position');
+  var roleNote = $('.apply-role');
+  var setRole = function (value) {
+    if (!roleField) return;
+    roleField.value = value;
+    roleField.dispatchEvent(new Event('change'));
+  };
+  if (roleField && roleNote) {
+    var roleHeading = $('#apply-form h3');
+    var roleHeadingText = roleHeading.textContent;
+    roleField.addEventListener('change', function () {
+      var v = roleField.value;
+      var specific = !!v && v !== 'General application';
+      roleNote.hidden = !specific;
+      $('strong', roleNote).textContent = specific ? v : '';
+      roleHeading.textContent = specific ? 'Apply for ' + v : roleHeadingText;
+    });
+    $('.apply-role__change', roleNote).addEventListener('click', function () {
+      roleField.focus({ preventScroll: true });
+      roleField.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    });
+  }
+
+  /* ---------- Job cards: tap the header to open; each job has its own link ---------- */
   $$('.job').forEach(function (job) {
     var toggle = $('.job__toggle', job);
     var main = $('.job__main', job);
+    var title = $('h3', job).textContent.trim();
     if (toggle && main) main.addEventListener('click', function () { toggle.click(); });
-    $$('a[href="#apply"]', job).forEach(function (a) {
-      a.addEventListener('click', function () {
-        var field = document.getElementById('position');
-        var title = $('h3', job);
-        if (field && title) field.value = title.textContent.trim();
+    // an open job puts its own address in the URL, so it can be shared
+    if (toggle) toggle.addEventListener('click', function () {
+      if (toggle.getAttribute('aria-expanded') === 'true') history.replaceState(null, '', location.href.split('#')[0] + '#' + job.id);
+    });
+    if (toggle && location.hash === '#' + job.id) toggle.click(); // opened from a shared link
+    $$('a[href="#apply-form"]', job).forEach(function (a) {
+      a.addEventListener('click', function () { setRole(title); });
+    });
+    var share = $('.job__share', job);
+    if (share) share.addEventListener('click', function () {
+      var url = location.href.split('#')[0] + '#' + job.id;
+      if (navigator.share) { navigator.share({ title: title + ' – FHRM Careers', url: url }).catch(function () {}); return; }
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(url).then(function () {
+        var label = $('.link-text', share);
+        label.textContent = 'Link copied';
+        window.setTimeout(function () { label.textContent = 'Share this role'; }, 2000);
       });
     });
   });
@@ -415,6 +464,41 @@
           if (match) shown++;
         });
         jobStatus.textContent = shown + (shown === 1 ? ' role' : ' roles') + ' shown';
+      });
+    });
+  }
+
+  /* ---------- Careers: business-function tiles open the matching openings ---------- */
+  $$('.roles__item').forEach(function (item) {
+    item.addEventListener('click', function () {
+      var dept = item.getAttribute('data-dept');
+      if (!dept) {
+        setRole('General application');
+        return; // the link itself scrolls to the form
+      }
+      var chip = $('.job-filter__chip[data-dept="' + dept + '"]');
+      if (chip) chip.click();
+      document.getElementById('openings').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+
+  /* ---------- Cookie notice: shown until the visitor chooses; "Cookie Preferences" reopens it ---------- */
+  var cookie = $('.cookie-banner');
+  if (cookie) {
+    var stored = null;
+    try { stored = window.localStorage.getItem('fhrm-cookie-choice'); } catch (e) { /* storage unavailable */ }
+    if (!stored) cookie.classList.add('is-visible');
+    $$('[data-cookie]', cookie).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        try { window.localStorage.setItem('fhrm-cookie-choice', btn.getAttribute('data-cookie')); } catch (e) { /* ignore */ }
+        cookie.classList.remove('is-visible');
+      });
+    });
+    $$('[data-cookie-open]').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        cookie.classList.add('is-visible');
+        $('[data-cookie="all"]', cookie).focus();
       });
     });
   }
@@ -487,6 +571,9 @@
       var err = errorEl(control);
       if (!field || !err) return;
       field.classList.toggle('has-error', !!text);
+      // green "done" state for a field that has a value and passed its check
+      var filled = control.type === 'file' ? control.files.length > 0 : control.type !== 'checkbox' && control.value.trim() !== '';
+      field.classList.toggle('is-valid', !text && filled);
       err.querySelector('span').textContent = text;
       if (text) {
         control.setAttribute('aria-invalid', 'true');
@@ -561,13 +648,23 @@
     });
   });
 
+  /* ---------- Application confirmation: name the role that was applied for ---------- */
+  var appliedRole = $('[data-applied-role]');
+  if (appliedRole) {
+    var applied = null;
+    try { applied = window.sessionStorage.getItem('fhrm-applied-role'); } catch (err) { /* storage unavailable */ }
+    if (applied && applied !== 'General application') appliedRole.textContent = ' for the ' + applied + ' role';
+  }
+
   /* ---------- File upload label ---------- */
   $$('.upload input[type="file"]').forEach(function (input) {
     var zone = input.closest('.upload');
     var label = $('.upload__file', zone);
     input.addEventListener('change', function () {
       var f = input.files[0];
-      if (label) label.textContent = f ? f.name + ' \u00b7 ' + (f.size / 1048576).toFixed(1) + ' MB' : '';
+      // small files read as KB, so a resume never shows as "0.0 MB"
+      var size = f && (f.size < 1048576 ? Math.max(1, Math.round(f.size / 1024)) + ' KB' : (f.size / 1048576).toFixed(1) + ' MB');
+      if (label) label.textContent = f ? f.name + ' \u00b7 ' + size : '';
     });
     ['dragenter', 'dragover'].forEach(function (ev) {
       input.addEventListener(ev, function () { zone.classList.add('is-dragover'); });
@@ -747,36 +844,57 @@
     });
   }
 
-  /* ---------- Count-up for numeric stats (e.g. 20+) ---------- */
+  /* ---------- Live panels: a short sequence that plays once when it scrolls into view ----------
+     Content is fully visible without JS or with reduced motion; only then is it
+     "armed" (start state) and played on first sight. */
+  var lives = $$('[data-live]');
+  if (lives.length && !reduceMotion && 'IntersectionObserver' in window) {
+    var liveIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-live');
+        liveIo.unobserve(e.target);
+      });
+    }, { threshold: 0.45 });
+    lives.forEach(function (el) {
+      el.classList.add('is-armed');
+      liveIo.observe(el);
+    });
+  }
+
+  /* ---------- Odometer for numeric stats (e.g. 20+) ----------
+     Each digit rolls up through 0–9 (twice) into place, left to right; the
+     red "+" and a "K" stay put. The plain figure stays for screen readers. */
   var counters = $$('.stat__value, .home-hero__stat strong').filter(function (el) {
-    return /^\d+\+?$/.test(el.textContent.trim());
+    return /^\d+K?\+?$/.test(el.textContent.trim()) && el.firstChild.nodeType === 3; // e.g. 20+, 240K+
   });
   if (counters.length && !reduceMotion && 'IntersectionObserver' in window) {
+    var DIGIT_STRIP = '01234567890123456789'.replace(/\d/g, '<span>$&</span>');
     var countIO = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         countIO.unobserve(entry.target);
         var el = entry.target;
-        // only the number's text node changes; the red "+" span stays in place
-        var node = el.firstChild;
-        if (!node || node.nodeType !== 3) return;
-        var target = parseInt(node.data, 10);
-        var start = null;
-        var dur = 1600;
-        // reserve the final width so the label beside it never shifts
-        el.style.minWidth = el.getBoundingClientRect().width + 'px';
-        el.style.display = 'inline-block';
-        node.data = '0';
-        var step = function (t) {
-          if (start === null) start = t;
-          var p = Math.min(1, (t - start) / dur);
-          var eased = 1 - Math.pow(1 - p, 4);
-          node.data = String(Math.round(target * eased));
-          if (p < 1) window.requestAnimationFrame(step);
-        };
-        window.setTimeout(function () { window.requestAnimationFrame(step); }, 250);
+        window.setTimeout(function () { el.classList.add('is-live'); }, 250);
       });
     }, { threshold: 0.6 });
-    counters.forEach(function (el) { countIO.observe(el); });
+    counters.forEach(function (el) {
+      var node = el.firstChild;
+      var odo = document.createElement('span');
+      odo.className = 'odo';
+      odo.setAttribute('aria-hidden', 'true');
+      // the hidden real digit sizes each column; the strip rolls past it
+      odo.innerHTML = node.data.replace(/\d/g, function (d, i) {
+        return '<span class="odo__digit"><span class="odo__ghost">' + d + '</span><span class="odo__strip" style="--to:' +
+          -(10 + +d) * 5 + '%;transition-delay:' + i * 120 + 'ms">' + DIGIT_STRIP + '</span></span>';
+      });
+      var sr = document.createElement('span');
+      sr.className = 'sr-only';
+      el.insertBefore(sr, node);
+      sr.appendChild(node);
+      el.insertBefore(odo, sr.nextSibling);
+      el.classList.add('has-odo');
+      countIO.observe(el);
+    });
   }
 })();

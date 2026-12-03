@@ -60,7 +60,7 @@ export function SiteHeader({ email }: { email: string }) {
                     <li key={l.href}>
                       <a href={l.href} aria-current={cur(l.href)}>
                         <span className="nav__icon" aria-hidden="true">
-                          <Icon>{l.icon}</Icon>
+                          <Icon name={l.iconName}>{l.icon}</Icon>
                         </span>
                         <span className="nav__text">
                           <span className="nav__title">{l.title}</span>
@@ -87,7 +87,7 @@ export function SiteHeader({ email }: { email: string }) {
                     <li key={l.href}>
                       <a href={l.href} aria-current={cur(l.href)}>
                         <span className="nav__icon" aria-hidden="true">
-                          <Icon>{l.icon}</Icon>
+                          <Icon name={l.iconName}>{l.icon}</Icon>
                         </span>
                         <span className="nav__text">
                           <span className="nav__title">{l.title}</span>
@@ -167,7 +167,7 @@ export function SiteHeader({ email }: { email: string }) {
               <li key={l.href} style={{ '--i': MOBILE_LINKS.length + i } as React.CSSProperties}>
                 <a className="mobile-menu__tile" href={l.href} aria-current={cur(l.href)}>
                   <span className="mobile-menu__icon" aria-hidden="true">
-                    <Icon>{l.icon}</Icon>
+                    <Icon name={l.iconName}>{l.icon}</Icon>
                   </span>
                   <span>{l.short}</span>
                 </a>

@@ -67,7 +67,7 @@ if (!(await leaders.limit(1).get()).empty) {
   const batch = db.batch();
   content.leaders.forEach((l, i) =>
     batch.set(leaders.doc(), {
-      ...l, linkedin: '', photo: null, visible: true, order: (i + 1) * 10,
+      ...l, linkedin: '', photo: l.photo ?? null, visible: true, order: (i + 1) * 10,
       createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
     }),
   );

@@ -105,6 +105,7 @@ export default async function PeopleCulturePage() {
             <div className="card card--sm wb-card">
               <span className="icon-tile icon-tile--48">
                 <svg
+                  data-icon="heart"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -121,6 +122,7 @@ export default async function PeopleCulturePage() {
             <div className="card card--sm wb-card">
               <span className="icon-tile icon-tile--48">
                 <svg
+                  data-icon="cap"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -139,6 +141,7 @@ export default async function PeopleCulturePage() {
             <div className="card card--sm wb-card">
               <span className="icon-tile icon-tile--48">
                 <svg
+                  data-icon="award"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -156,6 +159,7 @@ export default async function PeopleCulturePage() {
             <div className="card card--sm wb-card">
               <span className="icon-tile icon-tile--48">
                 <svg
+                  data-icon="users"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -175,6 +179,7 @@ export default async function PeopleCulturePage() {
             <div className="card card--sm wb-card">
               <span className="icon-tile icon-tile--48">
                 <svg
+                  data-icon="shield-plain"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"

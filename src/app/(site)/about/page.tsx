@@ -74,6 +74,7 @@ export default async function AboutPage() {
           <div className="mv__card mv__card--navy">
             <span className="icon-tile icon-tile--56">
               <svg
+                data-icon="target"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -96,6 +97,7 @@ export default async function AboutPage() {
           <div className="mv__card">
             <span className="icon-tile icon-tile--56">
               <svg
+                data-icon="eye"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -126,6 +128,7 @@ export default async function AboutPage() {
               <div className="card__top">
                 <span className="icon-tile">
                   <svg
+                    data-icon="shield"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -135,7 +138,7 @@ export default async function AboutPage() {
                     aria-hidden="true"
                   >
                     <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-                    <path d="m9 12 2 2 4-4" />
+                    <path data-draw="" d="m9 12 2 2 4-4" />
                   </svg>
                 </span>
                 <span className="card__num">01</span>
@@ -147,6 +150,7 @@ export default async function AboutPage() {
               <div className="card__top">
                 <span className="icon-tile">
                   <svg
+                    data-icon="award"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -168,6 +172,7 @@ export default async function AboutPage() {
               <div className="card__top">
                 <span className="icon-tile">
                   <svg
+                    data-icon="clipboard"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -178,7 +183,7 @@ export default async function AboutPage() {
                   >
                     <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
                     <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-                    <path d="m9 14 2 2 4-4" />
+                    <path data-draw="" d="m9 14 2 2 4-4" />
                   </svg>
                 </span>
                 <span className="card__num">03</span>
@@ -190,6 +195,7 @@ export default async function AboutPage() {
               <div className="card__top">
                 <span className="icon-tile">
                   <svg
+                    data-icon="heart"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -210,6 +216,7 @@ export default async function AboutPage() {
               <div className="card__top">
                 <span className="icon-tile">
                   <svg
+                    data-icon="bulb"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -232,6 +239,7 @@ export default async function AboutPage() {
               <div className="card__top">
                 <span className="icon-tile">
                   <svg
+                    data-icon="users"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -359,7 +367,7 @@ export default async function AboutPage() {
         </div>
       </section>
       <section className="section section--band">
-        <div className="band">
+        <div className="band band--accent">
           <div className="split">
             <h2 className="section-title">Looking Ahead</h2>
             <div className="split__body">
@@ -369,6 +377,25 @@ export default async function AboutPage() {
               </p>
               <p>Our focus is on responsible growth and creating sustainable long-term value for all our stakeholders.</p>
             </div>
+          </div>
+        </div>
+      </section>
+      <section className="section section--band">
+        <div className="closing">
+          <div className="closing__text closing__text--wide">
+            <span className="brand-bar" aria-hidden="true" />
+            <h2>Work with FHRM</h2>
+            <p className="closing__lead">
+              Talk to our team about revenue cycle management, provider credentialing and healthcare administrative support for your organization.
+            </p>
+          </div>
+          <div className="closing__actions">
+            <a className="btn btn--light btn--wrap" href="/contact">
+              Contact us
+            </a>
+            <a className="btn btn--outline-dark btn--wrap" href="/leadership">
+              Meet our leadership
+            </a>
           </div>
         </div>
       </section>

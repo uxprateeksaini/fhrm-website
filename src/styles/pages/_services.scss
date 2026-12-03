@@ -143,6 +143,32 @@
     @include mono;
     color: $text-muted;
   }
+
+  // played once on first sight (data-live): each marker pops in, then the track
+  // draws on to the next step (downwards on phones, across from tablet up)
+  &.is-armed &__item {
+    &::after { opacity: 0; transform: scale(0.3); }
+    &::before { transform: scaleY(0); transform-origin: center top; }
+    @include mq(tablet) { &::before { transform: scaleX(0); transform-origin: left center; } }
+  }
+
+  &.is-live &__item {
+    &::after {
+      opacity: 1;
+      transform: none;
+      transition: opacity 250ms ease-out, transform 500ms cubic-bezier(0.34, 1.5, 0.64, 1);
+    }
+
+    &::before {
+      transform: none;
+      transition: transform 600ms $ease-out;
+    }
+
+    @for $i from 1 through 4 {
+      &:nth-child(#{$i})::after { transition-delay: #{($i - 1) * 380 + 150}ms; }
+      &:nth-child(#{$i})::before { transition-delay: #{($i - 1) * 380 + 300}ms; }
+    }
+  }
 }
 
 // ---------- Services overview: organisations split ----------
@@ -324,6 +350,27 @@
 
   @include mq(tablet) { top: $header-height-tablet; }
   @include mq(desktop) { top: $header-height; margin-top: 32px; }
+
+  // Laptop and up the hero card already lists the four services, so the strip
+  // stays out of the way and slides in under the header once that card has
+  // scrolled off screen
+  @include mq(laptop) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    margin-top: 0;
+    transform: translateY(-100%);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 300ms $ease-out, opacity 200ms ease-out, visibility 0s linear 300ms;
+
+    &.is-shown {
+      transform: none;
+      opacity: 1;
+      visibility: visible;
+      transition: transform 300ms $ease-out, opacity 200ms ease-out, visibility 0s;
+    }
+  }
 
   &__inner {
     @include container;

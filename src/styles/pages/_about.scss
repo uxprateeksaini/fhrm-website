@@ -148,22 +148,6 @@
       object-fit: cover;
     }
 
-    // Until real photos arrive: navy tile with the leader's initials
-    &--initials {
-      display: grid;
-      place-items: center;
-      aspect-ratio: 288 / 360;
-      @include brand-navy(174px, 114px);
-
-      span {
-        font-family: $font-heading;
-        font-size: 64px;
-        line-height: 1;
-        font-weight: $fw-light;
-        letter-spacing: -0.02em;
-        color: rgba(255, 255, 255, 0.92);
-      }
-    }
   }
 
   &__content {
@@ -179,7 +163,6 @@
     gap: 8px;
     padding-bottom: 20px;
     border-bottom: 1px solid $border-default;
-    margin-bottom: -0px;
 
     h3 {
       @include title-lg;
@@ -188,6 +171,21 @@
     > p {
       @include body(16px, $fw-medium);
       color: $text-muted;
+    }
+
+    // from tablet up: name and role on the left, LinkedIn on the right, one row
+    @include mq(tablet) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px 24px;
+
+      .leader-linkedin {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-self: center;
+        margin-top: 0;
+      }
     }
   }
 
@@ -233,8 +231,6 @@
       height: 64px;
       border-radius: $radius-sm;
       img { height: 100%; aspect-ratio: auto; object-position: center 15%; }
-      &.profile__photo--initials { aspect-ratio: auto; }
-      &.profile__photo--initials span { font-size: 22px; }
     }
 
     .profile__head { padding-bottom: 0; border-bottom: 0; }
@@ -503,14 +499,12 @@
 
 .leader-dialog__linkedin { margin-top: 12px; }
 
-// Phones: featured leaders get a compact initials tile instead of a full-height portrait
+// Phones: featured leaders get a compact square photo instead of a full-height portrait
 @include mq-down(tablet) {
-  .profile--featured .profile__photo--initials {
+  .profile--featured .profile__photo {
     width: 96px;
-    aspect-ratio: 1;
-    border-radius: $radius-md;
 
-    span { font-size: 32px; }
+    img { aspect-ratio: 1; object-position: center 15%; }
   }
 }
 
@@ -528,6 +522,18 @@
 }
 
 .team-card__avatar { flex: 0 0 56px; } // keeps the circle round in the row layout (4)
+
+// A leader's photo fills the round avatar (card and dialog); initials show until one exists
+.team-card__avatar,
+.leader-dialog__avatar {
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
 
 // Phones: comfortable tap targets (20) and compact value cards (19)
 @include mq-down(tablet) {

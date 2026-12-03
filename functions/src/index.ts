@@ -133,12 +133,13 @@ export const onInquiryCreated = onDocumentCreated(
     await sendMail({
       to: { address: CONTACT_EMAIL.value() },
       replyTo: { address: q.email, name: q.name },
-      subject: `Website enquiry – ${q.name}${q.company ? `, ${q.company}` : ''}`,
+      subject: `Website enquiry${q.topic ? ` (${q.topic})` : ''} – ${q.name}${q.company ? `, ${q.company}` : ''}`,
       html: `<table cellpadding="4" style="border-collapse:collapse">${rows([
           ['Name', q.name],
           ['Company', q.company],
           ['Email', q.email],
           ['Telephone', q.phone],
+          ['Topic', q.topic],
         ])}</table>
         <p>${esc(q.message).replace(/\n/g, '<br>')}</p>
         <p><a href="${SITE_URL.value()}/admin/inquiries">Open in the admin panel</a></p>`,
