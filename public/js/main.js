@@ -511,8 +511,14 @@
        moves focus to the first problem
      - text may not contain HTML tags or script links (the saved data is also
        checked by the database rules); long text boxes show a character count */
-  var PHONE_BAD = /[^\d\s+\-()]/g;
-  var NAME_BAD = /[^\p{L}\s.'\-]/gu;
+  // What each kind of field may contain (anything else is removed as it's typed or pasted).
+  // Fields get a kind from their type/autocomplete, or from data-kind in the markup.
+  var KINDS = {
+    phone: { bad: /[^\d\s+\-()]/g, msg: 'Only numbers are allowed here.' },
+    name: { bad: /[^\p{L}\p{M}\s]/gu, msg: 'Only letters and spaces are allowed here.' },
+    text: { bad: /[^\p{L}\p{M}\p{N}\s.,&'()\/+\-]/gu, msg: "Only letters, numbers and . , & ' ( ) / + - are allowed here." },
+    short: { bad: /[^\p{L}\p{M}\p{N}\s.+\-\/]/gu, msg: 'Only letters and numbers are allowed here.' },
+  };
   var EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var CODE_BAD = /<\s*[a-z!\/?]|javascript\s*:/i;
 
@@ -571,7 +577,13 @@
         var digits = v.replace(/\D/g, '').length;
         if (digits < 7 || digits > 15) return 'Enter a valid phone number (7–15 digits).';
       }
-      if (control.dataset.kind === 'name' && v.length < 2) return 'Please enter at least 2 letters.';
+      if (control.dataset.kind === 'name' && v.replace(/\s/g, '').length < 2) return 'Please enter at least 2 letters.';
+      if ((control.dataset.kind === 'text' || control.dataset.kind === 'short') && !/[\p{L}\p{N}]/u.test(v)) {
+        return 'Please enter a valid ' + labelOf(control) + '.';
+      }
+      if (control.minLength > 0 && v.length < control.minLength) {
+        return 'Please write at least ' + control.minLength + ' characters.';
+      }
       return '';
     }
 
@@ -625,14 +637,15 @@
 
       control.addEventListener('input', function () {
         count();
-        var bad = control.dataset.kind === 'phone' ? PHONE_BAD : control.dataset.kind === 'name' ? NAME_BAD : null;
+        var kind = KINDS[control.dataset.kind];
+        var bad = kind ? kind.bad : null;
         if (bad && bad.test(control.value)) {
           bad.lastIndex = 0;
           var pos = control.selectionStart;
           var before = control.value.length;
           control.value = control.value.replace(bad, '');
           if (pos != null) control.setSelectionRange(pos - (before - control.value.length), pos - (before - control.value.length));
-          show(control, control.dataset.kind === 'phone' ? 'Only numbers are allowed here.' : 'Only letters are allowed here.');
+          show(control, kind.msg);
           control.dataset.touched = '1';
           return;
         }
@@ -651,6 +664,25 @@
           check(control);
         }
       });
+    });
+
+    // After a reset (e.g. once an enquiry is sent) the fields are empty again: drop the
+    // green ticks, errors and "touched" state so the form looks new
+    form.addEventListener('reset', function () {
+      setTimeout(function () {
+        controls.forEach(function (control) {
+          delete control.dataset.touched;
+          control.removeAttribute('aria-invalid');
+          var field = control.closest('.field, .check');
+          if (!field) return;
+          field.classList.remove('has-error', 'is-valid');
+          var next = field.nextElementSibling;
+          var err = field.querySelector('.field__error') || (next && next.classList.contains('field__error') ? next : null);
+          var text = err && err.querySelector('span');
+          if (text) text.textContent = '';
+        });
+        $$('.upload__file', form).forEach(function (l) { l.textContent = ''; });
+      }, 0);
     });
 
     form.addEventListener('submit', function (e) {

@@ -24,13 +24,15 @@ service cloud.firestore {
     // (the website shows text safely anyway; this keeps such input out of the data altogether)
     function str(v, max) { return v is string && v.size() <= max && !v.matches('(?is).*(<\\s*[a-z!/?]|javascript\\s*:).*'); }
     function req(v, max) { return str(v, max) && v.size() > 0; }
+    // A person's name or a city: letters and spaces only (any alphabet)
+    function letters(v, max) { return req(v, max) && v.matches('^[\\p{L}\\p{M} ]+$'); }
 
     // Job applications: visitors may only create one (fields and sizes checked); HR/Admin read and manage
     function validApplication(id, d) {
       return d.keys().hasOnly(['fullName', 'email', 'phone', 'city', 'position', 'qualification', 'totalExperience',
                                'relevantExperience', 'employer', 'noticePeriod', 'message', 'resumePath', 'resumeName',
                                'consent', 'retentionConsent', 'status', 'createdAt'])
-        && req(d.fullName, 80) && req(d.email, 100) && req(d.phone, 20) && req(d.city, 60)
+        && letters(d.fullName, 80) && req(d.email, 100) && req(d.phone, 20) && letters(d.city, 60)
         && req(d.position, 150) && req(d.qualification, 100) && req(d.totalExperience, 30)
         && str(d.get('relevantExperience', ''), 30) && str(d.get('employer', ''), 100)
         && str(d.get('noticePeriod', ''), 30) && str(d.get('message', ''), 1000)
@@ -46,7 +48,7 @@ service cloud.firestore {
     // Contact form messages
     function validInquiry(d) {
       return d.keys().hasOnly(['name', 'email', 'phone', 'company', 'topic', 'message', 'status', 'createdAt'])
-        && req(d.name, 80) && req(d.email, 100) && str(d.get('phone', ''), 20) && str(d.get('company', ''), 100)
+        && letters(d.name, 80) && req(d.email, 100) && str(d.get('phone', ''), 20) && str(d.get('company', ''), 100)
         && str(d.get('topic', ''), 100)
         && req(d.message, 1000) && d.status == 'new' && d.createdAt == request.time;
     }

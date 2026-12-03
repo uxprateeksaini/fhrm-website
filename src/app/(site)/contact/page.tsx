@@ -131,7 +131,7 @@ export default function ContactPage() {
                 <div className="field">
                   <label htmlFor="company">Company or professional affiliation</label>
                   <input
-                    id="company" maxLength={100}
+                    id="company" data-kind="text" minLength={2} maxLength={100}
                     name="company"
                     type="text"
                     placeholder="Enter company or affiliation"
@@ -186,7 +186,7 @@ export default function ContactPage() {
                 </div>
                 <div className="field form__full">
                   <label htmlFor="inquiry">Inquiry</label>
-                  <textarea id="inquiry" maxLength={1000} name="inquiry" placeholder="Write the inquiry" required />
+                  <textarea id="inquiry" minLength={10} maxLength={1000} name="inquiry" placeholder="Write the inquiry" required />
                   <p className="field__error" id="inquiry-error">
                     <svg
                       viewBox="0 0 24 24"
