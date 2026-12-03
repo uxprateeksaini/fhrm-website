@@ -129,10 +129,14 @@ $btn-height-md: 44px;
 $input-height:  48px;
 
 // ---------- Brand element ----------
-// Square pattern from the logo's H–R junction. White 7% on navy surfaces,
-// navy 5% on light ones (footer).
-$square-pattern: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='348' height='228' fill='%23fff' fill-opacity='.07'%3E%3Crect x='160' width='28' height='28'/%3E%3Crect x='200' width='28' height='28'/%3E%3Crect x='240' width='28' height='28'/%3E%3Crect x='280' width='28' height='28'/%3E%3Crect x='320' width='28' height='28'/%3E%3Crect x='80' y='40' width='28' height='28'/%3E%3Crect x='120' y='40' width='28' height='28'/%3E%3Crect x='200' y='40' width='28' height='28'/%3E%3Crect x='240' y='40' width='28' height='28'/%3E%3Crect x='280' y='40' width='28' height='28'/%3E%3Crect x='320' y='40' width='28' height='28'/%3E%3Crect x='280' y='80' width='28' height='28'/%3E%3Crect x='160' y='120' width='28' height='28'/%3E%3Crect x='280' y='120' width='28' height='28'/%3E%3Crect x='320' y='120' width='28' height='28'/%3E%3C/svg%3E";
-$square-pattern-navy: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='348' height='228' fill='%23253575' fill-opacity='.05'%3E%3Crect x='160' width='28' height='28'/%3E%3Crect x='200' width='28' height='28'/%3E%3Crect x='240' width='28' height='28'/%3E%3Crect x='280' width='28' height='28'/%3E%3Crect x='320' width='28' height='28'/%3E%3Crect x='80' y='40' width='28' height='28'/%3E%3Crect x='120' y='40' width='28' height='28'/%3E%3Crect x='200' y='40' width='28' height='28'/%3E%3Crect x='240' y='40' width='28' height='28'/%3E%3Crect x='280' y='40' width='28' height='28'/%3E%3Crect x='320' y='40' width='28' height='28'/%3E%3Crect x='280' y='80' width='28' height='28'/%3E%3Crect x='160' y='120' width='28' height='28'/%3E%3Crect x='280' y='120' width='28' height='28'/%3E%3Crect x='320' y='120' width='28' height='28'/%3E%3C/svg%3E";
+// Square pattern from the logo's H–R junction, as an SVG data URI in any
+// colour (hex without #) and opacity. White 7% on navy surfaces, navy 5% on
+// light ones (footer), navy 30% straight on the home hero photo.
+@function square-pattern($fill, $opacity) {
+  @return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='348' height='228' fill='%23#{$fill}' fill-opacity='#{$opacity}'%3E%3Crect x='160' width='28' height='28'/%3E%3Crect x='200' width='28' height='28'/%3E%3Crect x='240' width='28' height='28'/%3E%3Crect x='280' width='28' height='28'/%3E%3Crect x='320' width='28' height='28'/%3E%3Crect x='80' y='40' width='28' height='28'/%3E%3Crect x='120' y='40' width='28' height='28'/%3E%3Crect x='200' y='40' width='28' height='28'/%3E%3Crect x='240' y='40' width='28' height='28'/%3E%3Crect x='280' y='40' width='28' height='28'/%3E%3Crect x='320' y='40' width='28' height='28'/%3E%3Crect x='280' y='80' width='28' height='28'/%3E%3Crect x='160' y='120' width='28' height='28'/%3E%3Crect x='280' y='120' width='28' height='28'/%3E%3Crect x='320' y='120' width='28' height='28'/%3E%3C/svg%3E";
+}
+$square-pattern: square-pattern('fff', '.07');
+$square-pattern-navy: square-pattern('253575', '.05');
 
 // Scroll-reveal motion (also used by the top-bar brand mark)
 $reveal-ease: cubic-bezier(0.19, 1, 0.22, 1);
