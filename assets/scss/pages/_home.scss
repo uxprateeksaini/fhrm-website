@@ -52,7 +52,7 @@
 
 // ---------- FHRM at a Glance ----------
 // Intro on the left; a 3 × 2 grid of figures separated by hairlines (no cards).
-// Figures are large and bold, the "+" in brand red; .stat__value keeps the count-up.
+// Figures are large and medium weight, the "+" in brand red; .stat__value keeps the count-up.
 .glance {
   display: grid;
   gap: 32px;
@@ -119,13 +119,12 @@
   font-family: $font-heading;
   font-size: 40px;
   line-height: 48px;
-  font-weight: $fw-bold;
+  font-weight: $fw-medium;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   color: $navy-600;
   @include mq(desktop) { font-size: 56px; line-height: 64px; }
 
-  &.is-placeholder { color: $text-muted; }
 }
 
 .stat__label {
@@ -230,7 +229,7 @@
       font-family: $font-heading;
       font-size: 40px;
       line-height: 44px;
-      font-weight: $fw-bold;
+      font-weight: $fw-medium;
       letter-spacing: -0.03em;
       color: $surface-white;
     }
@@ -491,7 +490,7 @@
   &__media {
     overflow: hidden;
     margin-bottom: 16px;
-    border-radius: $radius-md;
+    border-radius: $radius-xs; // concentric: card 32 - padding 24
     aspect-ratio: 4 / 1;
     background: $surface-subtle;
     @include smooth-corners;

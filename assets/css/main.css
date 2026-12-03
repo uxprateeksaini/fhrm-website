@@ -239,7 +239,7 @@ strong {
 @supports (corner-shape: superellipse(1.5)) {
   :where(.btn, .card, .band, .closing, .profile, .profile__photo, .team-card, .job,
   .svc-card, .cap-card, .org-card, .why-card, .why-ui, .svc-show__card,
-  .media, .nav__menu, .nav__menu a, .nav__icon, .leader-dialog, .icon-tile,
+  .media, .nav__menu, .nav__menu a, .nav__icon, .cookie-banner, .leader-dialog, .icon-tile,
   .inquiry-card, .office, .mv__card, .story, .home-hero__image, .hero__image,
   .cycle-card, .gallery li, .field input, .field select, .field textarea, .upload,
   .site-footer__social, .notice-404__panel, .confirm__card, .focus li, .roles li, .menu-toggle) {
@@ -247,7 +247,7 @@ strong {
   }
 }
 
-.band--navy, .closing, .topbar, .mv__card--navy {
+.band--navy, .closing, .topbar, .cookie-banner, .mv__card--navy {
   --focus: #FFFFFF;
 }
 
@@ -614,7 +614,7 @@ main {
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #E9EEFB;
   color: #253575;
   transition: background-color 150ms ease-out, color 150ms ease-out;
@@ -1820,7 +1820,7 @@ body.menu-open {
 .home-hero__image {
   position: relative;
   height: 320px;
-  border-radius: 20px;
+  border-radius: 24px;
   overflow: hidden;
   background: url("../images/hero-office-sm.webp") center/cover no-repeat;
 }
@@ -1879,7 +1879,7 @@ body.menu-open {
     white-space: nowrap;
     padding: 20px 28px 20px 24px;
     border-radius: 16px;
-    background: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.78) 100%);
+    background: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.86) 100%);
     border: 1px solid rgba(255, 255, 255, 0.65);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(255, 255, 255, 0.35), inset 0 0 14px rgba(255, 255, 255, 0.28), 0 10px 30px -6px rgba(20, 26, 51, 0.16), 0 1px 2px rgba(20, 26, 51, 0.06);
     backdrop-filter: blur(16px) saturate(170%);
@@ -1893,6 +1893,7 @@ body.menu-open {
     font-optical-sizing: auto;
     letter-spacing: -0.03em;
     color: #141B33;
+    color: #253575;
   }
   .home-hero__stat > span {
     font-family: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -2664,7 +2665,7 @@ body.menu-open {
   gap: 8px;
   margin-top: 12px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: #F4F6FA;
   font-family: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-weight: 600;
@@ -3219,6 +3220,141 @@ body.menu-open {
   }
 }
 
+.cookie-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 150;
+  display: none;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  border-radius: 24px;
+  background: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%), rgba(27, 39, 89, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 16px 40px -12px rgba(20, 26, 51, 0.35);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  color: #FFFFFF;
+}
+.cookie-banner.is-visible {
+  display: flex;
+  animation: cookie-in 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (min-width: 768px) {
+  .cookie-banner {
+    left: 24px;
+    right: auto;
+    bottom: 24px;
+    width: 440px;
+    padding: 24px;
+  }
+}
+.cookie-banner__text {
+  font-family: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 22px;
+  color: rgba(255, 255, 255, 0.92);
+}
+.cookie-banner__text a {
+  color: #FFFFFF;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cookie-banner__text a:hover {
+  text-decoration: none;
+}
+.cookie-banner__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.cookie-banner__btn {
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.12);
+  font-family: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 22px;
+  color: #FFFFFF;
+  transition: color 280ms ease-out;
+}
+@supports (corner-shape: superellipse(1.5)) {
+  .cookie-banner__btn {
+    corner-shape: superellipse(1.5);
+  }
+}
+.cookie-banner__btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.cookie-banner__btn::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  background: #FFFFFF;
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cookie-banner__btn:hover {
+    color: #1B2759;
+  }
+  .cookie-banner__btn:hover::before {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cookie-banner__btn::before {
+    transition: none;
+  }
+}
+.cookie-banner__btn--primary {
+  background: #FFFFFF;
+  color: #1B2759;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.cookie-banner__btn--primary::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  background: #DADFF2;
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cookie-banner__btn--primary:hover {
+    color: #1B2759;
+  }
+  .cookie-banner__btn--primary:hover::before {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cookie-banner__btn--primary::before {
+    transition: none;
+  }
+}
+
+@keyframes cookie-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 .placeholder {
   color: inherit;
 }
@@ -3898,7 +4034,7 @@ html [data-anim].brand-bar.is-in {
   font-family: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 40px;
   line-height: 48px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   color: #253575;
@@ -3908,9 +4044,6 @@ html [data-anim].brand-bar.is-in {
     font-size: 56px;
     line-height: 64px;
   }
-}
-.stat__value.is-placeholder {
-  color: #636C85;
 }
 
 .stat__label {
@@ -4044,7 +4177,7 @@ html [data-anim].brand-bar.is-in {
   font-family: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 40px;
   line-height: 44px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: -0.03em;
   color: #FFFFFF;
 }
@@ -4377,7 +4510,7 @@ html [data-anim].brand-bar.is-in {
 .svc-show__media {
   overflow: hidden;
   margin-bottom: 16px;
-  border-radius: 16px;
+  border-radius: 8px;
   aspect-ratio: 4/1;
   background: #F4F6FA;
 }
@@ -4787,20 +4920,6 @@ html [data-anim].brand-bar.is-in {
   aspect-ratio: 288/360;
   object-fit: cover;
 }
-.profile__photo--initials {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 288/360;
-  background: var(--pattern) right top/174px 114px no-repeat, radial-gradient(circle 500px at calc(100% - 300px) -60px, rgba(84, 102, 209, 0.55), rgba(84, 102, 209, 0)), linear-gradient(127deg, #1B2759 0%, #2B3C85 100%);
-}
-.profile__photo--initials span {
-  font-family: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: 64px;
-  line-height: 1;
-  font-weight: 300;
-  letter-spacing: -0.02em;
-  color: rgba(255, 255, 255, 0.92);
-}
 .profile__content {
   display: flex;
   flex-direction: column;
@@ -4817,7 +4936,6 @@ html [data-anim].brand-bar.is-in {
   gap: 8px;
   padding-bottom: 20px;
   border-bottom: 1px solid #E2E6EF;
-  margin-bottom: -0px;
 }
 .profile__head h3 {
   font-family: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -4847,6 +4965,20 @@ html [data-anim].brand-bar.is-in {
   font-size: 16px;
   line-height: 26px;
   color: #636C85;
+}
+@media (min-width: 768px) {
+  .profile__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 24px;
+  }
+  .profile__head .leader-linkedin {
+    grid-column: 2;
+    grid-row: 1/span 2;
+    align-self: center;
+    margin-top: 0;
+  }
 }
 .profile__bio {
   display: flex;
@@ -4887,12 +5019,6 @@ html [data-anim].brand-bar.is-in {
     height: 100%;
     aspect-ratio: auto;
     object-position: center 15%;
-  }
-  .profile.is-collapsed .profile__photo.profile__photo--initials {
-    aspect-ratio: auto;
-  }
-  .profile.is-collapsed .profile__photo.profile__photo--initials span {
-    font-size: 22px;
   }
   .profile.is-collapsed .profile__head {
     padding-bottom: 0;
@@ -5307,13 +5433,12 @@ html [data-anim].brand-bar.is-in {
 }
 
 @media (max-width: 767.98px) {
-  .profile--featured .profile__photo--initials {
+  .profile--featured .profile__photo {
     width: 96px;
-    aspect-ratio: 1;
-    border-radius: 16px;
   }
-  .profile--featured .profile__photo--initials span {
-    font-size: 32px;
+  .profile--featured .profile__photo img {
+    aspect-ratio: 1;
+    object-position: center 15%;
   }
 }
 @media (min-width: 768px) and (max-width: 1279.98px) {
@@ -5328,6 +5453,17 @@ html [data-anim].brand-bar.is-in {
 }
 .team-card__avatar {
   flex: 0 0 56px;
+}
+
+.team-card__avatar,
+.leader-dialog__avatar {
+  overflow: hidden;
+}
+.team-card__avatar img,
+.leader-dialog__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 @media (max-width: 767.98px) {
@@ -6249,7 +6385,7 @@ html [data-anim].brand-bar.is-in {
   width: 48px;
   height: 48px;
   margin-bottom: 4px;
-  border-radius: 12px;
+  border-radius: 16px;
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.18);
   color: #FFFFFF;
@@ -7318,7 +7454,7 @@ html [data-anim].brand-bar.is-in {
   align-items: center;
   min-height: 36px;
   padding: 8px 9px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid transparent;
   font-family: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-weight: 500;
@@ -7427,11 +7563,11 @@ html [data-anim].brand-bar.is-in {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 56px 20px;
+  padding: 48px 20px;
   border-radius: 24px;
   overflow: hidden;
   text-align: center;
-  background: var(--pattern-navy) right top/348px 228px no-repeat, #F4F6FA;
+  background: var(--pattern-navy) right top/348px 228px no-repeat, radial-gradient(circle 520px at 100% 0, rgba(26, 100, 207, 0.09), rgba(26, 100, 207, 0) 70%), #F4F6FA;
 }
 @media (min-width: 768px) {
   .notice-404__panel {
@@ -7441,7 +7577,6 @@ html [data-anim].brand-bar.is-in {
 }
 @media (min-width: 1280px) {
   .notice-404__panel {
-    min-height: 564px;
     padding: 72px;
   }
 }
@@ -7471,8 +7606,8 @@ html [data-anim].brand-bar.is-in {
 }
 .notice-404__panel > p:not(.notice-404__code) {
   max-width: 640px;
-  margin-top: 24px;
-  color: #141B33;
+  margin-top: 16px;
+  color: #47506A;
   font-family: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-weight: 400;
   font-size: 16px;
@@ -7483,27 +7618,61 @@ html [data-anim].brand-bar.is-in {
   margin-top: 32px;
 }
 .notice-404__code {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.08em;
   font-family: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: 88px;
+  font-size: 96px;
   font-weight: 700;
   line-height: 160px;
   font-optical-sizing: auto;
   letter-spacing: -0.03em;
   color: #141B33;
-  line-height: 1;
+  line-height: 0.8;
   letter-spacing: -0.03em;
+  color: #253575;
 }
 @media (min-width: 768px) {
   .notice-404__code {
-    font-size: 120px;
+    font-size: 136px;
   }
 }
 @media (min-width: 1280px) {
   .notice-404__code {
-    font-size: 160px;
+    font-size: 168px;
   }
 }
+.notice-404__mark {
+  display: grid;
+  grid-template-columns: repeat(2, 0.3em);
+  gap: 0.06em;
+  margin-bottom: 0.02em;
+}
+.notice-404__mark i {
+  height: 0.3em;
+  background: #253575;
+}
+.notice-404__mark i:first-child {
+  background: #EE1D25;
+}
 
+@media (prefers-reduced-motion: no-preference) {
+  .notice-404__mark i {
+    animation: mark-in 500ms cubic-bezier(0.19, 1, 0.22, 1) both;
+  }
+  .notice-404__mark i:nth-child(1) {
+    animation-delay: 250ms;
+  }
+  .notice-404__mark i:nth-child(2) {
+    animation-delay: 330ms;
+  }
+  .notice-404__mark i:nth-child(3) {
+    animation-delay: 410ms;
+  }
+  .notice-404__mark i:nth-child(4) {
+    animation-delay: 490ms;
+  }
+}
 .confirm {
   padding-top: 40px;
 }

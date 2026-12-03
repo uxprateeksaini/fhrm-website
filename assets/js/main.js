@@ -18,7 +18,7 @@
      Each button's label is doubled; on hover the visible copy slides up and
      the copy below takes its place. Screen readers get the plain label from
      an sr-only span. */
-  $$('.btn, .leader-linkedin, .site-footer__social, .email-row, .cycle-card a').forEach(function (btn) {
+  $$('.btn, .leader-linkedin, .site-footer__social, .cookie-banner__btn, .email-row, .cycle-card a').forEach(function (btn) {
     var textNode = null;
     var host = btn;
     Array.prototype.forEach.call(btn.childNodes, function (n) {
@@ -244,7 +244,7 @@
       btn.addEventListener('click', function () {
         var card = btn.closest('.team-card');
         lastOpener = btn;
-        $('.leader-dialog__avatar', leaderDialog).textContent = $('.team-card__avatar', card).textContent;
+        $('.leader-dialog__avatar', leaderDialog).innerHTML = $('.team-card__avatar', card).innerHTML; // photo or initials
         $('.leader-dialog__name', leaderDialog).textContent = $('.team-card__name', card).textContent;
         $('.leader-dialog__role', leaderDialog).textContent = $('.team-card__role', card).textContent;
         var li = $('.team-card__linkedin', card);
@@ -470,6 +470,27 @@
       document.getElementById('openings').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     });
   });
+
+  /* ---------- Cookie notice: shown until the visitor chooses; "Cookie Preferences" reopens it ---------- */
+  var cookie = $('.cookie-banner');
+  if (cookie) {
+    var stored = null;
+    try { stored = window.localStorage.getItem('fhrm-cookie-choice'); } catch (e) { /* storage unavailable */ }
+    if (!stored) cookie.classList.add('is-visible');
+    $$('[data-cookie]', cookie).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        try { window.localStorage.setItem('fhrm-cookie-choice', btn.getAttribute('data-cookie')); } catch (e) { /* ignore */ }
+        cookie.classList.remove('is-visible');
+      });
+    });
+    $$('[data-cookie-open]').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        cookie.classList.add('is-visible');
+        $('[data-cookie="all"]', cookie).focus();
+      });
+    });
+  }
 
   /* ---------- Forms: input filtering + instant validation ----------
      - phone fields accept digits, spaces, + and - only; name/city fields
@@ -857,7 +878,7 @@
 
   /* ---------- Count-up for numeric stats (e.g. 20+) ---------- */
   var counters = $$('.stat__value, .home-hero__stat strong').filter(function (el) {
-    return /^\d+\+?$/.test(el.textContent.trim());
+    return /^\d+K?\+?$/.test(el.textContent.trim()); // e.g. 20+, 240K+
   });
   if (counters.length && !reduceMotion && 'IntersectionObserver' in window) {
     var countIO = new IntersectionObserver(function (entries) {

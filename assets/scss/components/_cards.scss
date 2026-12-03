@@ -263,7 +263,7 @@
     gap: 8px;
     margin-top: 12px;
     padding: 10px 12px;
-    border-radius: $radius-sm;
+    border-radius: $radius-xs; // concentric: panel 24 - padding 16
     background: $surface-subtle;
     @include body(14px, $fw-semibold);
     color: $text-primary;

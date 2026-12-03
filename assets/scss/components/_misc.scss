@@ -92,6 +92,88 @@
   }
 }
 
+// Cookie notice: compact navy glass card, bottom-left so it never collides with
+// "Back to top" on the right
+.cookie-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 150;
+  display: none;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  border-radius: $radius-lg;
+  // dark frosted glass: navy tint, a soft sheen from the top-left, a bright
+  // top edge, and the page blurred behind it (text stays above 7:1)
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%),
+    rgba(27, 39, 89, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 16px 40px -12px rgba(20, 26, 51, 0.35);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  color: $surface-white;
+
+  &.is-visible {
+    display: flex;
+    animation: cookie-in 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @include mq(tablet) {
+    left: 24px;
+    right: auto;
+    bottom: 24px;
+    width: 440px;
+    padding: 24px;
+  }
+
+  &__text {
+    @include body(14px);
+    color: rgba(255, 255, 255, 0.92);
+
+    a {
+      color: $surface-white;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      &:hover { text-decoration: none; }
+    }
+  }
+
+  &__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  // same hover as every other CTA: the fill fades in and the label slides up
+  &__btn {
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: $radius-md;
+    background: rgba(255, 255, 255, 0.12);
+    @include body(14px, $fw-semibold);
+    color: $surface-white;
+    transition: color 280ms ease-out;
+    @include smooth-corners;
+    @include hover-fill($surface-white, $navy-800); // like .btn--outline-dark
+
+    &--primary {
+      background: $surface-white;
+      color: $navy-800;
+      @include hover-fill($navy-100, $navy-800); // like .btn--light
+    }
+  }
+}
+
+@keyframes cookie-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
 // Placeholder for client-supplied content (shown as plain text, as in Figma)
 .placeholder {
   color: inherit;

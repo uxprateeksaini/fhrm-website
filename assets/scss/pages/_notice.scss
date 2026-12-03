@@ -1,6 +1,7 @@
 @use '../abstracts' as *;
 
 // ---------- 404 ----------
+// "4 ■■ 4": the zero is the logo's four squares, popping in one by one
 .notice-404 {
   padding-top: 24px;
   @include mq(desktop) { padding-top: 64px; }
@@ -10,15 +11,16 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 56px 20px;
+    padding: 48px 20px;
     border-radius: $radius-lg;
     overflow: hidden;
     text-align: center;
-    // Clean surface with the brand squares (the old painted scene is retired)
-    background: var(--pattern-navy) right top / 348px 228px no-repeat, $surface-subtle;
+    background:
+      var(--pattern-navy) right top / 348px 228px no-repeat,
+      radial-gradient(circle 520px at 100% 0, rgba(26, 100, 207, 0.09), rgba(26, 100, 207, 0) 70%),
+      $surface-subtle;
     @include mq(tablet) { padding: 64px 40px; border-radius: $radius-xl; }
-    @include mq(desktop) { min-height: 564px; padding: 72px; }
-
+    @include mq(desktop) { padding: 72px; }
 
     h1 {
       margin-top: 24px;
@@ -27,8 +29,8 @@
 
     > p:not(.notice-404__code) {
       max-width: 640px;
-      margin-top: 24px;
-      color: $text-primary;
+      margin-top: 16px;
+      color: $text-secondary;
       @include lead;
     }
 
@@ -39,11 +41,41 @@
   }
 
   &__code {
-    @include heading(88px, $fw-bold);
-    line-height: 1;
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 0.08em;
+    @include heading(96px, $fw-bold);
+    line-height: 0.8;
     letter-spacing: -0.03em;
-    @include mq(tablet) { font-size: 120px; }
-    @include mq(desktop) { font-size: 160px; }
+    color: $navy-600;
+    @include mq(tablet) { font-size: 136px; }
+    @include mq(desktop) { font-size: 168px; }
+  }
+
+  &__mark {
+    display: grid;
+    grid-template-columns: repeat(2, 0.3em);
+    gap: 0.06em;
+    margin-bottom: 0.02em;
+
+    i {
+      height: 0.3em;
+      background: $navy-600;
+
+      &:first-child { background: $red; }
+    }
+  }
+}
+
+// the zero's squares pop in one after another, like the brand mark in eyebrows
+@media (prefers-reduced-motion: no-preference) {
+  .notice-404__mark i {
+    animation: mark-in 500ms $reveal-ease both;
+
+    &:nth-child(1) { animation-delay: 250ms; }
+    &:nth-child(2) { animation-delay: 330ms; }
+    &:nth-child(3) { animation-delay: 410ms; }
+    &:nth-child(4) { animation-delay: 490ms; }
   }
 }
 

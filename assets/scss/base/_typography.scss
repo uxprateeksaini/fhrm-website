@@ -126,7 +126,7 @@ strong {
 // Circles and pills are left alone.
 :where(.btn, .card, .band, .closing, .profile, .profile__photo, .team-card, .job,
   .svc-card, .cap-card, .org-card, .why-card, .why-ui, .svc-show__card,
-  .media, .nav__menu, .nav__menu a, .nav__icon, .leader-dialog, .icon-tile,
+  .media, .nav__menu, .nav__menu a, .nav__icon, .cookie-banner, .leader-dialog, .icon-tile,
   .inquiry-card, .office, .mv__card, .story, .home-hero__image, .hero__image,
   .cycle-card, .gallery li, .field input, .field select, .field textarea, .upload,
   .site-footer__social, .notice-404__panel, .confirm__card, .focus li, .roles li, .menu-toggle) {
@@ -136,7 +136,7 @@ strong {
 }
 
 // White focus ring wherever the surface is navy
-.band--navy, .closing, .topbar, .mv__card--navy {
+.band--navy, .closing, .topbar, .cookie-banner, .mv__card--navy {
   --focus: #{$surface-white};
 }
 

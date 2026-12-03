@@ -50,7 +50,7 @@
       align-items: center;
       min-height: 36px;
       padding: 8px 9px;
-      border-radius: $radius-sm;
+      border-radius: $radius-xs; // concentric: panel 24 - padding 16
       border: 1px solid transparent;
       @include body(14px, $fw-medium);
       color: $text-secondary;

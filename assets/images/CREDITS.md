@@ -48,3 +48,9 @@ hero-office.webp, hero-office-sm.webp, svc-front-end.webp and svc-front-end-sm.w
 hero-careers.webp and hero-careers-sm.webp used to show an open-plan office by Arlington Research (https://unsplash.com/photos/kN_kViDchA0, Unsplash License). That photo was replaced on 2 December 2026 and is no longer used.
 
 people-awards.webp used to show rows of gold trophy cups by Florian Cordier (https://unsplash.com/photos/E6R0Kn8TKQg, Unsplash License). That photo was replaced on 2 December 2026 and is no longer used.
+
+## Supplied by FHRM
+
+| File | Shows | Source |
+|---|---|---|
+| leader-vickram-bindra.webp, leader-arvind-sehdev.webp, leader-firoz-nabi.webp, leader-aktar-sadat-shaik.webp, leader-shakil-ahmed.webp | Portraits of FHRM leaders, background replaced with the brand blue background | Provided by FHRM (3 December 2026) |

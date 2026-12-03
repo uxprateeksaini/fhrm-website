@@ -39,7 +39,7 @@
   &__image {
     position: relative;
     height: 320px;
-    border-radius: $radius-lg - 4px;
+    border-radius: $radius-lg;
     overflow: hidden;
     background: url('../images/hero-office-sm.webp') center / cover no-repeat;
     @include mq(tablet) { background-image: url('../images/hero-office.webp'); }
@@ -92,10 +92,13 @@
       white-space: nowrap;
       padding: 20px 28px 20px 24px;
       border-radius: $radius-md;
-      @include glass(0.9, 0.78);
+      // same frosted white as the hero eyebrows and service cards; a little
+      // more opaque here because it sits on a dark part of the photo
+      @include glass(0.94, 0.86);
 
       strong {
-        @include heading(40px);
+        @include heading(40px, $fw-medium);
+        color: $navy-600; // like the other stat figures
       }
 
       > span {
