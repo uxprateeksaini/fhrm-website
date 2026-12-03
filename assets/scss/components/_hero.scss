@@ -46,13 +46,19 @@
     // 1x desktops: the frame is at most 592 x 620, which the 700px file already covers
     @media (min-width: 1280px) and (max-resolution: 1.15dppx) { background-image: url('../images/hero-office-sm.webp'); }
 
-    // brand element: the logo squares in navy, straight on the photo's top-right corner
+    // brand element: the logo squares on a soft navy wash in the top-right corner
     &::before {
       content: '';
       position: absolute;
       inset: 0;
-      background: url("#{square-pattern('253575', '.3')}") right top / 174px 114px no-repeat;
-      @include mq(desktop) { background-size: 232px 152px; }
+      background:
+        var(--pattern) right top / 174px 114px no-repeat,
+        radial-gradient(circle 240px at 100% 0, rgba(27, 39, 89, 0.62) 0%, rgba(27, 39, 89, 0) 100%);
+      @include mq(desktop) {
+        background:
+          var(--pattern) right top / 232px 152px no-repeat,
+          radial-gradient(circle 320px at 100% 0, rgba(27, 39, 89, 0.62) 0%, rgba(27, 39, 89, 0) 100%);
+      }
     }
 
     @include mq(tablet) { height: 420px; }
@@ -60,6 +66,14 @@
       height: 620px;
       border-radius: $radius-xl;
       background-position: center;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0;
+        height: 300px;
+        background: linear-gradient(180deg, rgba(27, 39, 89, 0) 0%, rgba(27, 39, 89, 0.22) 50%, rgba(27, 39, 89, 0.45) 100%);
+      }
     }
   }
 
