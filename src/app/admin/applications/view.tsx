@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Anchor,
   Badge,
@@ -25,6 +25,7 @@ import { collection, deleteDoc, doc, limit, onSnapshot, orderBy, query, serverTi
 import { deleteObject, getBlob, ref } from 'firebase/storage';
 import { db, storage } from '@/lib/firebase-client';
 import { useAuth } from '../_components/auth';
+import { useUnsavedGuard } from '../_components/draft';
 
 const STATUSES = [
   { value: 'new', label: 'New', color: 'blue' },
@@ -59,6 +60,9 @@ type Application = {
   createdAt?: Timestamp | null;
 };
 
+// Unsaved edits per application; only fields that differ from what is stored
+type Change = { status?: string; notes?: string };
+
 const when = (t?: Timestamp | null) =>
   t ? t.toDate().toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '–';
 
@@ -78,6 +82,10 @@ export default function ApplicationsPage() {
   const [status, setStatus] = useState<string | null>(null);
   const [position, setPosition] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [changes, setChanges] = useState<Record<string, Change>>({});
+  const [saving, setSaving] = useState(false);
+  // One “Save your changes?” at a time, even if Escape and a click both ask to close
+  const asking = useRef(false);
 
   useEffect(
     () =>
@@ -88,6 +96,99 @@ export default function ApplicationsPage() {
       ),
     [],
   );
+
+  // Edits for applications that still exist (one may be deleted meanwhile)
+  const pending = useMemo(
+    () => Object.fromEntries(Object.entries(changes).filter(([id]) => apps?.some((a) => a.id === id))),
+    [changes, apps],
+  );
+  const dirty = Object.keys(pending).length > 0;
+  // Leaving the page (menu link, reload) with an unsaved panel asks first
+  useUnsavedGuard(dirty);
+
+  // Keep only what differs from the stored application, so undoing an edit clears it
+  const edit = (app: Application, patch: Change) =>
+    setChanges((all) => {
+      const next: Change = { ...all[app.id], ...patch };
+      if (next.status === app.status) delete next.status;
+      if (next.notes !== undefined && next.notes.trim() === (app.notes ?? '')) delete next.notes;
+      const rest = { ...all };
+      delete rest[app.id];
+      return Object.keys(next).length ? { ...rest, [app.id]: next } : rest;
+    });
+
+  const forget = (id: string) =>
+    setChanges((all) => {
+      const rest = { ...all };
+      delete rest[id];
+      return rest;
+    });
+
+  // Writes one application's status and notes; true when saved (or nothing to save)
+  async function save(id: string) {
+    const c = pending[id];
+    if (!c) return true;
+    setSaving(true);
+    try {
+      await updateDoc(doc(db, 'applications', id), {
+        ...(c.status !== undefined && { status: c.status }),
+        ...(c.notes !== undefined && { notes: c.notes.trim() }),
+        updatedAt: serverTimestamp(),
+        updatedBy: user?.email ?? '',
+      });
+      forget(id);
+      notifications.show({ color: 'green', message: 'Application updated.' });
+      return true;
+    } catch (err) {
+      fail('save the changes')(err);
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // Closing the panel with unsaved edits asks what to do with them
+  function close() {
+    const id = openId;
+    if (!id || !pending[id]) return setOpenId(null);
+    if (asking.current) return;
+    asking.current = true;
+    const modalId = modals.open({
+      title: 'Save your changes?',
+      onClose: () => {
+        asking.current = false;
+      },
+      children: (
+        <>
+          <Text size="sm">You changed this application’s status or notes. They are not saved yet.</Text>
+          <Group justify="flex-end" mt="lg" gap="xs">
+            <Button variant="default" onClick={() => modals.close(modalId)}>
+              Keep editing
+            </Button>
+            <Button
+              variant="light"
+              color="red"
+              onClick={() => {
+                modals.close(modalId);
+                forget(id);
+                setOpenId(null);
+              }}
+            >
+              Discard
+            </Button>
+            <Button
+              onClick={async () => {
+                modals.close(modalId);
+                if (await save(id)) setOpenId(null);
+              }}
+            >
+              Save & close
+            </Button>
+          </Group>
+        </>
+      ),
+    });
+  }
 
   const positions = useMemo(() => [...new Set((apps ?? []).map((a) => a.position))].sort(), [apps]);
   const shown = useMemo(() => {
@@ -104,16 +205,14 @@ export default function ApplicationsPage() {
 
   return (
     <>
-      <Group justify="space-between" mb="lg" align="flex-end">
-        <div>
-          <Title order={1} size="h2">
-            Applications
-          </Title>
-          <Text size="sm" c="dimmed">
-            Resumes submitted from the Careers page. HR also gets each one by email.
-          </Text>
-        </div>
-      </Group>
+      <div style={{ marginBottom: 'var(--mantine-spacing-lg)' }}>
+        <Title order={1} size="h2">
+          Applications
+        </Title>
+        <Text size="sm" c="dimmed">
+          Resumes submitted from the Careers page. HR also gets each one by email. Open one to change its status or notes.
+        </Text>
+      </div>
 
       <Group mb="md" gap="sm" align="flex-end">
         <TextInput
@@ -186,25 +285,40 @@ export default function ApplicationsPage() {
         </Text>
       )}
 
-      <Drawer opened={!!current} onClose={() => setOpenId(null)} position="right" size="lg" title={<Text fw={700}>{current?.fullName}</Text>}>
-        {current && <Details key={current.id} app={current} staff={user?.email ?? ''} onDeleted={() => setOpenId(null)} />}
+      <Drawer opened={!!current} onClose={close} position="right" size="lg" title={<Text fw={700}>{current?.fullName}</Text>}>
+        {current && (
+          <Details
+            key={current.id}
+            app={current}
+            change={pending[current.id]}
+            onChange={(patch) => edit(current, patch)}
+            saving={saving}
+            onSave={() => void save(current.id)}
+            onDiscard={() => forget(current.id)}
+            onDeleted={() => {
+              forget(current.id);
+              setOpenId(null);
+            }}
+          />
+        )}
       </Drawer>
     </>
   );
 }
 
-function Details({ app, staff, onDeleted }: { app: Application; staff: string; onDeleted: () => void }) {
-  const [notes, setNotes] = useState(app.notes ?? '');
+type DetailsProps = {
+  app: Application;
+  change?: Change;
+  saving: boolean;
+  onChange: (patch: Change) => void;
+  onSave: () => void;
+  onDiscard: () => void;
+  onDeleted: () => void;
+};
+
+// Status and notes are a draft until saved, here for this application or at the top for all
+function Details({ app, change, saving, onChange, onSave, onDiscard, onDeleted }: DetailsProps) {
   const [downloading, setDownloading] = useState(false);
-  const stamp = { updatedAt: serverTimestamp(), updatedBy: staff };
-
-  const setStatus = (status: string | null) =>
-    status && updateDoc(doc(db, 'applications', app.id), { status, ...stamp }).catch(fail('update the status'));
-
-  const saveNotes = () =>
-    updateDoc(doc(db, 'applications', app.id), { notes: notes.trim(), ...stamp })
-      .then(() => notifications.show({ color: 'green', message: 'Notes saved.' }))
-      .catch(fail('save the notes'));
 
   // Fetched through the Storage SDK so the security rules apply (no public link is created)
   async function download() {
@@ -229,7 +343,7 @@ function Details({ app, staff, onDeleted }: { app: Application; staff: string; o
       title: 'Delete this application?',
       children: (
         <Text size="sm">
-          {app.fullName}’s application and resume will be removed permanently. Use this when the candidate asks for their data to be
+          {app.fullName}’s application and resume will be removed permanently, along with any unsaved edits to it. Use this when the candidate asks for their data to be
           deleted, or when it no longer needs to be kept.
         </Text>
       ),
@@ -270,8 +384,8 @@ function Details({ app, staff, onDeleted }: { app: Application; staff: string; o
           label="Status"
           allowDeselect={false}
           data={STATUSES.map(({ value, label }) => ({ value, label }))}
-          value={app.status}
-          onChange={setStatus}
+          value={change?.status ?? app.status}
+          onChange={(v) => v && onChange({ status: v })}
         />
         <Button onClick={download} loading={downloading}>
           Download resume
@@ -310,16 +424,28 @@ function Details({ app, staff, onDeleted }: { app: Application; staff: string; o
         maxLength={2000}
         autosize
         minRows={3}
-        value={notes}
-        onChange={(e) => setNotes(e.currentTarget.value)}
+        value={change?.notes ?? app.notes ?? ''}
+        onChange={(e) => onChange({ notes: e.currentTarget.value })}
       />
       <Group justify="space-between">
-        <Button variant="subtle" color="red" onClick={confirmDelete}>
+        <Button variant="subtle" color="red" onClick={confirmDelete} disabled={saving}>
           Delete application
         </Button>
-        <Button variant="default" onClick={saveNotes} disabled={notes.trim() === (app.notes ?? '')}>
-          Save notes
-        </Button>
+        <Group gap="xs">
+          {change && (
+            <>
+              <Text size="sm" c="orange.8" fw={500}>
+                Unsaved changes
+              </Text>
+              <Button variant="default" onClick={onDiscard} disabled={saving}>
+                Discard
+              </Button>
+            </>
+          )}
+          <Button onClick={onSave} loading={saving} disabled={!change}>
+            Save changes
+          </Button>
+        </Group>
       </Group>
     </Stack>
   );

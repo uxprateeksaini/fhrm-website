@@ -25,6 +25,7 @@ import { httpsCallable } from 'firebase/functions';
 import { db, functions } from '@/lib/firebase-client';
 import { ROLES, ROLE_LABEL, useAuth, type Role } from '../_components/auth';
 import { PageHeader } from '../_components/page-header';
+import { RolesGuide } from '../_components/role-access';
 
 type Staff = { id: string; email: string; name?: string; role: Role; disabled?: boolean; createdAt?: Timestamp | null };
 type Activity = { id: string; actor: string; action: string; details: Record<string, unknown>; at?: Timestamp | null };
@@ -233,6 +234,8 @@ export default function UsersPage() {
           </Table.ScrollContainer>
         </Card>
       )}
+
+      <RolesGuide />
 
       <Title order={2} size="h4" mt="xl" mb="sm">
         Recent changes

@@ -6,6 +6,7 @@ import { Button, Card, Group, SimpleGrid, Text, Title } from '@mantine/core';
 import { collection, getCountFromServer, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase-client';
 import { ACCESS, can, useAuth } from './_components/auth';
+import { MyAccess } from './_components/role-access';
 
 type Tile = {
   section: keyof typeof ACCESS;
@@ -84,6 +85,7 @@ export default function Dashboard() {
       <Text size="sm" c="dimmed" mt="xl">
         Edits on a page are kept as a draft until you click “Save changes”; the website updates about a minute later.
       </Text>
+      {role && <MyAccess role={role} />}
     </>
   );
 }
