@@ -1834,17 +1834,6 @@ body.menu-open {
     background-image: url("../images/hero-office-sm.webp");
   }
 }
-.home-hero__image::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--pattern) right top/174px 114px no-repeat, radial-gradient(circle 240px at 100% 0, rgba(27, 39, 89, 0.62) 0%, rgba(27, 39, 89, 0) 100%);
-}
-@media (min-width: 1280px) {
-  .home-hero__image::before {
-    background: var(--pattern) right top/232px 152px no-repeat, radial-gradient(circle 320px at 100% 0, rgba(27, 39, 89, 0.62) 0%, rgba(27, 39, 89, 0) 100%);
-  }
-}
 @media (min-width: 768px) {
   .home-hero__image {
     height: 420px;
@@ -1855,13 +1844,6 @@ body.menu-open {
     height: 620px;
     border-radius: 32px;
     background-position: center;
-  }
-  .home-hero__image::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 300px;
-    background: linear-gradient(180deg, rgba(27, 39, 89, 0) 0%, rgba(27, 39, 89, 0.22) 50%, rgba(27, 39, 89, 0.45) 100%);
   }
 }
 .home-hero__stat {
