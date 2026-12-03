@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import {
   ActionIcon,
   Avatar,
@@ -13,83 +13,47 @@ import {
   Group,
   Image,
   Loader,
-  Select,
+  Radio,
   Stack,
   Switch,
   Table,
   Text,
   TextInput,
-  Title,
 } from '@mantine/core';
-import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
-import { addDoc, collection, deleteDoc, doc, onSnapshot, serverTimestamp, updateDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase-client';
-import { LEADER_GROUPS, initials, type Leader, type Photo } from '@/lib/content-shared';
-import { useAuth } from '../_components/auth';
+import { LEADER_GROUPS, initials, type Leader } from '@/lib/content-shared';
 import { RichText } from '../_components/rich-text';
-import { IMAGE_ACCEPT, LEADER_FIT, errorMessage, removeImage, uploadImage } from '../_components/images';
-import { move } from '../_components/reorder';
+import { IMAGE_ACCEPT, LEADER_FIT, errorMessage, uploadImage } from '../_components/images';
+import { isNew, newId, useDraftList } from '../_components/draft';
+import { PageHeader } from '../_components/page-header';
 
-type Draft = Omit<Leader, 'id'> & { id?: string };
-const EMPTY: Draft = { name: '', role: '', group: 'team', bio: '', linkedin: '', photo: null, visible: true, order: 1000 };
+const EMPTY: Omit<Leader, 'id'> = { name: '', role: '', group: 'team', bio: '', linkedin: '', photo: null, visible: true, order: 1000 };
 
-const fail = (what: string) => (err: unknown) => {
-  console.error(err);
-  notifications.show({ color: 'red', title: `Could not ${what}`, message: errorMessage(err, 'You may not have permission, or the connection failed.') });
-};
-
-export default function LeadersPage() {
-  const { user } = useAuth();
-  const [leaders, setLeaders] = useState<Leader[] | null>(null);
-  const [draft, setDraft] = useState<Draft | null>(null);
-
-  useEffect(
-    () =>
-      onSnapshot(
-        collection(db, 'leaders'),
-        (snap) =>
-          setLeaders(
-            snap.docs
-              .map((d) => ({ ...EMPTY, ...(d.data() as Partial<Leader>), id: d.id }) as Leader)
-              .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name)),
-          ),
-        fail('load leaders'),
-      ),
-    [],
-  );
-
-  const stamp = () => ({ updatedAt: serverTimestamp(), updatedBy: user?.email ?? '' });
-
-  const confirmDelete = (l: Leader) =>
-    modals.openConfirmModal({
-      title: 'Remove this leader?',
-      children: <Text size="sm">{l.name} will be removed from the Leadership page permanently. To hide them for now, switch off “Show”.</Text>,
-      labels: { confirm: 'Remove', cancel: 'Cancel' },
-      confirmProps: { color: 'red' },
-      onConfirm: async () => {
-        try {
-          await deleteDoc(doc(db, 'leaders', l.id));
-          await removeImage(l.photo?.path);
-        } catch (err) {
-          fail('remove the leader')(err);
-        }
-      },
-    });
+export default function LeadershipPage() {
+  const list = useDraftList<Leader>('leaders', EMPTY, {
+    sort: (a, b) => a.order - b.order || a.name.localeCompare(b.name),
+    renumber: true,
+    images: (l) => [l.photo?.path],
+    savedMessage: 'The Leadership page will update in about a minute.',
+  });
+  const [editing, setEditing] = useState<Leader | null>(null);
+  const leaders = list.items;
+  const sameGroup = (a: Leader, b: Leader) => a.group === b.group;
 
   return (
     <>
-      <Group justify="space-between" mb="lg">
-        <div>
-          <Title order={1} size="h2">
-            Leadership
-          </Title>
-          <Text size="sm" c="dimmed">
-            Profiles on the Leadership page, in the order shown here.
-          </Text>
-        </div>
-        <Button onClick={() => setDraft({ ...EMPTY, order: (leaders?.at(-1)?.order ?? 0) + 10 })}>Add leader</Button>
-      </Group>
+      <PageHeader
+        title="Leadership"
+        description="Profiles on the Leadership page, in the order shown here."
+        dirty={list.dirty}
+        saving={list.saving}
+        onSave={list.save}
+        onDiscard={list.discard}
+      >
+        <Button variant="light" onClick={() => setEditing({ ...EMPTY, id: newId() })}>
+          Add leader
+        </Button>
+      </PageHeader>
 
       {!leaders ? (
         <Center py="xl">
@@ -97,14 +61,13 @@ export default function LeadersPage() {
         </Center>
       ) : (
         LEADER_GROUPS.map((g) => {
-          const list = leaders.filter((l) => l.group === g.value);
-          const ids = list.map((l) => l.id);
+          const group = leaders.filter((l) => l.group === g.value);
           return (
             <Card withBorder p={0} mb="lg" key={g.value}>
               <Text fw={600} px="md" pt="md" pb="xs">
                 {g.value === 'featured' ? 'Featured profiles' : 'Leadership team'}
               </Text>
-              {!list.length ? (
+              {!group.length ? (
                 <Text c="dimmed" size="sm" px="md" pb="md">
                   Nobody in this group.
                 </Text>
@@ -112,7 +75,7 @@ export default function LeadersPage() {
                 <Table.ScrollContainer minWidth={600}>
                   <Table verticalSpacing="sm">
                     <Table.Tbody>
-                      {list.map((l, i) => (
+                      {group.map((l, i) => (
                         <Table.Tr key={l.id} opacity={l.visible ? 1 : 0.55}>
                           <Table.Td w={56}>
                             <Avatar src={l.photo?.src} radius="xl" color="navy">
@@ -120,7 +83,14 @@ export default function LeadersPage() {
                             </Avatar>
                           </Table.Td>
                           <Table.Td>
-                            <Text fw={600}>{l.name}</Text>
+                            <Text fw={600}>
+                              {l.name}{' '}
+                              {isNew(l.id) && (
+                                <Text span size="xs" c="blue">
+                                  (new)
+                                </Text>
+                              )}
+                            </Text>
                             <Text size="xs" c="dimmed">
                               {l.role}
                             </Text>
@@ -140,34 +110,25 @@ export default function LeadersPage() {
                             </Group>
                           </Table.Td>
                           <Table.Td>
-                            <Switch
-                              label="Show"
-                              checked={l.visible}
-                              onChange={() => updateDoc(doc(db, 'leaders', l.id), { visible: !l.visible, ...stamp() }).catch(fail('update'))}
-                            />
+                            <Switch label="Show" checked={l.visible} onChange={() => list.update(l.id, { visible: !l.visible })} />
                           </Table.Td>
                           <Table.Td>
                             <Group gap={4} justify="flex-end" wrap="nowrap">
-                              <ActionIcon
-                                variant="subtle"
-                                aria-label={`Move ${l.name} up`}
-                                disabled={i === 0}
-                                onClick={() => move('leaders', ids, i, -1).catch(fail('reorder'))}
-                              >
+                              <ActionIcon variant="subtle" aria-label={`Move ${l.name} up`} disabled={i === 0} onClick={() => list.move(l.id, -1, sameGroup)}>
                                 ↑
                               </ActionIcon>
                               <ActionIcon
                                 variant="subtle"
                                 aria-label={`Move ${l.name} down`}
-                                disabled={i === list.length - 1}
-                                onClick={() => move('leaders', ids, i, 1).catch(fail('reorder'))}
+                                disabled={i === group.length - 1}
+                                onClick={() => list.move(l.id, 1, sameGroup)}
                               >
                                 ↓
                               </ActionIcon>
-                              <Button size="xs" variant="default" onClick={() => setDraft(l)}>
+                              <Button size="xs" variant="default" onClick={() => setEditing(l)}>
                                 Edit
                               </Button>
-                              <ActionIcon variant="subtle" color="red" aria-label={`Remove ${l.name}`} onClick={() => confirmDelete(l)}>
+                              <ActionIcon variant="subtle" color="red" aria-label={`Remove ${l.name}`} onClick={() => list.remove(l.id)}>
                                 ✕
                               </ActionIcon>
                             </Group>
@@ -184,72 +145,62 @@ export default function LeadersPage() {
       )}
 
       <Drawer
-        opened={!!draft}
-        onClose={() => setDraft(null)}
+        opened={!!editing}
+        onClose={() => setEditing(null)}
         position="right"
         size="xl"
-        title={<Text fw={700}>{draft?.id ? 'Edit leader' : 'New leader'}</Text>}
+        title={<Text fw={700}>{editing && !isNew(editing.id) ? 'Edit leader' : 'New leader'}</Text>}
       >
-        {draft && <LeaderForm key={draft.id ?? 'new'} initial={draft} stamp={stamp} onDone={() => setDraft(null)} />}
+        {editing && (
+          <LeaderForm
+            key={editing.id}
+            initial={editing}
+            onUpload={list.trackUpload}
+            onApply={(l) => {
+              list.upsert(l);
+              setEditing(null);
+            }}
+            onCancel={() => setEditing(null)}
+          />
+        )}
       </Drawer>
     </>
   );
 }
 
-function LeaderForm({ initial, stamp, onDone }: { initial: Draft; stamp: () => object; onDone: () => void }) {
-  const [d, setD] = useState<Draft>(initial);
-  const [saving, setSaving] = useState(false);
+type FormProps = { initial: Leader; onUpload: (path: string) => void; onApply: (l: Leader) => void; onCancel: () => void };
+
+function LeaderForm({ initial, onUpload, onApply, onCancel }: FormProps) {
+  const [d, setD] = useState<Leader>(initial);
   const [uploading, setUploading] = useState(false);
-  // Photos uploaded in this form but not (yet) saved: removed again on cancel
-  const pending = useRef<string[]>([]);
 
   async function pickPhoto(file: File | null) {
     if (!file) return;
     setUploading(true);
     try {
-      const photo: Photo = await uploadImage(file, 'leaders', LEADER_FIT);
-      pending.current.push(photo.path);
+      const photo = await uploadImage(file, 'leaders', LEADER_FIT);
+      onUpload(photo.path);
       setD((x) => ({ ...x, photo }));
     } catch (err) {
-      fail('upload the photo')(err);
+      console.error(err);
+      notifications.show({ color: 'red', title: 'Could not upload the photo', message: errorMessage(err) });
     } finally {
       setUploading(false);
     }
   }
 
-  async function cancel() {
-    await Promise.all(pending.current.map((p) => removeImage(p).catch(() => {})));
-    onDone();
-  }
-
-  async function save(e: FormEvent) {
+  function apply(e: FormEvent) {
     e.preventDefault();
     const linkedin = d.linkedin.trim();
     if (linkedin && !/^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(linkedin)) {
       notifications.show({ color: 'red', message: 'Enter a LinkedIn link starting with https://www.linkedin.com/' });
       return;
     }
-    setSaving(true);
-    const { id, ...data } = d;
-    const clean = { ...data, name: data.name.trim(), role: data.role.trim(), linkedin, ...stamp() };
-    try {
-      if (id) await updateDoc(doc(db, 'leaders', id), clean);
-      else await addDoc(collection(db, 'leaders'), { ...clean, createdAt: serverTimestamp() });
-      // Tidy up: the previous photo, and any uploaded here but replaced before saving
-      const keep = d.photo?.path;
-      const old = [initial.photo?.path, ...pending.current].filter((p): p is string => !!p && p !== keep);
-      await Promise.all(old.map((p) => removeImage(p).catch(() => {})));
-      notifications.show({ color: 'green', title: 'Saved', message: 'The Leadership page will update in a few seconds.' });
-      onDone();
-    } catch (err) {
-      fail('save')(err);
-    } finally {
-      setSaving(false);
-    }
+    onApply({ ...d, name: d.name.trim(), role: d.role.trim(), linkedin });
   }
 
   return (
-    <form onSubmit={save}>
+    <form onSubmit={apply}>
       <Stack>
         <Group align="flex-start" wrap="nowrap">
           {d.photo ? (
@@ -287,15 +238,20 @@ function LeaderForm({ initial, stamp, onDone }: { initial: Draft; stamp: () => o
 
         <TextInput label="Name" required maxLength={100} value={d.name} onChange={(e) => setD({ ...d, name: e.currentTarget.value })} />
         <TextInput label="Job title" required maxLength={150} value={d.role} onChange={(e) => setD({ ...d, role: e.currentTarget.value })} />
-        <Select
+        <Radio.Group
           label="Where it appears"
-          allowDeselect={false}
-          data={LEADER_GROUPS}
           value={d.group}
-          onChange={(v) => v && setD({ ...d, group: v as Draft['group'] })}
-        />
+          onChange={(v) => setD({ ...d, group: v as Leader['group'] })}
+        >
+          <Stack gap="xs" mt={6}>
+            {LEADER_GROUPS.map((g) => (
+              <Radio key={g.value} value={g.value} label={g.label} description={g.description} />
+            ))}
+          </Stack>
+        </Radio.Group>
         <TextInput
           label="LinkedIn profile"
+          maxLength={200}
           type="url"
           placeholder="https://www.linkedin.com/in/…"
           value={d.linkedin}
@@ -308,12 +264,15 @@ function LeaderForm({ initial, stamp, onDone }: { initial: Draft; stamp: () => o
             : 'The full biography is shown beside the photo.'}
         </Text>
         <Switch label="Show on the website" checked={d.visible} onChange={(e) => setD({ ...d, visible: e.currentTarget.checked })} />
+        <Text size="xs" c="dimmed">
+          Goes live when you click “Save changes” on the page.
+        </Text>
         <Group justify="flex-end">
-          <Button variant="default" onClick={cancel}>
+          <Button variant="default" onClick={onCancel}>
             Cancel
           </Button>
-          <Button type="submit" loading={saving} disabled={uploading}>
-            Save
+          <Button type="submit" disabled={uploading}>
+            Apply
           </Button>
         </Group>
       </Stack>

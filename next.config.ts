@@ -12,6 +12,16 @@ const nextConfig: NextConfig = {
     content: { stale: 300, revalidate: 60, expire: 60 * 60 * 24 * 365 },
   },
   partialPrefetching: true,
+  // The admin panel is organised by website page; old section links still work
+  async redirects() {
+    return [
+      ['jobs', 'careers'],
+      ['leaders', 'leadership'],
+      ['gallery', 'people-culture'],
+      ['milestones', 'about'],
+      ['settings', 'contact'],
+    ].map(([from, to]) => ({ source: `/admin/${from}`, destination: `/admin/${to}`, permanent: false }));
+  },
   experimental: {
     // one 404 page for the site and /admin, which have separate root layouts
     globalNotFound: true,

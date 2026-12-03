@@ -119,6 +119,7 @@ export default function ApplicationsPage() {
         <TextInput
           label="Search"
           placeholder="Name, email, phone or city"
+          maxLength={100}
           value={search}
           onChange={(e) => setSearch(e.currentTarget.value)}
           w={260}
@@ -306,6 +307,7 @@ function Details({ app, staff, onDeleted }: { app: Application; staff: string; o
       <Textarea
         label="HR notes"
         description="Only staff see these"
+        maxLength={2000}
         autosize
         minRows={3}
         value={notes}

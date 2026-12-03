@@ -258,7 +258,7 @@ export default async function CareersPage() {
                   </legend>
                   <div className="field">
                     <label htmlFor="full-name">Full name</label>
-                    <input id="full-name" name="full-name" type="text" placeholder="Enter full name" required autoComplete="name" />
+                    <input id="full-name" maxLength={80} name="full-name" type="text" placeholder="Enter full name" required autoComplete="name" />
                     <p className="field__error" id="full-name-error">
                       <svg
                         viewBox="0 0 24 24"
@@ -278,7 +278,7 @@ export default async function CareersPage() {
                   </div>
                   <div className="field">
                     <label htmlFor="email">Email</label>
-                    <input id="email" name="email" type="email" placeholder="name@example.com" required autoComplete="email" />
+                    <input id="email" maxLength={100} name="email" type="email" placeholder="name@example.com" required autoComplete="email" />
                     <p className="field__error" id="email-error">
                       <svg
                         viewBox="0 0 24 24"
@@ -327,7 +327,7 @@ export default async function CareersPage() {
                   </div>
                   <div className="field">
                     <label htmlFor="city">Current city</label>
-                    <input id="city" name="city" type="text" placeholder="Enter current city" required autoComplete="address-level2" />
+                    <input id="city" maxLength={60} name="city" type="text" placeholder="Enter current city" required autoComplete="address-level2" />
                     <p className="field__error" id="city-error">
                       <svg
                         viewBox="0 0 24 24"
@@ -380,7 +380,7 @@ export default async function CareersPage() {
                   </div>
                   <div className="field">
                     <label htmlFor="qualification">Highest qualification</label>
-                    <input id="qualification" name="qualification" type="text" placeholder="Enter highest qualification" required />
+                    <input id="qualification" maxLength={100} name="qualification" type="text" placeholder="Enter highest qualification" required />
                     <p className="field__error" id="qualification-error">
                       <svg
                         viewBox="0 0 24 24"
@@ -400,7 +400,7 @@ export default async function CareersPage() {
                   </div>
                   <div className="field">
                     <label htmlFor="total-experience">Total experience</label>
-                    <input id="total-experience" name="total-experience" type="text" placeholder="e.g. 3 years" required />
+                    <input id="total-experience" maxLength={30} name="total-experience" type="text" placeholder="e.g. 3 years" required />
                     <p className="field__error" id="total-experience-error">
                       <svg
                         viewBox="0 0 24 24"
@@ -422,7 +422,7 @@ export default async function CareersPage() {
                     <label htmlFor="relevant-experience">
                       Relevant experience <span className="optional">(optional)</span>
                     </label>
-                    <input id="relevant-experience" name="relevant-experience" type="text" placeholder="e.g. 2 years" />
+                    <input id="relevant-experience" maxLength={30} name="relevant-experience" type="text" placeholder="e.g. 2 years" />
                     <p className="field__error" id="relevant-experience-error">
                       <svg
                         viewBox="0 0 24 24"
@@ -444,7 +444,7 @@ export default async function CareersPage() {
                     <label htmlFor="employer">
                       Current employer <span className="optional">(optional)</span>
                     </label>
-                    <input id="employer" name="employer" type="text" placeholder="Enter current employer" />
+                    <input id="employer" maxLength={100} name="employer" type="text" placeholder="Enter current employer" />
                     <p className="field__error" id="employer-error">
                       <svg
                         viewBox="0 0 24 24"
@@ -466,7 +466,7 @@ export default async function CareersPage() {
                     <label htmlFor="notice">
                       Notice period <span className="optional">(optional)</span>
                     </label>
-                    <input id="notice" name="notice" type="text" placeholder="e.g. 30 days" />
+                    <input id="notice" maxLength={30} name="notice" type="text" placeholder="e.g. 30 days" />
                     <p className="field__error" id="notice-error">
                       <svg
                         viewBox="0 0 24 24"
@@ -517,7 +517,7 @@ export default async function CareersPage() {
                     <label htmlFor="additional">
                       Additional information <span className="optional">(optional)</span>
                     </label>
-                    <textarea id="additional" name="additional" placeholder="Add any additional information" />
+                    <textarea id="additional" maxLength={1000} name="additional" placeholder="Add any additional information" />
                     <p className="field__error" id="additional-error">
                       <svg
                         viewBox="0 0 24 24"

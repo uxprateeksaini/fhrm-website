@@ -12,29 +12,29 @@ import {
   Loader,
   Menu,
   Modal,
-  Select,
+  Radio,
   Stack,
   Table,
   Text,
   TextInput,
   Title,
 } from '@mantine/core';
-import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import { collection, limit, onSnapshot, orderBy, query, type Timestamp } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { db, functions } from '@/lib/firebase-client';
 import { ROLES, ROLE_LABEL, useAuth, type Role } from '../_components/auth';
+import { PageHeader } from '../_components/page-header';
 
 type Staff = { id: string; email: string; name?: string; role: Role; disabled?: boolean; createdAt?: Timestamp | null };
 type Activity = { id: string; actor: string; action: string; details: Record<string, unknown>; at?: Timestamp | null };
 
 const ROLE_HELP: Record<Role, string> = {
-  admin: 'Everything, including managing users',
-  hr: 'Jobs, applications and enquiries',
-  editor: 'Site settings, website content and enquiries',
+  admin: 'Everything: all website pages, applications, enquiries and managing users',
+  hr: 'Careers (jobs), job applications and enquiries',
+  editor: 'Website pages (Home, About, Leadership, People & Culture, Contact) and enquiries',
 };
-const roleOptions = ROLES.map((r) => ({ value: r, label: `${ROLE_LABEL[r]} – ${ROLE_HELP[r]}` }));
+
 
 // What the functions return after creating a password link; emailed is false when the email didn't go out
 type Invite = { passwordLink: string | null; emailed: boolean };
@@ -89,28 +89,45 @@ export default function UsersPage() {
 
   const emailOf = useMemo(() => Object.fromEntries((staff ?? []).map((s) => [s.id, s.email])), [staff]);
 
-  const changeRole = (s: Staff, role: Role) =>
-    updateStaffUser({ uid: s.id, role })
-      .then(() => notifications.show({ color: 'green', message: `${s.email} is now ${ROLE_LABEL[role]}. They will need to sign in again.` }))
-      .catch(fail('change the role'));
+  // Role and enable/disable changes wait as a draft until “Save changes”, like the website pages
+  type Change = { role?: Role; disabled?: boolean };
+  const [changes, setChanges] = useState<Record<string, Change>>({});
+  const [saving, setSaving] = useState(false);
 
-  const toggleDisabled = (s: Staff) =>
-    modals.openConfirmModal({
-      title: s.disabled ? 'Enable this account?' : 'Disable this account?',
-      children: (
-        <Text size="sm">
-          {s.disabled
-            ? `${s.email} will be able to sign in again with their ${ROLE_LABEL[s.role]} access.`
-            : `${s.email} will be signed out and lose access straight away. You can enable the account again later.`}
-        </Text>
-      ),
-      labels: { confirm: s.disabled ? 'Enable' : 'Disable', cancel: 'Cancel' },
-      confirmProps: { color: s.disabled ? 'navy' : 'red' },
-      onConfirm: () =>
-        updateStaffUser({ uid: s.id, disabled: !s.disabled })
-          .then(() => notifications.show({ color: 'green', message: s.disabled ? 'Account enabled.' : 'Account disabled.' }))
-          .catch(fail('update the account')),
+  const draftOf = (s: Staff) => ({ role: changes[s.id]?.role ?? s.role, disabled: changes[s.id]?.disabled ?? !!s.disabled });
+  // Keep only fields that differ from what is saved, so undoing a change by hand clears it
+  const change = (s: Staff, patch: Change) =>
+    setChanges((cur) => {
+      const next: Change = { ...cur[s.id], ...patch };
+      if (next.role === s.role) delete next.role;
+      if (next.disabled === !!s.disabled) delete next.disabled;
+      const rest = Object.fromEntries(Object.entries(cur).filter(([id]) => id !== s.id));
+      return Object.keys(next).length ? { ...rest, [s.id]: next } : rest;
     });
+  // Drop changes for accounts that are gone, or already match (e.g. changed elsewhere)
+  const pending = Object.entries(changes).filter(([id]) => staff?.some((s) => s.id === id));
+  const dirty = pending.length > 0;
+
+  async function save() {
+    setSaving(true);
+    const done: string[] = [];
+    try {
+      for (const [uid, c] of pending) {
+        await updateStaffUser({ uid, ...c });
+        done.push(uid);
+      }
+      notifications.show({
+        color: 'green',
+        title: 'Changes saved',
+        message: 'Anyone whose role changed will need to sign in again; disabled accounts are signed out.',
+      });
+    } catch (err) {
+      fail('save the changes')(err);
+    } finally {
+      setChanges((cur) => Object.fromEntries(Object.entries(cur).filter(([id]) => !done.includes(id))));
+      setSaving(false);
+    }
+  }
 
   const resend = (s: Staff) =>
     resendStaffInvite({ uid: s.id })
@@ -119,17 +136,18 @@ export default function UsersPage() {
 
   return (
     <>
-      <Group justify="space-between" mb="lg">
-        <div>
-          <Title order={1} size="h2">
-            Users
-          </Title>
-          <Text size="sm" c="dimmed">
-            Staff who can sign in to this admin panel, and what each one can do.
-          </Text>
-        </div>
-        <Button onClick={() => setAdding(true)}>Add user</Button>
-      </Group>
+      <PageHeader
+        title="Users"
+        description="Staff who can sign in to this admin panel, and what each one can do."
+        dirty={dirty}
+        saving={saving}
+        onSave={save}
+        onDiscard={() => setChanges({})}
+      >
+        <Button variant="light" onClick={() => setAdding(true)}>
+          Add user
+        </Button>
+      </PageHeader>
 
       {!staff ? (
         <Center py="xl">
@@ -142,7 +160,7 @@ export default function UsersPage() {
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>User</Table.Th>
-                  <Table.Th w={180}>Role</Table.Th>
+                  <Table.Th w={290}>Role</Table.Th>
                   <Table.Th>Status</Table.Th>
                   <Table.Th />
                 </Table.Tr>
@@ -150,8 +168,10 @@ export default function UsersPage() {
               <Table.Tbody>
                 {staff.map((s) => {
                   const me = s.id === user?.uid;
+                  const d = draftOf(s);
+                  const changed = !!changes[s.id];
                   return (
-                    <Table.Tr key={s.id} opacity={s.disabled ? 0.6 : 1}>
+                    <Table.Tr key={s.id} opacity={d.disabled ? 0.6 : 1}>
                       <Table.Td>
                         <Group gap={6} wrap="nowrap">
                           <Text fw={600}>{s.name || s.email}</Text>
@@ -159,6 +179,11 @@ export default function UsersPage() {
                             <Badge size="xs" variant="outline">
                               You
                             </Badge>
+                          )}
+                          {changed && (
+                            <Text span size="xs" c="orange.8">
+                              (changed)
+                            </Text>
                           )}
                         </Group>
                         {s.name && (
@@ -168,19 +193,17 @@ export default function UsersPage() {
                         )}
                       </Table.Td>
                       <Table.Td>
-                        <Select
-                          size="xs"
-                          aria-label={`Role for ${s.email}`}
-                          allowDeselect={false}
-                          disabled={me || s.disabled}
-                          data={ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))}
-                          value={s.role}
-                          onChange={(v) => v && v !== s.role && changeRole(s, v as Role)}
-                        />
+                        <Radio.Group value={d.role} onChange={(v) => change(s, { role: v as Role })}>
+                          <Group gap="md" wrap="nowrap" role="radiogroup" aria-label={`Role for ${s.email}`}>
+                            {ROLES.map((r) => (
+                              <Radio key={r} size="xs" value={r} label={ROLE_LABEL[r]} disabled={me || d.disabled} />
+                            ))}
+                          </Group>
+                        </Radio.Group>
                       </Table.Td>
                       <Table.Td>
-                        <Badge color={s.disabled ? 'gray' : 'green'} variant="light">
-                          {s.disabled ? 'Disabled' : 'Active'}
+                        <Badge color={d.disabled ? 'gray' : 'green'} variant="light">
+                          {d.disabled ? 'Disabled' : 'Active'}
                         </Badge>
                       </Table.Td>
                       <Table.Td>
@@ -194,8 +217,8 @@ export default function UsersPage() {
                               </Menu.Target>
                               <Menu.Dropdown>
                                 {!s.disabled && <Menu.Item onClick={() => resend(s)}>Send a new password link</Menu.Item>}
-                                <Menu.Item color={s.disabled ? undefined : 'red'} onClick={() => toggleDisabled(s)}>
-                                  {s.disabled ? 'Enable account' : 'Disable account'}
+                                <Menu.Item color={d.disabled ? undefined : 'red'} onClick={() => change(s, { disabled: !d.disabled })}>
+                                  {d.disabled ? 'Enable account' : 'Disable account'}
                                 </Menu.Item>
                               </Menu.Dropdown>
                             </Menu>
@@ -336,8 +359,14 @@ function AddUser({ opened, onClose, onCreated }: { opened: boolean; onClose: () 
       <form onSubmit={submit}>
         <Stack>
           <TextInput label="Name" value={name} onChange={(e) => setName(e.currentTarget.value)} maxLength={100} />
-          <TextInput label="Work email" type="email" required value={email} onChange={(e) => setEmail(e.currentTarget.value)} />
-          <Select label="Role" allowDeselect={false} data={roleOptions} value={role} onChange={(v) => v && setRole(v as Role)} />
+          <TextInput label="Work email" type="email" required maxLength={100} value={email} onChange={(e) => setEmail(e.currentTarget.value)} />
+          <Radio.Group label="Role" value={role} onChange={(v) => setRole(v as Role)}>
+            <Stack gap="xs" mt={6}>
+              {ROLES.map((r) => (
+                <Radio key={r} value={r} label={ROLE_LABEL[r]} description={ROLE_HELP[r]} />
+              ))}
+            </Stack>
+          </Radio.Group>
           {error && (
             <Alert color="red" variant="light">
               {error}

@@ -27,7 +27,7 @@ const TILES: Tile[] = [
   },
   {
     section: 'inquiries',
-    caption: 'New enquiries from the Contact page',
+    caption: 'Unread enquiries from the Contact page',
     href: '/admin/inquiries',
     action: 'Read enquiries',
     count: { collection: 'inquiries', field: 'status', value: 'new' },
@@ -35,11 +35,11 @@ const TILES: Tile[] = [
   {
     section: 'jobs',
     caption: 'Open roles on the Careers page',
-    href: '/admin/jobs',
+    href: '/admin/careers',
     action: 'Manage jobs',
     count: { collection: 'jobs', field: 'isOpen', value: true },
   },
-  { section: 'settings', caption: 'Contact details, offices and home page figures', title: 'Site settings', href: '/admin/settings', action: 'Edit settings' },
+  { section: 'settings', caption: 'Home page figures, contact details and offices', title: 'Website pages', href: '/admin/home', action: 'Edit pages' },
 ];
 
 function CountTile({ tile }: { tile: Tile }) {
@@ -82,7 +82,7 @@ export default function Dashboard() {
         ))}
       </SimpleGrid>
       <Text size="sm" c="dimmed" mt="xl">
-        Changes you save appear on the website within a few seconds.
+        Edits on a page are kept as a draft until you click “Save changes”; the website updates about a minute later.
       </Text>
     </>
   );

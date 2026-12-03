@@ -17,12 +17,26 @@ const text = (fd: FormData, name: string, max = 200) =>
     .trim()
     .slice(0, max);
 
+// The thank-you note fades away after a few seconds; error notes stay until the next try
+const NOTE_SECONDS = 5;
+const noteTimers = new WeakMap<HTMLElement, number>();
+
 function note(form: HTMLFormElement, message: string, isError: boolean) {
   const el = form.querySelector<HTMLElement>('.form__sent') ?? document.createElement('p');
+  clearTimeout(noteTimers.get(el));
   el.className = 'form__sent' + (isError ? ' form__sent--error' : '');
   el.setAttribute('role', isError ? 'alert' : 'status');
   el.textContent = message;
   form.appendChild(el);
+  if (isError) return;
+  noteTimers.set(
+    el,
+    window.setTimeout(() => {
+      el.classList.add('is-leaving');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.setTimeout(() => el.remove(), reduce ? 0 : 400);
+    }, NOTE_SECONDS * 1000),
+  );
 }
 
 // The button holds styled spans (hover animation), so keep its markup and put it back afterwards
@@ -61,17 +75,17 @@ async function sendApplication(form: HTMLFormElement) {
   await uploadBytes(ref(storage, resumePath), file, { contentType });
 
   await setDoc(doc(db, 'applications', id), {
-    fullName: text(fd, 'full-name', 100),
-    email: text(fd, 'email', 150),
-    phone: text(fd, 'mobile', 30),
-    city: text(fd, 'city', 100),
+    fullName: text(fd, 'full-name', 80),
+    email: text(fd, 'email', 100),
+    phone: text(fd, 'mobile', 20),
+    city: text(fd, 'city', 60),
     position: text(fd, 'position', 150),
-    qualification: text(fd, 'qualification', 150),
-    totalExperience: text(fd, 'total-experience', 50),
-    relevantExperience: text(fd, 'relevant-experience', 50),
-    employer: text(fd, 'employer', 150),
-    noticePeriod: text(fd, 'notice', 50),
-    message: text(fd, 'additional', 3000),
+    qualification: text(fd, 'qualification', 100),
+    totalExperience: text(fd, 'total-experience', 30),
+    relevantExperience: text(fd, 'relevant-experience', 30),
+    employer: text(fd, 'employer', 100),
+    noticePeriod: text(fd, 'notice', 30),
+    message: text(fd, 'additional', 1000),
     resumePath,
     resumeName: safeName,
     consent: fd.get('privacy') === 'on',
@@ -95,12 +109,12 @@ async function sendInquiry(form: HTMLFormElement) {
   ]);
   const fd = new FormData(form);
   await addDoc(collection(db, 'inquiries'), {
-    name: text(fd, 'name', 100),
-    email: text(fd, 'c-email', 150),
-    phone: text(fd, 'telephone', 30),
-    company: text(fd, 'company', 150),
+    name: text(fd, 'name', 80),
+    email: text(fd, 'c-email', 100),
+    phone: text(fd, 'telephone', 20),
+    company: text(fd, 'company', 100),
     topic: text(fd, 'topic', 100),
-    message: text(fd, 'inquiry', 3000),
+    message: text(fd, 'inquiry', 1000),
     status: 'new',
     createdAt: serverTimestamp(),
   });

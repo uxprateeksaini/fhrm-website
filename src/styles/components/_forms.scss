@@ -315,6 +315,17 @@
 .field.is-valid .upload { border-style: solid; border-color: $success; background: $success-tint; }
 .field.is-valid .upload__file { color: $success-strong; font-weight: $fw-semibold; }
 
+// Character count under long text boxes (main.js); turns red near the limit
+.field__count {
+  margin: 4px 0 0;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.4;
+  color: $text-muted;
+  font-variant-numeric: tabular-nums;
+  &.is-near { color: $error; }
+}
+
 // Result note after submitting (success, or --error when sending failed)
 .form__sent {
   display: grid;
@@ -325,7 +336,9 @@
   background: $success-tint;
   @include body(14px, $fw-medium);
   color: $success-strong;
+  transition: opacity 0.4s ease;
   @include mq(tablet) { grid-column: 1 / -1; }
+  &.is-leaving { opacity: 0; }
 }
 
 // Phones: full-width submit, and less nesting around the fields

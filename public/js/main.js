@@ -508,10 +508,13 @@
        accept letters, spaces and . ' - only (typed or pasted)
      - a field is checked when the visitor leaves it, then re-checked on
        every keystroke until it's valid; submit checks everything and
-       moves focus to the first problem */
+       moves focus to the first problem
+     - text may not contain HTML tags or script links (the saved data is also
+       checked by the database rules); long text boxes show a character count */
   var PHONE_BAD = /[^\d\s+\-()]/g;
   var NAME_BAD = /[^\p{L}\s.'\-]/gu;
   var EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var CODE_BAD = /<\s*[a-z!\/?]|javascript\s*:/i;
 
   $$('form.form').forEach(function (form) {
     form.setAttribute('novalidate', '');
@@ -550,6 +553,12 @@
         return 'Please enter your ' + labelOf(control) + '.';
       }
       if (!v) return '';
+      if (control.type !== 'file' && control.type !== 'checkbox' && CODE_BAD.test(v)) {
+        return 'Please remove code or HTML tags (anything like <tag>).';
+      }
+      if (control.maxLength > 0 && v.length > control.maxLength) {
+        return 'Please keep this to ' + control.maxLength + ' characters or fewer.';
+      }
       if (control.type === 'file') {
         var file = control.files[0];
         var okType = /\.(pdf|docx?)$/i.test(file.name);
@@ -597,7 +606,25 @@
       if (control.type === 'tel') control.dataset.kind = 'phone';
       if (/^(name|address-level2)$/.test(control.getAttribute('autocomplete') || '')) control.dataset.kind = 'name';
 
+      // long text boxes: a live "120 / 1000" count under the box
+      var counter = null;
+      if (control.tagName === 'TEXTAREA' && control.maxLength > 0) {
+        counter = document.createElement('p');
+        counter.className = 'field__count';
+        counter.setAttribute('aria-hidden', 'true');
+        control.insertAdjacentElement('afterend', counter);
+      }
+      function count() {
+        if (!counter) return;
+        var n = control.value.length;
+        counter.textContent = n + ' / ' + control.maxLength;
+        counter.classList.toggle('is-near', n >= control.maxLength * 0.9);
+      }
+      count();
+      form.addEventListener('reset', function () { setTimeout(count, 0); });
+
       control.addEventListener('input', function () {
+        count();
         var bad = control.dataset.kind === 'phone' ? PHONE_BAD : control.dataset.kind === 'name' ? NAME_BAD : null;
         if (bad && bad.test(control.value)) {
           bad.lastIndex = 0;

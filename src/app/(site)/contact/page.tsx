@@ -60,7 +60,7 @@ export default function ContactPage() {
               <form className="form" action="#" method="post" data-form="inquiry">
                 <div className="field">
                   <label htmlFor="name">Name</label>
-                  <input id="name" name="name" type="text" placeholder="Enter name" required autoComplete="name" />
+                  <input id="name" maxLength={80} name="name" type="text" placeholder="Enter name" required autoComplete="name" />
                   <p className="field__error" id="name-error">
                     <svg
                       viewBox="0 0 24 24"
@@ -80,7 +80,7 @@ export default function ContactPage() {
                 </div>
                 <div className="field">
                   <label htmlFor="c-email">Email</label>
-                  <input id="c-email" name="c-email" type="email" placeholder="name@example.com" required autoComplete="email" />
+                  <input id="c-email" maxLength={100} name="c-email" type="email" placeholder="name@example.com" required autoComplete="email" />
                   <p className="field__error" id="c-email-error">
                     <svg
                       viewBox="0 0 24 24"
@@ -131,7 +131,7 @@ export default function ContactPage() {
                 <div className="field">
                   <label htmlFor="company">Company or professional affiliation</label>
                   <input
-                    id="company"
+                    id="company" maxLength={100}
                     name="company"
                     type="text"
                     placeholder="Enter company or affiliation"
@@ -186,7 +186,7 @@ export default function ContactPage() {
                 </div>
                 <div className="field form__full">
                   <label htmlFor="inquiry">Inquiry</label>
-                  <textarea id="inquiry" name="inquiry" placeholder="Write the inquiry" required />
+                  <textarea id="inquiry" maxLength={1000} name="inquiry" placeholder="Write the inquiry" required />
                   <p className="field__error" id="inquiry-error">
                     <svg
                       viewBox="0 0 24 24"

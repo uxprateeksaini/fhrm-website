@@ -4,9 +4,9 @@
 export type Photo = { src: string; path: string; width: number; height: number };
 
 export type LeaderGroup = 'featured' | 'team';
-export const LEADER_GROUPS: { value: LeaderGroup; label: string }[] = [
-  { value: 'featured', label: 'Featured (large profile with photo and full bio)' },
-  { value: 'team', label: 'Leadership team (card; full bio opens in a window)' },
+export const LEADER_GROUPS: { value: LeaderGroup; label: string; description: string }[] = [
+  { value: 'featured', label: 'Featured', description: 'Large profile at the top, with the photo and the full biography' },
+  { value: 'team', label: 'Leadership team', description: 'A card in the team grid; “See more” opens the full biography' },
 ];
 
 export type Leader = {

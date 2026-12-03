@@ -7,18 +7,34 @@ import { AppShell, Badge, Burger, Button, Center, Group, Loader, NavLink, Stack,
 import { useDisclosure } from '@mantine/hooks';
 import { ACCESS, ROLE_LABEL, can, useAuth } from './auth';
 import { LoginScreen } from './login';
+import { confirmLeave } from './draft';
 
-const NAV: { href: string; label: string; section: keyof typeof ACCESS }[] = [
-  { href: '/admin', label: 'Dashboard', section: 'dashboard' },
-  { href: '/admin/applications', label: 'Applications', section: 'applications' },
-  { href: '/admin/jobs', label: 'Jobs', section: 'jobs' },
-  { href: '/admin/inquiries', label: 'Enquiries', section: 'inquiries' },
-  { href: '/admin/leaders', label: 'Leadership', section: 'leaders' },
-  { href: '/admin/gallery', label: 'Photo galleries', section: 'gallery' },
-  { href: '/admin/milestones', label: 'Milestones', section: 'milestones' },
-  { href: '/admin/settings', label: 'Site settings', section: 'settings' },
-  { href: '/admin/users', label: 'Users', section: 'users' },
+type NavItem = { href: string; label: string; section: keyof typeof ACCESS };
+
+// Content is edited page by page, named like the pages of the website
+const NAV_GROUPS: { title?: string; items: NavItem[] }[] = [
+  { items: [{ href: '/admin', label: 'Dashboard', section: 'dashboard' }] },
+  {
+    title: 'Website pages',
+    items: [
+      { href: '/admin/home', label: 'Home', section: 'settings' },
+      { href: '/admin/about', label: 'About', section: 'milestones' },
+      { href: '/admin/leadership', label: 'Leadership', section: 'leaders' },
+      { href: '/admin/people-culture', label: 'People & Culture', section: 'gallery' },
+      { href: '/admin/careers', label: 'Careers', section: 'jobs' },
+      { href: '/admin/contact', label: 'Contact', section: 'settings' },
+    ],
+  },
+  {
+    title: 'Inbox',
+    items: [
+      { href: '/admin/applications', label: 'Applications', section: 'applications' },
+      { href: '/admin/inquiries', label: 'Enquiries', section: 'inquiries' },
+    ],
+  },
+  { title: 'Team', items: [{ href: '/admin/users', label: 'Users', section: 'users' }] },
 ];
+const NAV = NAV_GROUPS.flatMap((g) => g.items);
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const { user, role, loading, signOut } = useAuth();
@@ -69,7 +85,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               {user.email}
             </Text>
             <Badge variant="light">{ROLE_LABEL[role]}</Badge>
-            <Button variant="default" size="xs" onClick={signOut}>
+            <Button variant="default" size="xs" onClick={() => confirmLeave() && signOut()}>
               Sign out
             </Button>
           </Group>
@@ -77,9 +93,29 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </AppShell.Header>
 
       <AppShell.Navbar p="sm">
-        {NAV.filter((n) => can(role, n.section)).map((n) => (
-          <NavLink key={n.href} component={Link} href={n.href} label={n.label} active={current?.href === n.href} onClick={close} />
-        ))}
+        {NAV_GROUPS.map((g, gi) => {
+          const items = g.items.filter((n) => can(role, n.section));
+          if (!items.length) return null;
+          return (
+            <Stack key={gi} gap={0} mb="xs">
+              {g.title && (
+                <Text size="xs" fw={700} c="dimmed" tt="uppercase" px="sm" pt="sm" pb={4}>
+                  {g.title}
+                </Text>
+              )}
+              {items.map((n) => (
+                <NavLink
+                  key={n.href}
+                  component={Link}
+                  href={n.href}
+                  label={n.label}
+                  active={current?.href === n.href}
+                  onClick={(e) => (confirmLeave() ? close() : e.preventDefault())}
+                />
+              ))}
+            </Stack>
+          );
+        })}
         <NavLink component="a" href="/" target="_blank" label="View website ↗" mt="auto" />
       </AppShell.Navbar>
 

@@ -280,3 +280,68 @@ export const resendStaffInvite = onCall<{ uid: string }>({ secrets: [SMTP_PASSWO
   await log(actor, 'user.invite', { uid: req.data.uid, email: u.email });
   return result;
 });
+
+/* ---------- Reply to a contact form enquiry from the admin panel ----------
+   Emails the person who wrote in, then marks the enquiry as replied for good (the security
+   rules stop staff changing a replied enquiry). A short lock stops two staff members
+   sending a reply to the same enquiry at the same moment. */
+const REPLY_LOCK_MS = 2 * 60 * 1000;
+
+const htmlText = (s: string) => esc(s).replace(/\n/g, '<br>');
+
+export const replyToInquiry = onCall<{ id: string; subject: string; message: string }>({ secrets: [SMTP_PASSWORD] }, async (req) => {
+  const uid = req.auth?.uid;
+  const db = getFirestore();
+  const me = uid ? (await db.doc(`users/${uid}`).get()).data() : undefined;
+  if (!uid || !me || me.disabled || !ROLES.includes(me.role)) throw new HttpsError('permission-denied', 'Only FHRM staff can reply to enquiries.');
+
+  const id = typeof req.data.id === 'string' ? req.data.id : '';
+  const subject = typeof req.data.subject === 'string' ? req.data.subject.trim().replace(/\s+/g, ' ') : '';
+  const message = typeof req.data.message === 'string' ? req.data.message.trim() : '';
+  if (!id || !subject || subject.length > 200) throw new HttpsError('invalid-argument', 'Enter a subject (up to 200 characters).');
+  if (!message || message.length > 5000) throw new HttpsError('invalid-argument', 'Write a message (up to 5,000 characters).');
+
+  const ref = db.doc(`inquiries/${id}`);
+  const q = await db.runTransaction(async (tx) => {
+    const data = (await tx.get(ref)).data();
+    if (!data) throw new HttpsError('not-found', 'This enquiry no longer exists.');
+    if (data.status === 'replied') throw new HttpsError('failed-precondition', 'This enquiry has already been replied to.');
+    const lockedAt = data.replyLock?.at?.toMillis?.() ?? 0;
+    if (data.replyLock && data.replyLock.uid !== uid && Date.now() - lockedAt < REPLY_LOCK_MS) {
+      throw new HttpsError('failed-precondition', 'Someone else is sending a reply to this enquiry right now.');
+    }
+    tx.update(ref, { replyLock: { uid, at: FieldValue.serverTimestamp() } });
+    return data;
+  });
+
+  const received = q.createdAt?.toDate?.()
+    ? q.createdAt.toDate().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
+    : '';
+  try {
+    await sendMail({
+      to: { address: q.email, name: q.name },
+      replyTo: { address: CONTACT_EMAIL.value(), name: 'FHRM' },
+      subject,
+      html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#1d2433">
+        <p>${htmlText(message)}</p>
+        <hr style="border:0;border-top:1px solid #dde1ea;margin:24px 0 12px">
+        <p style="color:#6b7280;font-size:12px;margin:0 0 4px">${received ? `On ${esc(received)}, you` : 'You'} wrote to us through the FHRM website${q.topic ? ` (${esc(q.topic)})` : ''}:</p>
+        <blockquote style="margin:0;padding-left:12px;border-left:3px solid #dde1ea;color:#6b7280;font-size:12px">${htmlText(q.message ?? '')}</blockquote>
+      </div>`,
+    });
+  } catch (err) {
+    logger.error('Enquiry reply failed', { id, err: String(err) });
+    await ref.update({ replyLock: FieldValue.delete() });
+    throw new HttpsError('unavailable', 'The email could not be sent, so nothing was changed. Please try again.');
+  }
+
+  const by = me.name || me.email || '';
+  await ref.update({
+    status: 'replied',
+    reply: { subject, message, by, byEmail: me.email ?? '', at: FieldValue.serverTimestamp() },
+    replyLock: FieldValue.delete(),
+    updatedAt: FieldValue.serverTimestamp(),
+    updatedBy: me.email ?? '',
+  });
+  return { ok: true };
+});
