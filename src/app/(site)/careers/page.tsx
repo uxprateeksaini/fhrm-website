@@ -400,7 +400,7 @@ export default async function CareersPage() {
                   </div>
                   <div className="field">
                     <label htmlFor="total-experience">Total experience</label>
-                    <input id="total-experience" data-kind="short" maxLength={30} name="total-experience" type="text" placeholder="e.g. 3 years" required />
+                    <input id="total-experience" data-kind="experience" inputMode="decimal" autoComplete="off" maxLength={5} name="total-experience" type="text" placeholder="e.g. 3 years" required />
                     <p className="field__error" id="total-experience-error">
                       <svg
                         viewBox="0 0 24 24"
@@ -422,7 +422,7 @@ export default async function CareersPage() {
                     <label htmlFor="relevant-experience">
                       Relevant experience <span className="optional">(optional)</span>
                     </label>
-                    <input id="relevant-experience" data-kind="short" maxLength={30} name="relevant-experience" type="text" placeholder="e.g. 2 years" />
+                    <input id="relevant-experience" data-kind="experience" inputMode="decimal" autoComplete="off" maxLength={5} name="relevant-experience" type="text" placeholder="e.g. 2 years" />
                     <p className="field__error" id="relevant-experience-error">
                       <svg
                         viewBox="0 0 24 24"
@@ -466,7 +466,7 @@ export default async function CareersPage() {
                     <label htmlFor="notice">
                       Notice period <span className="optional">(optional)</span>
                     </label>
-                    <input id="notice" data-kind="short" maxLength={30} name="notice" type="text" placeholder="e.g. 30 days" />
+                    <input id="notice" data-kind="days" inputMode="numeric" autoComplete="off" maxLength={3} name="notice" type="text" placeholder="e.g. 30 days" />
                     <p className="field__error" id="notice-error">
                       <svg
                         viewBox="0 0 24 24"

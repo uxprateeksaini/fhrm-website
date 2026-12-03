@@ -198,6 +198,26 @@
       @include body(14px, $fw-semibold);
       color: $text-primary;
     }
+
+    // Lists written in the admin editor: the reset removes markers, so put them back
+    ul,
+    ol {
+      display: grid;
+      gap: 4px;
+      padding-left: 1.25em;
+    }
+
+    ul { list-style: disc; }
+    ol { list-style: decimal; }
+
+    li::marker { color: $navy-500; }
+
+    p + p { margin-top: 6px; }
+
+    a {
+      color: $navy-600;
+      text-decoration: underline;
+    }
   }
 }
 

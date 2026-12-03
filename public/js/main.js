@@ -518,7 +518,31 @@
     name: { bad: /[^\p{L}\p{M}\s]/gu, msg: 'Only letters and spaces are allowed here.' },
     text: { bad: /[^\p{L}\p{M}\p{N}\s.,&'()\/+\-]/gu, msg: "Only letters, numbers and . , & ' ( ) / + - are allowed here." },
     short: { bad: /[^\p{L}\p{M}\p{N}\s.+\-\/]/gu, msg: 'Only letters and numbers are allowed here.' },
+    // years.months: 3 = 3 years, 3.6 = 3 years 6 months, 0.11 = 11 months
+    experience: { bad: /[^\d.]/g, msg: 'Only numbers are allowed here.' },
+    // notice period in days
+    days: { bad: /\D/g, msg: 'Only numbers are allowed here.' },
   };
+  var MAX_YEARS = 60;
+  var MAX_DAYS = 365;
+  // What is wrong with a years.months value, in words; '' when it is fine
+  function experienceProblem(v) {
+    var m = /^(\d{1,2})(?:\.(\d{1,2}))?$/.exec(v);
+    if (!m) {
+      var p = /^(\d+)(?:\.(\d+))?$/.exec(v);
+      if (!p) return 'Enter years or years.months, like 3 or 3.6.';
+      m = p; // too many digits: still say which part is out of range
+    }
+    var years = Number(m[1]);
+    var months = m[2] === undefined ? 0 : Number(m[2]);
+    var badYears = years > MAX_YEARS;
+    var badMonths = months > 11;
+    if (badYears && badMonths) return 'Years can be 0 to ' + MAX_YEARS + ' and months 0 to 11.';
+    if (badYears) return 'Years can be 0 to ' + MAX_YEARS + '.';
+    if (badMonths) return 'Months can be 0 to 11 (after the point, e.g. 22.11).';
+    if (years === MAX_YEARS && months > 0) return 'Maximum is ' + MAX_YEARS + ' years.';
+    return '';
+  }
   var EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var CODE_BAD = /<\s*[a-z!\/?]|javascript\s*:/i;
 
@@ -573,6 +597,11 @@
         if (max && file.size > max * 1048576) return 'This file is ' + (file.size / 1048576).toFixed(1) + ' MB. The maximum size is ' + max + ' MB.';
       }
       if (control.type === 'email' && !EMAIL_OK.test(v)) return 'Enter a valid email address, like name@example.com.';
+      if (control.dataset.kind === 'experience') {
+        var problem = experienceProblem(v);
+        if (problem) return problem;
+      }
+      if (control.dataset.kind === 'days' && Number(v) > MAX_DAYS) return 'Notice period can be 0 to ' + MAX_DAYS + ' days.';
       if (control.type === 'tel') {
         var digits = v.replace(/\D/g, '').length;
         if (digits < 7 || digits > 15) return 'Enter a valid phone number (7–15 digits).';
@@ -655,6 +684,7 @@
       control.addEventListener('blur', function () {
         if (control.type === 'checkbox' || control.type === 'file') return;
         if (control.dataset.kind) control.value = control.value.replace(/\s+/g, ' ').trim(); // tidy stray spaces
+        if (control.dataset.kind === 'days' && control.value) control.value = String(Number(control.value)); // 054 -> 54
         control.dataset.touched = '1';
         check(control);
       });

@@ -1,6 +1,6 @@
 import { ArrowRight, Icon } from '@/lib/nav';
 import { slug } from '@/lib/content-shared';
-import { DEPARTMENTS, departmentLabel, type Job } from '@/lib/jobs-shared';
+import { departmentLabel, departmentsOf, type Job } from '@/lib/jobs-shared';
 
 // Same markup as the static site, so main.js keeps handling the filter chips,
 // the expand/collapse toggles, the share buttons and "Apply for this role" (which fills the position field).
@@ -70,7 +70,7 @@ function Detail({ title, html, fallback }: { title: string; html: string; fallba
 // Filter chips: sit inside the section intro, next to the heading
 export function JobFilter({ jobs }: { jobs: Job[] }) {
   if (!jobs.length) return null;
-  const depts = DEPARTMENTS.filter((d) => jobs.some((j) => j.department === d.slug));
+  const depts = departmentsOf(jobs).filter((d) => jobs.some((j) => j.department === d.slug));
   return (
     <>
       <div className="job-filter" role="group" aria-label="Filter roles by department">

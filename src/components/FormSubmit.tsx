@@ -17,6 +17,26 @@ const text = (fd: FormData, name: string, max = 200) =>
     .trim()
     .slice(0, max);
 
+// "3.6" (years.months) -> "3 years 6 months"; main.js has already checked the format
+function experience(fd: FormData, name: string) {
+  const v = text(fd, name, 5);
+  const m = /^(\d{1,2})(?:\.(\d{1,2}))?$/.exec(v);
+  if (!m) return v;
+  const years = Number(m[1]);
+  const months = Number(m[2] ?? 0);
+  const part = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  if (!months) return part(years, 'year');
+  return years ? `${part(years, 'year')} ${part(months, 'month')}` : part(months, 'month');
+}
+
+// "54" -> "54 days"; empty stays empty (the field is optional)
+function notice(fd: FormData) {
+  const v = text(fd, 'notice', 3);
+  if (!/^\d+$/.test(v)) return v;
+  const n = Math.min(365, Number(v));
+  return `${n} day${n === 1 ? '' : 's'}`;
+}
+
 // The thank-you note fades away after a few seconds; error notes stay until the next try
 const NOTE_SECONDS = 5;
 const noteTimers = new WeakMap<HTMLElement, number>();
@@ -81,10 +101,10 @@ async function sendApplication(form: HTMLFormElement) {
     city: text(fd, 'city', 60),
     position: text(fd, 'position', 150),
     qualification: text(fd, 'qualification', 100),
-    totalExperience: text(fd, 'total-experience', 30),
-    relevantExperience: text(fd, 'relevant-experience', 30),
+    totalExperience: experience(fd, 'total-experience'),
+    relevantExperience: experience(fd, 'relevant-experience'),
     employer: text(fd, 'employer', 100),
-    noticePeriod: text(fd, 'notice', 30),
+    noticePeriod: notice(fd),
     message: text(fd, 'additional', 1000),
     resumePath,
     resumeName: safeName,

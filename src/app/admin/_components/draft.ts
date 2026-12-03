@@ -140,6 +140,17 @@ export function useDraftList<T extends Item>(name: string, defaults: Omit<T, 'id
         [next[i], next[j]] = [next[j], next[i]];
         return next;
       }),
+    /** Drag and drop: put the item where `targetId` is; the items between shift along */
+    moveTo: (id: string, targetId: string) =>
+      edit((list) => {
+        const from = list.findIndex((x) => x.id === id);
+        const to = list.findIndex((x) => x.id === targetId);
+        if (from < 0 || to < 0 || from === to) return list;
+        const next = [...list];
+        const [item] = next.splice(from, 1);
+        next.splice(to, 0, item);
+        return next;
+      }),
     discard: async () => {
       await cleanUp((saved ?? []).flatMap((x) => opts.images?.(x) ?? []));
       setItems(saved);
