@@ -876,36 +876,39 @@
     });
   }
 
-  /* ---------- Count-up for numeric stats (e.g. 20+) ---------- */
+  /* ---------- Odometer for numeric stats (e.g. 20+) ----------
+     Each digit rolls up through 0–9 (twice) into place, left to right; the
+     red "+" and a "K" stay put. The plain figure stays for screen readers. */
   var counters = $$('.stat__value, .home-hero__stat strong').filter(function (el) {
-    return /^\d+K?\+?$/.test(el.textContent.trim()); // e.g. 20+, 240K+
+    return /^\d+K?\+?$/.test(el.textContent.trim()) && el.firstChild.nodeType === 3; // e.g. 20+, 240K+
   });
   if (counters.length && !reduceMotion && 'IntersectionObserver' in window) {
+    var DIGIT_STRIP = '01234567890123456789'.replace(/\d/g, '<span>$&</span>');
     var countIO = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         countIO.unobserve(entry.target);
         var el = entry.target;
-        // only the number's text node changes; the red "+" span stays in place
-        var node = el.firstChild;
-        if (!node || node.nodeType !== 3) return;
-        var target = parseInt(node.data, 10);
-        var start = null;
-        var dur = 1600;
-        // reserve the final width so the label beside it never shifts
-        el.style.minWidth = el.getBoundingClientRect().width + 'px';
-        el.style.display = 'inline-block';
-        node.data = '0';
-        var step = function (t) {
-          if (start === null) start = t;
-          var p = Math.min(1, (t - start) / dur);
-          var eased = 1 - Math.pow(1 - p, 4);
-          node.data = String(Math.round(target * eased));
-          if (p < 1) window.requestAnimationFrame(step);
-        };
-        window.setTimeout(function () { window.requestAnimationFrame(step); }, 250);
+        window.setTimeout(function () { el.classList.add('is-live'); }, 250);
       });
     }, { threshold: 0.6 });
-    counters.forEach(function (el) { countIO.observe(el); });
+    counters.forEach(function (el) {
+      var node = el.firstChild;
+      var odo = document.createElement('span');
+      odo.className = 'odo';
+      odo.setAttribute('aria-hidden', 'true');
+      // the hidden real digit sizes each column; the strip rolls past it
+      odo.innerHTML = node.data.replace(/\d/g, function (d, i) {
+        return '<span class="odo__digit"><span class="odo__ghost">' + d + '</span><span class="odo__strip" style="--to:' +
+          -(10 + +d) * 5 + '%;transition-delay:' + i * 120 + 'ms">' + DIGIT_STRIP + '</span></span>';
+      });
+      var sr = document.createElement('span');
+      sr.className = 'sr-only';
+      el.insertBefore(sr, node);
+      sr.appendChild(node);
+      el.insertBefore(odo, sr.nextSibling);
+      el.classList.add('has-odo');
+      countIO.observe(el);
+    });
   }
 })();

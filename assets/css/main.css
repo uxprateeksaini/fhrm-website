@@ -3501,6 +3501,42 @@ html [data-anim].brand-bar.is-in {
     color: #253575;
   }
 }
+.has-odo {
+  filter: blur(8px);
+  opacity: 0.4;
+}
+.has-odo.is-live {
+  filter: none;
+  opacity: 1;
+  transition: filter 800ms ease-out, opacity 600ms ease-out;
+}
+
+.odo {
+  display: inline-flex;
+  user-select: none;
+}
+
+.odo__digit {
+  position: relative;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 15%, #000 85%, transparent);
+}
+
+.odo__ghost {
+  visibility: hidden;
+}
+
+.odo__strip {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  transition: transform 1500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.is-live .odo__strip {
+  transform: translateY(var(--to));
+}
+
 @media (prefers-reduced-motion: reduce) {
   html [data-anim] {
     opacity: 1 !important;

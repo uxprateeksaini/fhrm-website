@@ -124,7 +124,6 @@
   font-variant-numeric: tabular-nums;
   color: $navy-600;
   @include mq(desktop) { font-size: 56px; line-height: 64px; }
-
 }
 
 .stat__label {
