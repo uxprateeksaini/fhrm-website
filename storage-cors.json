@@ -1,0 +1,12 @@
+[
+  {
+    "origin": [
+      "https://fhrm-web--fhrm-f7f1a.asia-southeast1.hosted.app",
+      "https://fhrmpl.com",
+      "https://www.fhrmpl.com"
+    ],
+    "method": ["GET", "HEAD"],
+    "responseHeader": ["Content-Type", "Content-Disposition"],
+    "maxAgeSeconds": 3600
+  }
+]
