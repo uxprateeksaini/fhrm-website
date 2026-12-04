@@ -6765,8 +6765,8 @@ html [data-anim].brand-bar.is-in {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: #E8ECF4;
-  color: #636C85;
+  background: var(--pattern) right top/87px 57px no-repeat, radial-gradient(circle 500px at calc(100% - 300px) -60px, rgba(84, 102, 209, 0.55), rgba(84, 102, 209, 0)), linear-gradient(127deg, #1B2759 0%, #2B3C85 100%);
+  color: #FFFFFF;
 }
 .story__avatar svg {
   width: 22px;
