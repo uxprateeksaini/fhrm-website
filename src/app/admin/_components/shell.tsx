@@ -2,12 +2,12 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { AppShell, Badge, Burger, Button, Center, Group, Loader, NavLink, Stack, Text, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { ACCESS, ROLE_LABEL, can, useAuth } from './auth';
 import { LoginScreen } from './login';
-import { confirmLeave } from './draft';
+import { leavePage } from './draft';
 
 type NavItem = { href: string; label: string; section: keyof typeof ACCESS };
 
@@ -40,6 +40,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const { user, role, loading, signOut } = useAuth();
   const [opened, { toggle, close }] = useDisclosure();
   const path = usePathname();
+  const router = useRouter();
 
   if (loading) {
     return (
@@ -85,7 +86,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               {user.email}
             </Text>
             <Badge variant="light">{ROLE_LABEL[role]}</Badge>
-            <Button variant="default" size="xs" onClick={() => confirmLeave() && signOut()}>
+            <Button variant="default" size="xs" onClick={() => leavePage(signOut)}>
               Sign out
             </Button>
           </Group>
@@ -110,7 +111,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   href={n.href}
                   label={n.label}
                   active={current?.href === n.href}
-                  onClick={(e) => (confirmLeave() ? close() : e.preventDefault())}
+                  onClick={(e) => {
+                    // Opening in a new tab leaves this page as it is
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                    // Follow the link only once any unsaved changes are dealt with
+                    e.preventDefault();
+                    leavePage(() => {
+                      close();
+                      router.push(n.href);
+                    });
+                  }}
                 />
               ))}
             </Stack>

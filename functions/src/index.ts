@@ -9,8 +9,13 @@ import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import nodemailer, { type Transporter } from 'nodemailer';
+import { EventEmitter } from 'node:events';
 
 initializeApp();
+// Downloading a resume, the Storage library puts 11 listeners on one internal stream (a fixed
+// number per download, not a leak), one over Node's default of 10, which logged a
+// MaxListenersExceededWarning on every application
+EventEmitter.defaultMaxListeners = 20;
 setGlobalOptions({ region: 'asia-south1', maxInstances: 5 });
 
 // Values come from functions/.env (non-secret) and Secret Manager (firebase functions:secrets:set SMTP_PASSWORD).

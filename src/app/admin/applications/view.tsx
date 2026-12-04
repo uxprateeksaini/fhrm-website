@@ -87,6 +87,16 @@ export default function ApplicationsPage() {
   // One “Save your changes?” at a time, even if Escape and a click both ask to close
   const asking = useRef(false);
 
+  // The address follows the open application: ?id=… while one is open, nothing once it is closed,
+  // so reloading the page does not reopen a closed one (and an open one can be shared)
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if ((url.searchParams.get('id') ?? null) === openId) return;
+    if (openId) url.searchParams.set('id', openId);
+    else url.searchParams.delete('id');
+    window.history.replaceState(window.history.state, '', url);
+  }, [openId]);
+
   useEffect(
     () =>
       onSnapshot(

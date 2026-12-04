@@ -9,7 +9,8 @@ export function SiteBehaviour() {
   useEffect(() => {
     if (document.querySelector('script[data-site-behaviour]')) return; // Strict Mode runs effects twice
     const s = document.createElement('script');
-    s.src = '/js/main.js';
+    // ?v= changes whenever the file changes (next.config.ts), so browsers can keep it cached
+    s.src = `/js/main.js?v=${process.env.NEXT_PUBLIC_MAIN_JS_VERSION ?? ''}`;
     s.dataset.siteBehaviour = '';
     document.body.appendChild(s);
   }, []);

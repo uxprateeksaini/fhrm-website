@@ -6,6 +6,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc, writeBatch, type QuerySnapshot } from 'firebase/firestore';
+import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import { db } from '@/lib/firebase-client';
 import { useAuth } from './auth';
@@ -28,9 +29,20 @@ export function useUnsavedGuard(dirty: boolean) {
   }, [dirty, key]);
 }
 
-/** True when it is fine to leave the page (nothing unsaved, or the user agreed to lose it). */
-export const confirmLeave = () =>
-  dirtyPages.size === 0 || window.confirm('You have unsaved changes on this page. Leave without saving?');
+/** Runs `go` straight away when nothing is unsaved; otherwise only after the user agrees to lose the changes. */
+export function leavePage(go: () => void) {
+  if (dirtyPages.size === 0) return go();
+  modals.openConfirmModal({
+    title: 'Leave without saving?',
+    children: 'You have unsaved changes on this page. If you leave now, they will be lost.',
+    labels: { confirm: 'Leave without saving', cancel: 'Stay on this page' },
+    confirmProps: { color: 'red' },
+    onConfirm: () => {
+      dirtyPages.clear();
+      go();
+    },
+  });
+}
 
 const failed = (what: string) => (err: unknown) => {
   console.error(err);

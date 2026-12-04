@@ -55,6 +55,9 @@ async function post(form: HTMLFormElement, url: string) {
 }
 
 async function sendApplication(form: HTMLFormElement) {
+  // main.js already stops this; checked again so a too-large file gets a clear message, not a dropped upload
+  const resume = new FormData(form).get('resume');
+  if (resume instanceof File && resume.size > 5 * 1024 * 1024) throw new SendError('The resume must be smaller than 5 MB.');
   await post(form, '/api/forms/application');
   // the confirmation page names the role
   try {

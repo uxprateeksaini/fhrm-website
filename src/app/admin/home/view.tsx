@@ -7,12 +7,21 @@ import { PageHeader } from '../_components/page-header';
 
 type HomeFields = Pick<SiteSettings, 'stats'>;
 
+// What the home page can show and animate: a whole number, K for thousands, + at the end (20+, 240K+)
+const VALUE_OK = /^\d{1,6}K?\+?$/i;
+const valueError = (v: string) =>
+  !v.trim() || VALUE_OK.test(v.trim()) ? null : 'Use digits only, with K for thousands and + at the end, e.g. 20+, 240K+';
+
 export default function HomePage() {
   const page = useDraftDoc<HomeFields>(
     'settings/site',
     { stats: DEFAULT_SETTINGS.stats },
     {
-      prepare: (f) => ({ stats: f.stats.map((s) => ({ label: s.label.trim(), value: s.value.trim() })) }),
+      prepare: (f) => ({ stats: f.stats.map((s) => ({ label: s.label.trim(), value: s.value.trim().toUpperCase() })) }),
+      validate: (f) => {
+        const i = f.stats.findIndex((s) => valueError(s.value));
+        return i < 0 ? null : `Figure ${i + 1}: ${valueError(f.stats[i].value)}.`;
+      },
       savedMessage: 'The home page will show the new figures in about a minute.',
     },
   );
@@ -49,7 +58,14 @@ export default function HomePage() {
               return (
                 <SimpleGrid key={i} cols={{ base: 1, sm: 2 }}>
                   <TextInput label={`Figure ${i + 1} label`} maxLength={40} value={s.label} onChange={(e) => update({ label: e.currentTarget.value })} />
-                  <TextInput label="Value" placeholder="e.g. 500+" maxLength={10} value={s.value} onChange={(e) => update({ value: e.currentTarget.value })} />
+                  <TextInput
+                    label="Value"
+                    placeholder="e.g. 500+"
+                    maxLength={10}
+                    value={s.value}
+                    error={valueError(s.value)}
+                    onChange={(e) => update({ value: e.currentTarget.value })}
+                  />
                 </SimpleGrid>
               );
             })}

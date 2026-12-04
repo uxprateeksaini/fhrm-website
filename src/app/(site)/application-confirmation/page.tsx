@@ -3,6 +3,8 @@ import { SiteBehaviour } from '@/components/SiteBehaviour';
 
 export const metadata: Metadata = {
   title: 'Application Received – FHRM Careers',
+  // Only reached after applying: keep it out of search results
+  robots: { index: false, follow: false },
   description:
     'Your application has been successfully submitted to our Human Resources team. We will review your profile and contact you if your qualifications and…',
 };

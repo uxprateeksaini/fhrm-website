@@ -9,6 +9,15 @@ type ContactFields = Pick<SiteSettings, 'email' | 'phone' | 'cin' | 'linkedin' |
 
 const { email, phone, cin, linkedin, offices } = DEFAULT_SETTINGS;
 
+// Telephone: digits with spaces, +, - or brackets, 7–15 digits in all; empty is allowed
+const phoneError = (v: string) => {
+  const t = v.trim();
+  if (!t) return null;
+  const digits = t.replace(/\D/g, '').length;
+  return /[^\d\s+\-()]/.test(t) || digits < 7 || digits > 15 ? 'Enter a phone number: 7–15 digits, with spaces, + or - if needed.' : null;
+};
+const mapsError = (v: string) => (v.trim() && !/^https:\/\/\S+$/.test(v.trim()) ? 'The map link must start with https://' : null);
+
 export default function ContactPage() {
   const page = useDraftDoc<ContactFields>(
     'settings/site',
@@ -21,12 +30,14 @@ export default function ContactPage() {
         linkedin: f.linkedin.trim(),
         offices: f.offices.map((o) => ({ ...o, name: o.name.trim(), lines: o.lines.map((l) => l.trim()).filter(Boolean) })),
       }),
-      validate: (f) =>
-        !/^\S+@\S+\.\S+$/.test(f.email.trim())
-          ? 'Enter a valid email address.'
-          : f.linkedin.trim() && !/^https:\/\//.test(f.linkedin.trim())
-            ? 'The LinkedIn link must start with https://'
-            : null,
+      validate: (f) => {
+        if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) return 'Enter a valid email address.';
+        if (phoneError(f.phone)) return `Telephone: ${phoneError(f.phone)}`;
+        if (f.linkedin.trim() && !/^https:\/\//.test(f.linkedin.trim())) return 'The LinkedIn link must start with https://';
+        const office = f.offices.findIndex((o) => mapsError(o.mapsUrl));
+        if (office >= 0) return `Office ${office + 1}: ${mapsError(f.offices[office].mapsUrl)}`;
+        return null;
+      },
       savedMessage: 'The Contact page, header and footer will update in about a minute.',
     },
   );
@@ -52,7 +63,14 @@ export default function ContactPage() {
           <Fieldset legend="Contact details">
             <SimpleGrid cols={{ base: 1, sm: 2 }}>
               <TextInput label="Email" type="email" required maxLength={100} value={form.email} onChange={(e) => set('email', e.currentTarget.value)} />
-              <TextInput label="Telephone" placeholder="+91 …" maxLength={20} value={form.phone} onChange={(e) => set('phone', e.currentTarget.value)} />
+              <TextInput
+                label="Telephone"
+                placeholder="+91 …"
+                maxLength={20}
+                value={form.phone}
+                error={phoneError(form.phone)}
+                onChange={(e) => set('phone', e.currentTarget.value)}
+              />
               <TextInput label="CIN" maxLength={25} value={form.cin} onChange={(e) => set('cin', e.currentTarget.value)} />
               <TextInput
                 label="LinkedIn page URL"
@@ -95,7 +113,14 @@ export default function ContactPage() {
                     </Group>
                     <SimpleGrid cols={{ base: 1, sm: 2 }}>
                       <TextInput label="Name" maxLength={80} value={o.name} onChange={(e) => update({ name: e.currentTarget.value })} />
-                      <TextInput label="Google Maps link" type="url" maxLength={500} value={o.mapsUrl} onChange={(e) => update({ mapsUrl: e.currentTarget.value })} />
+                      <TextInput
+                        label="Google Maps link"
+                        type="url"
+                        maxLength={500}
+                        value={o.mapsUrl}
+                        error={mapsError(o.mapsUrl)}
+                        onChange={(e) => update({ mapsUrl: e.currentTarget.value })}
+                      />
                     </SimpleGrid>
                     <Textarea
                       mt="sm"

@@ -30,12 +30,22 @@ const FUNCTIONS: { label: string; dept: string | null }[] = [
 ];
 
 export function RoleTiles({ jobs }: { jobs: Job[] }) {
+  // Departments added in the admin, while they have open jobs: one named like a tile without its
+  // own department (e.g. "Medical Coding") fills that tile; any other gets a tile of its own
+  const custom = departmentsOf(jobs).filter(
+    (d) => !FUNCTIONS.some((f) => f.dept === d.slug) && jobs.some((j) => j.department === d.slug),
+  );
+  const same = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'base' }) === 0;
+  const tiles = [
+    ...FUNCTIONS.map((f) => (f.dept ? f : { ...f, dept: custom.find((d) => same(d.label, f.label))?.slug ?? null })),
+    ...custom.filter((d) => !FUNCTIONS.some((f) => !f.dept && same(d.label, f.label))).map((d) => ({ label: d.label, dept: d.slug })),
+  ];
   return (
     <ul className="grid grid--3 roles">
-      {FUNCTIONS.map((f) => {
+      {tiles.map((f) => {
         const count = f.dept ? jobs.filter((j) => j.department === f.dept).length : 0;
         return (
-          <li key={f.label}>
+          <li key={`${f.label}|${f.dept}`}>
             {count ? (
               <button className="roles__item" type="button" data-dept={f.dept!}>
                 <span>{f.label}</span>
