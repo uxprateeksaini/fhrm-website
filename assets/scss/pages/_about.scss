@@ -133,12 +133,23 @@
     padding: 24px 56px 24px 24px;
   }
 
+  // The photo is a transparent cut-out; the brand background (as on the team
+  // photos: blue gradient, soft glow, logo squares) is drawn here, so on desktop
+  // it fills the whole column however tall the bio makes the card
   &__photo {
     border-radius: $radius-md;
     overflow: hidden;
     align-self: start;
-    background: $surface-strong;
-    @include mq(tablet) { width: 288px; }
+    background:
+      var(--pattern) right top / 58% auto no-repeat,
+      radial-gradient(65% 65% at 78% 12%, rgba(169, 182, 242, 0.55), rgba(169, 182, 242, 0)),
+      linear-gradient(to bottom right, $navy-500, #6F82E0);
+    @include mq(tablet) {
+      width: 288px;
+      align-self: stretch;
+      display: flex;
+      align-items: flex-end; // the person stands on the column's floor
+    }
     @include mq(desktop) { width: auto; }
 
     img {

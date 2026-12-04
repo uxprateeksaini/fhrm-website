@@ -4924,11 +4924,14 @@ html [data-anim].brand-bar.is-in {
   border-radius: 16px;
   overflow: hidden;
   align-self: start;
-  background: #E8ECF4;
+  background: var(--pattern) right top/58% auto no-repeat, radial-gradient(65% 65% at 78% 12%, rgba(169, 182, 242, 0.55), rgba(169, 182, 242, 0)), linear-gradient(to bottom right, #3A4E9E, #6F82E0);
 }
 @media (min-width: 768px) {
   .profile__photo {
     width: 288px;
+    align-self: stretch;
+    display: flex;
+    align-items: flex-end;
   }
 }
 @media (min-width: 1280px) {
