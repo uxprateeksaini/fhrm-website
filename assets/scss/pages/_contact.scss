@@ -1,16 +1,7 @@
 @use '../abstracts' as *;
 
-.strip-hero--plain {
-  .strip-hero__text { @include mq(desktop) { gap: 22px; } }
-}
-
-.strip-hero__lead--muted {
-  color: $text-secondary !important;
-  max-width: 800px;
-}
-
 .inquiries {
-  @include mq(desktop) { margin-top: 66px !important; }
+  @include mq(desktop) { margin-top: 64px !important; }
 }
 
 .inquiry-card {
@@ -45,23 +36,6 @@
   .email-row { margin-top: auto; }
   > :nth-last-child(2) { margin-bottom: 24px; }
 
-  &--navy {
-    border: 0;
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='348' height='228' fill='%23fff' fill-opacity='.07'%3E%3Crect x='160' width='28' height='28'/%3E%3Crect x='200' width='28' height='28'/%3E%3Crect x='240' width='28' height='28'/%3E%3Crect x='280' width='28' height='28'/%3E%3Crect x='320' width='28' height='28'/%3E%3Crect x='80' y='40' width='28' height='28'/%3E%3Crect x='120' y='40' width='28' height='28'/%3E%3Crect x='200' y='40' width='28' height='28'/%3E%3Crect x='240' y='40' width='28' height='28'/%3E%3Crect x='280' y='40' width='28' height='28'/%3E%3Crect x='320' y='40' width='28' height='28'/%3E%3Crect x='280' y='80' width='28' height='28'/%3E%3Crect x='160' y='120' width='28' height='28'/%3E%3Crect x='280' y='120' width='28' height='28'/%3E%3Crect x='320' y='120' width='28' height='28'/%3E%3C/svg%3E") right top / 216px 141px no-repeat,
-      $navy-gradient;
-    h2 { color: $surface-white; }
-  }
-}
-
-.icon-tile--54 {
-  width: 54px;
-  height: 54px;
-  border-radius: $radius-md;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: $surface-white;
-  svg { width: 24px; height: 24px; }
 }
 
 .icon-tile--52t {
@@ -83,25 +57,21 @@
   border: 1px solid $border-default;
   @include body(16px, $fw-semibold);
   color: $navy-600;
-  transition: background-color $dur-fast, border-color $dur-fast;
+  transition: border-color 280ms ease-out, color 280ms ease-out;
+  @include hover-fill($navy-100, $navy-800);
 
-  span { flex: 1; overflow-wrap: anywhere; }
+  > span { flex: 1; overflow-wrap: anywhere; }
 
   svg {
     flex: 0 0 auto;
     width: 18px;
     height: 18px;
-    &:last-child { width: 16px; height: 16px; }
+    &:last-child { width: 16px; height: 16px; transition: transform 200ms ease-out; }
   }
 
-  &:hover { background: $surface-brand-tint; border-color: $navy-150; }
+  &:hover { border-color: $navy-200; }
+  &:hover svg:last-child { transform: translate(2px, -2px); }
 
-  &--dark {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.22);
-    color: $surface-white;
-    &:hover { background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.4); }
-  }
 }
 
 // Office cards
@@ -112,13 +82,19 @@
   border-radius: $radius-lg;
   box-shadow: $shadow-card;
 
-  > img {
-    width: 100%;
-    height: 125px;
-    object-fit: cover;
+  // the photo zooms inside its own rounded frame, never past it
+  &__media {
+    overflow: hidden;
     border-radius: $radius-md;
-    @include mq(tablet) { height: 120px; }
-    @include mq(desktop) { height: 240px; }
+    @include smooth-corners;
+
+    img {
+      width: 100%;
+      height: 125px;
+      object-fit: cover;
+      @include mq(tablet) { height: 120px; }
+      @include mq(desktop) { height: 240px; }
+    }
   }
 
   &__body {
@@ -126,12 +102,12 @@
     flex-direction: column;
     align-items: flex-start;
     padding: 20px 16px 24px;
-    @include mq(desktop) { padding: 23px 24px 35px; }
+    @include mq(desktop) { padding: 24px 24px 36px; }
 
     h3 { @include title-md; }
 
     address {
-      margin-top: 15px;
+      margin-top: 16px;
       font-style: normal;
     }
   }
@@ -152,7 +128,7 @@
 
   .split__body {
     align-items: flex-start;
-    p { color: $navy-150; }
+    p { color: $on-navy-text; }
   }
 }
 
@@ -164,3 +140,6 @@
   gap: 12px;
   svg { width: 20px; height: 20px; color: $navy-600; margin-top: 0; }
 }
+
+// ---------- Phones & tablets ----------
+.split--contact { @include mq-down(desktop) { grid-template-columns: 1fr; gap: 24px; } }

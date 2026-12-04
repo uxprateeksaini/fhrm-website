@@ -1,59 +1,67 @@
 @use '../abstracts' as *;
 
-// ---------- Careers hero card ----------
-.strip-hero--careers {
-  .strip-hero__inner { @include mq(desktop) { padding-top: 70px; } }
-  .strip-hero__actions { margin-top: 8px; @include mq(desktop) { margin-top: 20px; } }
-}
-
-.careers-card {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  min-height: 152px;
-  padding: 24px;
-  border-radius: $radius-lg;
-  overflow: hidden;
-  background: url('../images/hero-about-sm.webp') center / cover no-repeat;
-  @include mq(tablet) { background-image: url('../images/hero-about.webp'); }
-  @include mq(tablet) { padding: 32px; border-radius: $radius-xl; }
-  @include mq(desktop) { min-height: 420px; padding: 32px 32px 29px; }
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(27, 39, 89, 0.1) 0%, rgba(27, 39, 89, 0.45) 50%, rgba(27, 39, 89, 0.92) 100%);
-  }
-
-  p {
-    position: relative;
-    @include heading(20px);
-    & { color: $surface-white; }
-    @include mq(desktop) { font-size: 28px; line-height: 36px; }
-  }
-}
-
 // ---------- Why join ----------
 .card--why {
   @include mq(desktop) { padding: 28px 28px 24px; }
-  .card__top { margin-bottom: 15px; }
+  .card__top { margin-bottom: 16px; }
   h3 { @include heading(20px, $fw-semibold); }
 }
 
-// ---------- Career opportunities (glass tiles on navy) ----------
+// ---------- Career opportunities: plain list on navy (they are not buttons) ----------
+// Each business function is a tile: functions with openings filter the list
+// below, the others go to the general application form
 .roles {
-  row-gap: 12px;
-  @include mq(desktop) { row-gap: 20px; }
+  gap: 10px;
 
-  li {
-    display: flex;
+  &__item {
+    display: grid;
+    grid-template-columns: 6px minmax(0, 1fr) auto;
     align-items: center;
+    gap: 2px 12px;
+    width: 100%;
+    height: 100%;
     min-height: 64px;
-    padding: 12px 20px;
-    @include glass-dark($radius-md);
-    @include heading(16px, $fw-semibold);
-    & { color: $surface-white; }
+    padding: 12px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: $radius-md;
+    background: rgba(255, 255, 255, 0.06);
+    text-align: left;
+    color: $on-navy;
+    transition: background-color 200ms ease-out, border-color 200ms ease-out;
+    @include smooth-corners;
+
+    // brand square as the bullet
+    &::before {
+      content: '';
+      grid-row: 1 / span 2;
+      width: 6px;
+      height: 6px;
+      background: $red;
+    }
+
+    span { @include body(16px, $fw-medium); }
+
+    small {
+      grid-column: 2;
+      @include body(12px);
+      color: $on-navy-muted;
+    }
+
+    svg {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+      width: 16px;
+      height: 16px;
+      opacity: 0.6;
+      transition: opacity 200ms ease-out, transform 250ms $ease-out;
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.3);
+
+      svg { opacity: 1; transform: translateX(3px); }
+    }
   }
 }
 
@@ -65,16 +73,63 @@
   }
 }
 
-.openings {
-  --wm-size: 475px;
-  --wm-top: 261px;
-  --wm-left: 45px;
+// Department filter (chips)
+.job-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+
+  // phones: one row that scrolls sideways, so the first job stays in view
+  @include mq-down(tablet) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -$gutter-mobile;
+    padding-inline: $gutter-mobile;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+
+    &::-webkit-scrollbar { display: none; }
+  }
+
+  &__chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid $border-default;
+    border-radius: $radius-pill;
+    background: $surface-white;
+    @include body(14px, $fw-medium);
+    color: $text-secondary;
+    transition: color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out;
+    @include mq-down(tablet) { height: 44px; }
+
+    span {
+      @include mono;
+      color: $text-muted;
+    }
+
+    &:hover { color: $text-primary; border-color: $navy-150; }
+
+    &[aria-pressed='true'] {
+      background: $navy-600;
+      border-color: $navy-600;
+      color: $surface-white;
+
+      span { color: $on-navy-muted; }
+    }
+  }
 }
 
 .jobs {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  border-top: 1px solid $border-default;
 }
 
 .job {
@@ -82,11 +137,10 @@
   grid-template-columns: 1fr auto;
   align-items: start;
   gap: 16px;
-  padding: 20px;
-  background: $surface-subtle;
-  border: 1px solid $border-default;
-  border-radius: $radius-lg;
-  @include mq(tablet) { padding: 27px 28px 28px; }
+  padding: 24px 0;
+  border-bottom: 1px solid $border-default;
+
+  &[hidden] { display: none; }
 
   h3 { @include heading(20px, $fw-semibold); }
 
@@ -99,7 +153,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px 20px;
-    margin-top: 9px;
+    margin-top: 8px;
     @include body(14px);
 
     span {
@@ -121,7 +175,7 @@
     justify-content: center;
     border-radius: $radius-sm;
     color: $text-secondary;
-    margin-top: 21px;
+    margin-top: 20px;
     svg { color: $text-secondary; }
   }
 
@@ -134,12 +188,123 @@
     padding-top: 16px;
     border-top: 1px solid $border-default;
   }
+
+  &__details {
+    display: grid;
+    gap: 16px;
+
+    h4 {
+      margin-bottom: 4px;
+      @include body(14px, $fw-semibold);
+      color: $text-primary;
+    }
+  }
 }
 
 .text-strong { color: $text-primary; }
 
-.equal {
-  --wm-size: 316px;
-  --wm-top: -46px;
-  --wm-left: 0px;
+// Phones: "Why join" cards become compact rows (icon + text), no numbering
+@include mq-down(tablet) {
+  .card--why {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+
+    .card__top { margin: 0; }
+    .card__num { display: none; }
+    h3 { @include body(16px, $fw-semibold); color: $text-primary; }
+  }
 }
+
+.job__main { cursor: pointer; }
+
+// Desktop: the intro text stays in view while the list / form scrolls past
+.split--jobs:not(.split--apply) .split__body {
+  @include mq(desktop) {
+    position: sticky;
+    top: $header-height + 32px;
+    align-self: start;
+  }
+}
+
+.job:hover h3 { color: $navy-600; }
+.job h3 { transition: color 150ms ease-out; }
+
+// ---------- Apply: intro + how it works next to the form ----------
+.split--apply .split__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.apply-steps {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  border-top: 1px solid $border-default;
+
+  li {
+    display: flex;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid $border-default;
+    @include body(14px, $fw-medium);
+    color: $text-primary;
+  }
+
+  span {
+    flex: 0 0 auto;
+    @include mono($fw-regular);
+    line-height: 22px; // centred on the 14px title beside it
+    color: $navy-600;
+  }
+}
+
+// "Applying for …" above the form when a job's Apply button was used
+.apply-role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-block: 12px 24px;
+  padding: 10px 14px;
+  border-radius: $radius-sm;
+  background: $surface-brand-tint;
+  @include body(14px);
+  color: $text-secondary;
+
+  &[hidden] { display: none; }
+
+  strong { font-weight: $fw-semibold; color: $navy-600; }
+
+  &__change {
+    margin-left: auto;
+    @include body(14px, $fw-semibold);
+    color: $navy-600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.job__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.apply-alt {
+  @include body(14px);
+  color: $text-secondary;
+
+  a {
+    font-weight: $fw-semibold;
+    color: $navy-600;
+  }
+}
+
+// ---------- Phones & tablets ----------
+// forms and the job list get the full width below desktop (1)
+.split--jobs { @include mq-down(desktop) { grid-template-columns: 1fr; gap: 32px; } }

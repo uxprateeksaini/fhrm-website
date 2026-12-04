@@ -2,11 +2,13 @@
 
 // ---------- Healthcare organizations we support ----------
 .orgs {
+  .grid { @include mq-down(tablet) { gap: 8px; } }
+
   &__label {
     @include body(14px, $fw-medium);
     color: $text-muted;
     margin-bottom: 20px;
-    @include mq(desktop) { margin-bottom: 29px; }
+    @include mq(desktop) { margin-bottom: 32px; }
   }
 
   .grid { gap: 16px; }
@@ -14,14 +16,11 @@
 
 // ---------- About FHRM intro ----------
 .about-intro {
-  --wm-size: 497px;
-  --wm-top: -114px;
-  --wm-right: -95px;
 
   &__grid {
     display: grid;
     gap: 24px;
-    margin-top: 22px;
+    margin-top: 24px;
 
     @include mq(tablet) {
       grid-template-columns: 1fr 1fr;
@@ -52,339 +51,594 @@
 }
 
 // ---------- FHRM at a Glance ----------
+// Intro on the left; a 3 × 2 grid of figures separated by hairlines (no cards).
+// Figures are large and medium weight, the "+" in brand red; .stat__value keeps the count-up.
 .glance {
-  .section-title { margin-bottom: 32px; @include mq(desktop) { margin-bottom: 48px; } }
-  .grid { gap: 16px; @include mq(desktop) { gap: 20px; } }
-}
-
-// ---------- Our Service Capabilities (navy band switcher) ----------
-.services-band {
-  .section-head {
-    margin-bottom: 32px;
-    @include mq(tablet) { flex-direction: row; align-items: center; justify-content: space-between; }
-    @include mq(desktop) { align-items: flex-start; margin-bottom: 80px; }
-    h2 { color: $surface-white; }
-  }
-
-  @include mq(desktop) {
-    padding-block: 64px !important;
-  }
-}
-
-.services-switch {
   display: grid;
   gap: 32px;
 
   @include mq(laptop) {
-    grid-template-columns: 496px 1fr;
-    gap: 48px;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 64px;
     align-items: start;
   }
 
-  &__list {
+  &__intro {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    align-items: flex-start;
+    gap: 20px;
+
+    p { max-width: 380px; }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    border-top: 1px solid $border-default;
+
+    @include mq(tablet) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 
   &__item {
     position: relative;
-    border-radius: $radius-md;
-    @include glass-dark($radius-md);
-    transition: background-color $dur-base $ease-out, box-shadow $dur-base $ease-out;
-
-    &.is-open {
-      background: $surface-white;
-      border-color: $border-default;
-      box-shadow: 0 4px 16px rgba(20, 26, 51, 0.05);
-      backdrop-filter: none;
-
-      &::before {
-        content: '';
-        position: absolute;
-        left: -1px;
-        top: 21px;
-        width: 6px;
-        height: 24px;
-        background: $red;
-      }
-    }
-  }
-
-  &__trigger {
     display: flex;
-    align-items: center;
-    gap: 16px;
-    width: 100%;
-    min-height: 74px;
-    padding: 16px 24px 16px 16px;
-    text-align: left;
-    color: $surface-white;
+    flex-direction: column-reverse; // figure above its label (dt comes first in the markup)
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 24px 16px 24px 0;
+    border-bottom: 1px solid $border-default;
 
-    .icon-tile {
-      @include glass-dark($radius-sm);
-      color: $surface-white;
-    }
-
-    .is-open & {
-      align-items: flex-start;
-      min-height: 0;
-      padding-top: 20px;
-      padding-bottom: 0;
-      color: $text-primary;
-
-      .icon-tile {
-        background: $surface-brand-tint;
-        border-color: transparent;
-        box-shadow: none;
-        color: $navy-600;
-      }
-    }
-  }
-
-  &__title {
-    flex: 1;
-    @include heading(18px, $fw-semibold);
-    @include mq(tablet) { font-size: 20px; line-height: 28px; }
-    & { color: inherit; }
-    .is-open & { padding-top: 6px; }
-  }
-
-  &__num {
-    @include body(14px, $fw-medium);
-    color: $navy-200;
-    .is-open & { color: $text-muted; padding-top: 10px; }
-  }
-
-  &__chevron {
-    width: 20px;
-    height: 20px;
-    color: $navy-200;
-    transition: transform $dur-base $ease-out;
-    .is-open & { transform: rotate(180deg); color: $text-muted; padding-top: 0; }
-    @include mq(laptop) { display: none; }
-  }
-
-  &__body {
-    display: none;
-    padding: 6px 24px 18px 72px;
-
-    .is-open & { display: flex; flex-direction: column; }
-
-    > p { color: $text-secondary; }
-
-    .link-chevron { margin-top: 16px; }
-
-    @include mq-down(tablet) {
-      padding-left: 16px;
-    }
-  }
-
-  // Tablet / phone: image and list inside the open item
-  &__inline {
-    display: contents;
+    // vertical hairlines between columns
+    &:nth-child(2n) { padding-left: 16px; border-left: 1px solid $border-default; }
 
     @include mq(tablet) {
-      display: grid;
-      grid-template-columns: 1fr 280px;
-      align-items: start;
-      gap: 24px;
-      margin-top: 16px;
-    }
+      padding: 32px 24px;
 
-    @include mq(laptop) { display: none; }
-
-    img {
-      order: -1;
-      width: 100%;
-      height: 180px;
-      margin-bottom: 16px;
-      object-fit: cover;
-      border-radius: $radius-md;
-      @include mq(tablet) { height: 210px; order: 2; margin: 0; }
-    }
-
-    ul {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 16px;
-      @include mq(tablet) { margin-top: 0; }
-
-      li {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        @include body(14px, $fw-medium);
-        color: $text-primary;
-      }
-    }
-
-    .check-badge {
-      width: 20px;
-      height: 20px;
-      svg { width: 10px; height: 10px; }
+      &:nth-child(2n) { border-left: 0; padding-left: 24px; }
+      &:not(:nth-child(3n + 1)) { border-left: 1px solid $border-default; }
+      &:nth-child(3n + 1) { padding-left: 0; }
     }
   }
 
-  // Desktop panel: painting with glass chips and a floating checklist
-  &__panel {
-    display: none;
-
-    @include mq(laptop) {
-      display: block;
-      position: relative;
-      height: 440px;
-      border-radius: $radius-xl;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-
-      > img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: opacity 320ms $ease-out;
-      }
-    }
-  }
-
-  &__chip {
+  &__icon {
     position: absolute;
     top: 24px;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    height: 42px;
-    padding: 10px 16px;
-    border-radius: 20px;
-    @include glass;
-    box-shadow: $shadow-float, inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    @include body(14px, $fw-medium);
-    color: $text-primary;
+    right: 16px;
+    color: $navy-200;
+    transition: color 200ms ease-out;
+    @include mq(tablet) { top: 32px; right: 24px; }
 
-    b {
-      font-weight: $fw-semibold;
-      color: $navy-600;
-    }
-
-    &--title { left: 24px; }
-    &--pager { right: 24px; }
-  }
-
-  &__glass {
-    position: absolute;
-    left: 24px;
-    right: 24px;
-    bottom: 24px;
-    padding: 4px 20px;
-    border-radius: 20px;
-    @include glass(0.92, 0.78);
-    box-shadow: $shadow-float, inset 0 1px 0 rgba(255, 255, 255, 0.9);
-
-    li {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      height: 53px;
-      padding-left: 4px;
-      @include body(16px, $fw-medium);
-      color: $text-primary;
-
-      & + li { border-top: 1px solid $border-default; }
-    }
+    svg { width: 20px; height: 20px; }
   }
 }
 
-// ---------- Built on Expertise (bento) ----------
-.bento {
-  display: grid;
-  gap: 16px;
+.stat__value {
+  margin: 0;
+  font-family: $font-heading;
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: $fw-medium;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: $navy-600;
+  @include mq(desktop) { font-size: 56px; line-height: 64px; }
+}
 
-  @include mq(tablet) {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.stat__label {
+  @include body(14px, $fw-medium);
+  color: $text-secondary;
+}
 
-  @include mq(desktop) {
-    grid-template-columns: 320fr 160fr 144fr 544fr;
-    grid-auto-rows: 264px;
-  }
-
-  &__tile {
+// ---------- Built on Expertise: three cards with small product-style UIs ----------
+.why {
+  &__head {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 40px;
-    padding: 28px;
-    background: $surface-subtle;
-    border: 1px solid $border-default;
-    border-radius: $radius-lg;
-    @include mq(desktop) { padding: 32px; }
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 40px;
+    text-align: center;
+    @include mq(desktop) { margin-bottom: 56px; }
+  }
 
-    h3 {
-      margin-bottom: 8px;
-      @include title-sm;
+  &__grid {
+    display: grid;
+    gap: 16px;
+    @include mq(laptop) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  }
+}
+
+.why-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 440px;
+  padding: 28px;
+  overflow: hidden;
+  border-radius: $radius-xl;
+  background: $surface-subtle;
+  @include smooth-corners;
+
+  h3 { margin-top: 12px; @include heading(20px, $fw-semibold); }
+  p { @include body(14px); color: $text-secondary; }
+
+  // the white panel starts the same distance below the text in every card and
+  // fills to the bottom, so both panels line up and the link sits at the base
+  > .why-ui {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    margin-top: 24px;
+
+    ul { margin-bottom: 12px; }
+    .why-ui__link { margin-top: auto; }
+  }
+
+  &__icon {
+    display: inline-flex;
+    color: $navy-600;
+    svg { width: 26px; height: 26px; }
+  }
+
+  // centre card: photo with the copy on a navy wash
+  &--photo {
+    justify-content: flex-end;
+    padding: 0;
+    background: $navy-800;
+
+    > img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 1200ms $ease-out;
     }
 
-    &--people { @include mq(tablet) { grid-column: 1 / -1; } @include mq(desktop) { grid-column: 1 / 3; } }
-    &--image {
-      min-height: 131px;
-      padding: 0;
-      border: 0;
-      background: url('../images/hero-leadership-sm.webp') center / cover no-repeat;
-      @include mq(tablet) { background-image: url('../images/hero-leadership.webp'); }
-      @include mq(tablet) { grid-column: 1 / -1; min-height: 258px; }
-      @include mq(desktop) { grid-column: 3 / -1; }
-    }
-    &--processes { @include mq(desktop) { grid-column: 1 / 2; } }
-    &--technology { @include mq(desktop) { grid-column: 2 / 4; } }
-    &--quality { @include mq(desktop) { grid-column: 4 / -1; } }
+    &:hover > img { transform: scale(1.04); }
+  }
 
-    &--navy {
-      background: linear-gradient(135deg, $navy-800 0%, #30428f 100%);
-      border: 0;
-      color: $navy-100;
-      h3 { color: $surface-white; }
-      .icon-tile--52 {
-        background: rgba(255, 255, 255, 0.14);
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        color: $surface-white;
-      }
+  &__overlay {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 120px 28px 28px;
+    // deep enough behind the copy to read on any photo
+    background: linear-gradient(180deg, rgba(27, 39, 89, 0) 0%, rgba(27, 39, 89, 0.88) 30%, rgba(27, 39, 89, 0.97) 60%, $navy-800 100%);
+    color: $surface-white;
+
+    .why-card__icon { color: $surface-white; }
+    h3 { color: $surface-white; }
+    p { color: rgba(255, 255, 255, 0.9); }
+  }
+
+  &__stat {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+
+    strong {
+      font-family: $font-heading;
+      font-size: 40px;
+      line-height: 44px;
+      font-weight: $fw-medium;
+      letter-spacing: -0.03em;
+      color: $surface-white;
     }
   }
 }
 
 // ---------- Our People, Our Strength ----------
+// Our People: on white — text + three culture points on the left,
+// a tall team photo with an overlapping portrait on the right
 .people-section {
-  display: flex;
-  align-items: flex-end;
-  max-width: $container-band;
-  min-height: 528px;
-  margin-inline: $band-inset-mobile;
-  padding: 16px;
-  border-radius: $radius-lg;
-  background: url('../images/hero-people-sm.webp') center / cover no-repeat;
-  @include mq(tablet) { background-image: url('../images/hero-people.webp'); }
+  display: grid;
+  gap: 40px;
+  align-items: center;
 
-  @include mq(tablet) { min-height: 396px; margin-inline: $band-inset-tablet; padding: 40px; align-items: center; border-radius: $radius-2xl; }
-  @include mq(desktop) { min-height: 520px; margin-inline: 40px; padding: 40px 72px; }
-  @include mq(wide) { margin-inline: auto; }
+  @include mq(laptop) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 64px;
+  }
 
-  &__card {
+  &__text {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 20px;
-    width: 100%;
-    max-width: 600px;
-    padding: 24px;
-    border-radius: $radius-lg;
-    @include glass(0.92, 0.76, 32px);
-    box-shadow: $shadow-glass, inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    @include mq(tablet) { padding: 32px; }
-    @include mq(desktop) { padding: 40px; }
 
     h2 { @include section-title; }
-
+    p { max-width: 520px; }
     .btn-group { margin-top: 8px; }
   }
+
+  // three culture points as a short vertical list (icon beside each label)
+  &__points {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 12px;
+    max-width: 520px;
+    margin-block: 4px 8px;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      @include body(16px, $fw-semibold);
+      color: $text-primary;
+    }
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: $radius-sm;
+    background: $surface-brand-tint;
+    color: $navy-600;
+    @include smooth-corners;
+
+    svg { width: 18px; height: 18px; }
+  }
+
+  // Four separate tiles whose white gaps form the "+" from the logo,
+  // set slightly off-centre the way it sits between the H and R
+  &__media {
+    order: -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    grid-template-rows: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 12px;
+    aspect-ratio: 1;
+    @include mq(laptop) { order: 0; gap: 14px; }
+  }
+
+  &__tile {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    border-radius: $radius-lg;
+    @include smooth-corners;
+
+    &--brand {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      @include brand-navy(174px, 114px);
+      @include mq(tablet) { padding: 28px; }
+
+      .brand-mark {
+        grid-template-columns: repeat(2, 10px);
+        gap: 4px;
+
+        span { width: 10px; height: 10px; background: rgba(255, 255, 255, 0.9); }
+        span:first-child { background: $red; }
+      }
+
+      p {
+        @include heading(22px, $fw-semibold);
+        font-size: clamp(18px, 6vw, 22px);
+        overflow-wrap: normal;
+        color: $surface-white;
+        @include mq(tablet) { font-size: 28px; line-height: 34px; }
+      }
+
+      .t-soft { color: rgba(255, 255, 255, 0.7); }
+    }
+  }
 }
+
+
+
+// ---------- Our Service Capabilities: tab list + live service card ----------
+// On white; tabs on the left (active one dark with an arrow and a
+// 5s progress line), a white card on the right that crossfades per service.
+.svc-show {
+  display: grid;
+  gap: 40px;
+
+  @include mq(laptop) {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 64px;
+    align-items: center;
+  }
+
+  &__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+
+    .link-arrow { margin-top: 8px; }
+  }
+
+  &__sub { max-width: 460px; }
+
+  // ----- tabs -----
+  &__tabs {
+    width: 100%;
+    margin-top: 8px;
+    border-top: 1px solid $border-default;
+  }
+
+  &__tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 18px 0;
+    border-bottom: 1px solid $border-default;
+    text-align: left;
+    color: $text-muted;
+    transition: color 200ms ease-out;
+
+    &:hover { color: $text-secondary; }
+
+    &.is-active { color: $text-primary; }
+    &:focus-visible { outline-offset: 4px; }
+
+    > svg {
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      margin-left: auto;
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 200ms ease-out, transform 250ms $ease-out;
+    }
+
+    &.is-active > svg { opacity: 1; transform: none; }
+  }
+
+  &__tab-num { @include mono($fw-regular); }
+
+  &__tab-title {
+    @include heading(18px, $fw-medium);
+    color: inherit;
+    @include mq(tablet) { font-size: 20px; line-height: 28px; }
+  }
+
+  // 5s progress along the bottom edge of the active tab
+  &__progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      background: $navy-600;
+      transform: scaleX(var(--p, 0));
+      transform-origin: left center;
+    }
+  }
+
+  // ----- card -----
+  &__card {
+    position: relative;
+    display: grid;
+    padding: 24px 20px;
+    background: $surface-white;
+    border: 1px solid rgba(20, 26, 51, 0.06);
+    border-radius: $radius-xl;
+    box-shadow: 0 24px 60px -20px rgba(20, 26, 51, 0.18);
+    @include smooth-corners;
+    @include mq(tablet) { padding: 24px; }
+  }
+
+  &__toggle {
+    position: absolute;
+    top: 24px;
+    right: 20px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    color: $text-primary;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: background-color 150ms ease-out;
+    @include mq(tablet) { top: 36px; right: 36px; }
+
+    &:hover { background: $surface-white; }
+    svg { width: 16px; height: 16px; }
+    .svc-show__play { display: none; }
+
+    &[aria-pressed='true'] {
+      .svc-show__pause { display: none; }
+      .svc-show__play { display: block; }
+    }
+  }
+
+  &__pane {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 250ms ease-out, transform 350ms $ease-out, visibility 0s 350ms;
+
+    &.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity 300ms ease-out 80ms, transform 400ms $ease-out 80ms, visibility 0s;
+    }
+  }
+
+  // service photo on top of the card; settles from a soft zoom on change
+  &__media {
+    overflow: hidden;
+    margin-bottom: 16px;
+    border-radius: $radius-xs; // concentric: card 32 - padding 24
+    aspect-ratio: 4 / 1;
+    background: $surface-subtle;
+    @include smooth-corners;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.08);
+      transition: transform 1200ms $ease-out;
+    }
+  }
+
+  &__pane.is-active &__media img { transform: none; }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 0 16px;
+    border-bottom: 1px solid $border-default;
+  }
+
+  &__icon {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: $radius-md;
+    background: $surface-brand-tint;
+    color: $navy-600;
+    @include smooth-corners;
+
+    svg { width: 22px; height: 22px; }
+  }
+
+  &__name { @include body(16px, $fw-semibold); color: $text-primary; }
+
+  &__status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    @include body(14px);
+    color: $text-muted;
+  }
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: $navy-600;
+  }
+
+  &__lead {
+    margin-top: 16px;
+    @include heading(20px, $fw-semibold);
+    @include mq(tablet) { font-size: 22px; line-height: 30px; }
+  }
+
+  // where this service sits in the revenue cycle
+  &__cycle { margin-top: 18px; }
+
+  &__bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+
+    span {
+      height: 8px;
+      border-radius: $radius-pill;
+      background: $navy-100;
+    }
+
+    // active stage fills in from the left when the service changes
+    .is-on {
+      position: relative;
+      overflow: hidden;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: $navy-600;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 700ms $ease-out 150ms;
+      }
+    }
+  }
+
+  &__pane.is-active &__bar .is-on::after { transform: none; }
+
+  &__legend {
+    display: none;
+    grid-template-columns: repeat(4, 1fr);
+    @include mq(tablet) { display: grid; }
+    gap: 4px;
+    margin-top: 12px;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      @include body(12px);
+      color: $text-muted;
+    }
+
+    span {
+      flex: 0 0 auto;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: $navy-100;
+    }
+
+    .is-on { color: $text-primary; font-weight: $fw-semibold; }
+    .is-on span { background: $navy-600; }
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: $radius-sm;
+      background: $surface-subtle;
+      @include body(14px, $fw-medium);
+      color: $text-secondary;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 300ms ease-out, transform 400ms $ease-out;
+    }
+
+    .svc-show__pane.is-active & li {
+      opacity: 1;
+      transform: none;
+      transition-delay: calc(250ms + var(--i, 0) * 70ms);
+    }
+
+    svg { width: 14px; height: 14px; color: $navy-600; }
+  }
+
+}
+

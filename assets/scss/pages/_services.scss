@@ -1,79 +1,178 @@
 @use '../abstracts' as *;
 
 // ---------- Services overview: service cards ----------
+// Light 2 × 2 grid: flush photo on top, a mono index, and the scope as one
+// quiet dotted line instead of pill tags. The whole card is the link.
 .svc-cards {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 16px;
+  @include mq(laptop) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 }
 
 .svc-card {
-  display: grid;
-  padding: 16px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  cursor: pointer;
   background: $surface-white;
   border: 1px solid $border-default;
   border-radius: $radius-lg;
-  box-shadow: $shadow-lg;
-  @include mq(tablet) { padding: 24px; }
-  @include mq(laptop) { padding: 8px; }
-
-  @include mq(tablet) {
-    grid-template-columns: 392px 1fr;
-  }
-
-  @include mq-down(laptop) {
-    @include mq(tablet) { grid-template-columns: 1fr; }
-  }
-
-  @include mq(laptop) {
-    grid-template-columns: 392px 1fr;
-  }
+  @include smooth-corners;
 
   &__image {
-    position: relative;
-    min-height: 212px;
-    border-radius: $radius-md;
+    aspect-ratio: 5 / 2;
     background-size: cover;
     background-position: center;
-    @include mq(tablet) { min-height: 290px; max-width: 392px; }
-    @include mq(laptop) { max-width: none; }
-  }
-
-  &__num {
-    position: absolute;
-    top: 16px;
-    left: 16px;
-    display: inline-flex;
-    align-items: center;
-    height: 46px;
-    padding: 8px 14px;
-    border-radius: $radius-sm;
-    @include glass;
-    box-shadow: $shadow-float, inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    @include heading(20px, $fw-semibold);
-    & { color: $navy-600; }
+    // two-column cards are at most 596 x 238: the 960 x 320 file covers them on 1x / 1.25x screens
+    @media (min-width: 1024px) and (max-resolution: 1.3dppx) { background-image: var(--bg-sm); }
   }
 
   &__content {
     display: flex;
+    flex: 1;
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
-    padding: 24px 0 0;
-    @include mq(laptop) { padding: 28px 32px; }
-    @include mq(desktop) { padding: 28px 40px; }
+    gap: 12px;
+    padding: 24px 20px 20px;
+    border-top: 1px solid $border-subtle;
+    @include mq(tablet) { padding: 28px 32px 24px; }
 
     h3 { @include title-md; }
+    > p { color: $text-secondary; }
 
-    .link-arrow { padding-top: 8px; }
+    .link-arrow {
+      margin-top: auto;
+      padding-top: 8px;
+
+      // stretches over the whole card
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+    }
+  }
+
+  &__num {
+    @include mono;
+    letter-spacing: 0.06em;
+    color: $text-muted;
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    @include body(14px, $fw-medium);
+    color: $navy-600;
+
+    // the dot trails each item, so a wrapped line never starts with one
+    li:not(:last-child)::after {
+      content: '\00B7';
+      margin-inline: 8px;
+      color: $navy-200;
+    }
+  }
+}
+
+// ---------- Services overview: how we work ----------
+// Four phases on one track; each starts at a square marker (the first in brand
+// red, like the logo). Horizontal from tablet up, a vertical timeline on phones.
+.steps {
+  display: grid;
+  gap: 28px;
+  overflow: hidden; // trims the track where it runs past the last column
+
+  @include mq(tablet) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; }
+  @include mq(laptop) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  &__item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-left: 32px;
+
+    // track
+    &::before {
+      content: '';
+      position: absolute;
+      top: 16px;
+      bottom: -28px;
+      left: 5px;
+      width: 2px;
+      background: $border-default;
+    }
+
+    // marker
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: $navy-600;
+    }
+
+    &:first-child::after { background: $red; }
+    &:last-child::before { display: none; }
+
+    @include mq(tablet) {
+      padding: 32px 0 0;
+
+      &::before,
+      &:last-child::before {
+        display: block;
+        top: 5px;
+        bottom: auto;
+        left: 20px;
+        right: -24px;
+        width: auto;
+        height: 2px;
+      }
+    }
+
+    h3 { @include title-sm; }
+    p { @include body(14px); color: $text-secondary; }
+  }
+
+  &__num {
+    @include mono;
+    color: $text-muted;
+  }
+
+  // played once on first sight (data-live): each marker pops in, then the track
+  // draws on to the next step (downwards on phones, across from tablet up)
+  &.is-armed &__item {
+    &::after { opacity: 0; transform: scale(0.3); }
+    &::before { transform: scaleY(0); transform-origin: center top; }
+    @include mq(tablet) { &::before { transform: scaleX(0); transform-origin: left center; } }
+  }
+
+  &.is-live &__item {
+    &::after {
+      opacity: 1;
+      transform: none;
+      transition: opacity 250ms ease-out, transform 500ms cubic-bezier(0.34, 1.5, 0.64, 1);
+    }
+
+    &::before {
+      transform: none;
+      transition: transform 600ms $ease-out;
+    }
+
+    @for $i from 1 through 4 {
+      &:nth-child(#{$i})::after { transition-delay: #{($i - 1) * 380 + 150}ms; }
+      &:nth-child(#{$i})::before { transition-delay: #{($i - 1) * 380 + 300}ms; }
+    }
   }
 }
 
 // ---------- Services overview: organisations split ----------
 .orgs-split {
-  --wm-size: 407px;
-  --wm-top: 59px;
-  --wm-left: -58px;
   display: grid;
   gap: 24px;
 
@@ -87,14 +186,13 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-    @include mq(desktop) { gap: 29px; }
+    @include mq(desktop) { gap: 32px; }
   }
 
   .grid {
     gap: 12px;
     @include mq-down(desktop) { grid-template-columns: 1fr; }
     @include mq(tablet) { gap: 16px; }
-    @include mq(desktop) { row-gap: 17px; }
   }
 
   .org-card--lg {
@@ -107,7 +205,6 @@
   padding: 24px;
   border-radius: $radius-lg;
   @include glass(0.72, 0.42);
-  box-shadow: $shadow-float, inset 0 1px 0 rgba(255, 255, 255, 0.9);
   @include mq(tablet) { padding: 32px; border-radius: $radius-xl; }
 
   h2 {
@@ -119,7 +216,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin-top: 15px;
+    margin-top: 16px;
   }
 
   a {
@@ -133,15 +230,11 @@
     border: 1px solid rgba(255, 255, 255, 0.8);
     @include body(14px, $fw-medium);
     color: $text-secondary;
-    transition: background-color $dur-fast, color $dur-fast;
+    transition: color 280ms ease-out;
+    @include hover-fill($navy-100, $navy-800);
 
-    span {
-      min-width: 16px;
-    }
-
-    &:hover {
-      background: $surface-white;
-      color: $text-primary;
+    > span:first-child {
+      min-width: 16px; // the 01–04 number only, not the rolled letters
     }
 
     &[aria-current='page'] {
@@ -149,15 +242,13 @@
       border-color: $navy-800;
       color: $surface-white;
       font-weight: $fw-semibold;
+      pointer-events: none; // the page you're on: no hover, no click
+
+      &::before { display: none; }
     }
   }
 }
 
-.wm-band-right {
-  --wm-size: 430px;
-  --wm-top: -160px;
-  --wm-right: -20px;
-}
 
 // Capability card: number badge + title + text
 .caps {
@@ -213,7 +304,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 16px;
-    color: $navy-150;
+    color: $on-navy-text;
     @include mq(desktop) {
       gap: 24px;
       .band__bar { margin-bottom: -6px; }
@@ -221,6 +312,195 @@
   }
 
   .ticks li {
-    @include mq(desktop) { padding: 20px 0 19px; }
+    @include mq(desktop) { padding: 20px 0; }
   }
+}
+
+// Light version: used where the section sits right above a navy closing panel,
+// so two navy blocks never stack. White surface, dark text, hairline rows.
+.approach--light {
+  .approach__head {
+    color: $text-secondary;
+  }
+
+  .ticks li {
+    color: $text-primary;
+    @include mq(desktop) { border-top-color: $border-default; }
+  }
+
+  .ticks {
+    @include mq(desktop) {
+      border-bottom: 1px solid $border-default;
+      li:last-child { padding-bottom: 20px; }
+    }
+  }
+}
+
+
+// ---------- Sticky service switcher (service detail pages) ----------
+// Sits under the hero, then sticks just below the fixed header while the
+// visitor reads, so they can jump to another service at any point.
+.svc-nav {
+  position: sticky;
+  top: $header-height-mobile;
+  z-index: 50;
+  margin-top: 24px;
+  background: $surface-white;
+  border-block: 1px solid $border-default;
+
+  @include mq(tablet) { top: $header-height-tablet; }
+  @include mq(desktop) { top: $header-height; margin-top: 32px; }
+
+  // Laptop and up the hero card already lists the four services, so the strip
+  // stays out of the way and slides in under the header once that card has
+  // scrolled off screen
+  @include mq(laptop) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    margin-top: 0;
+    transform: translateY(-100%);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 300ms $ease-out, opacity 200ms ease-out, visibility 0s linear 300ms;
+
+    &.is-shown {
+      transform: none;
+      opacity: 1;
+      visibility: visible;
+      transition: transform 300ms $ease-out, opacity 200ms ease-out, visibility 0s;
+    }
+  }
+
+  &__inner {
+    @include container;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 56px;
+  }
+
+  &__all {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px 0 8px;
+    margin-right: 8px;
+    border-radius: $radius-pill;
+    @include body(14px, $fw-medium);
+    color: $text-secondary;
+    transition: color 150ms ease-out, background-color 150ms ease-out;
+
+    svg { width: 16px; height: 16px; }
+    &:hover { color: $text-primary; background: $surface-subtle; }
+
+    // phones: arrow only, to leave room for the services
+    @include mq-down(tablet) {
+      padding: 0;
+      width: 36px;
+      justify-content: center;
+      margin-right: 0;
+      span { @include sr-only; }
+    }
+  }
+
+  &__list {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+    @include mq(desktop) { margin-left: auto; }
+  }
+
+  &__list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: $radius-pill;
+    white-space: nowrap;
+    @include body(14px, $fw-medium);
+    color: $text-secondary;
+    transition: color 150ms ease-out, background-color 150ms ease-out;
+
+    &:hover { color: $text-primary; background: $surface-subtle; }
+
+    &[aria-current='page'] {
+      background: $navy-600;
+      color: $surface-white;
+
+      .svc-nav__num { color: rgba(255, 255, 255, 0.7); }
+    }
+  }
+
+  &__num {
+    @include mono($fw-regular);
+    color: $text-muted;
+  }
+
+  // short labels on small screens, full names from desktop up
+  &__long { display: none; }
+  @include mq(desktop) {
+    &__short { display: none; }
+    &__long { display: inline; }
+  }
+}
+
+// Below laptop: number and title share a row, text runs the full width (6, 19)
+@include mq-down(laptop) {
+  .cap-card {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px 12px;
+    padding: 20px;
+
+    &__num { width: 36px; height: 36px; @include body(14px, $fw-semibold); }
+    > div { display: contents; }
+    h3 { @include heading(18px, $fw-semibold); }
+    p { grid-column: 1 / -1; }
+  }
+}
+
+// Cycle card: rows read as links (edge + chevron); hidden on small screens,
+// where the sticky service strip already offers the same four links
+.cycle-card {
+  @include mq-down(laptop) { display: none; }
+
+  a {
+    border-color: $border-default;
+
+    &::after {
+      content: '';
+      width: 7px;
+      height: 7px;
+      margin-left: auto;
+      border-top: 1.75px solid currentColor;
+      border-right: 1.75px solid currentColor;
+      transform: rotate(45deg);
+      opacity: 0.5;
+    }
+  }
+}
+
+// Sticky strip: fade the scroll edges so it reads as scrollable (7); 44px targets (20)
+@include mq-down(desktop) {
+  .svc-nav__list {
+    padding-inline: 8px;
+    scroll-padding-inline: 16px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 28px), transparent);
+  }
+}
+
+@include mq-down(tablet) {
+  .svc-nav__list a,
+  .svc-nav__all { height: 44px; }
+  .svc-nav__all { width: 44px; }
 }

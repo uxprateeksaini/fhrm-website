@@ -58,19 +58,13 @@ main {
 .split {
   display: grid;
   gap: 16px;
-  @include mq(tablet) { grid-template-columns: 240px 1fr; gap: 40px; }
+  @include mq(tablet) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; }
   @include mq(desktop) {
     grid-template-columns: minmax(0, 456fr) minmax(0, 696fr);
     justify-content: space-between;
     gap: 64px;
     align-items: start;
   }
-}
-
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
 }
 
 // Card grids (16px gutters, as in Figma)
@@ -91,4 +85,20 @@ main {
     &--3 { grid-template-columns: repeat(3, 1fr); }
     &--5 { grid-template-columns: repeat(5, 1fr); }
   }
+}
+
+// Below desktop, a lone last card in a 2-up grid spans the full row (11)
+@include mq-down(desktop) {
+  .grid--3,
+  .grid--5 {
+    > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+}
+
+// Long titles break evenly instead of leaving one word on its own line (14)
+.section-title,
+.hero__title,
+.strip-hero__title,
+.cap-card h3 {
+  text-wrap: balance;
 }
