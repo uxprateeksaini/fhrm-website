@@ -5,11 +5,6 @@ import { FormError, checkRate, email, field, name, oneOf, phone, visitorIp } fro
 
 // Contact form. Saving it triggers onInquiryCreated, which emails the corporate inbox.
 export async function POST(request: Request) {
-  // TEMPORARY (to be removed): shows which headers carry the visitor's address on App Hosting.
-  // Logs only requests that ask for it, so ordinary visitors are never logged.
-  if (request.headers.get('x-fhrm-ip-check') === '1') {
-    console.log('FHRM-IP-CHECK', JSON.stringify([...request.headers].filter(([k]) => /forwarded|ip|client|via/i.test(k))));
-  }
   try {
     if (Number(request.headers.get('content-length') ?? 0) > 64 * 1024) throw new FormError('This message is too large.', 413);
     const fd = await request.formData();

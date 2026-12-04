@@ -113,15 +113,17 @@ const LIMITS = {
 } as const;
 export type FormKind = keyof typeof LIMITS;
 
-// Google's load balancers add their own addresses at the end of X-Forwarded-For, and anything a
-// visitor sends in that header comes first; so the visitor is the last address that is not Google's.
-const GOOGLE_PROXY = /^(35\.191\.|130\.211\.[0-3]\.)/;
+// The visitor's address. On Firebase App Hosting, x-fah-client-ip is set by the platform (a value a
+// visitor sends in it is replaced). X-Forwarded-For there reads "<anything the visitor sent>, visitor,
+// load balancer, Google front end", so without that header the visitor is the third address from the end.
 export function visitorIp(headers: Headers) {
+  const platform = headers.get('x-fah-client-ip')?.trim();
+  if (platform) return platform;
   const hops = (headers.get('x-forwarded-for') ?? '')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
-  return hops.filter((ip) => !GOOGLE_PROXY.test(ip)).pop() ?? hops.pop() ?? 'unknown';
+  return hops.length >= 3 ? hops[hops.length - 3] : (hops[0] ?? 'unknown');
 }
 
 export async function checkRate(kind: FormKind, ip: string) {
