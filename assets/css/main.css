@@ -4924,14 +4924,11 @@ html [data-anim].brand-bar.is-in {
   border-radius: 16px;
   overflow: hidden;
   align-self: start;
-  background: var(--pattern) right top/58% auto no-repeat, radial-gradient(65% 65% at 78% 12%, rgba(169, 182, 242, 0.55), rgba(169, 182, 242, 0)), linear-gradient(to bottom right, #3A4E9E, #6F82E0);
+  background: #E8ECF4;
 }
 @media (min-width: 768px) {
   .profile__photo {
     width: 288px;
-    align-self: stretch;
-    display: flex;
-    align-items: flex-end;
   }
 }
 @media (min-width: 1280px) {
@@ -5131,7 +5128,7 @@ html [data-anim].brand-bar.is-in {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: var(--pattern) right top/87px 57px no-repeat, radial-gradient(circle 500px at calc(100% - 300px) -60px, rgba(84, 102, 209, 0.55), rgba(84, 102, 209, 0)), linear-gradient(127deg, #1B2759 0%, #2B3C85 100%);
+  background: var(--pattern) right top/87px 57px no-repeat, radial-gradient(65% 65% at 78% 12%, rgba(169, 182, 242, 0.55), rgba(169, 182, 242, 0)), linear-gradient(to bottom right, #3A4E9E, #6F82E0);
   font-family: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-weight: 600;
   font-size: 16px;
@@ -5273,7 +5270,7 @@ html [data-anim].brand-bar.is-in {
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: var(--pattern) right top/87px 57px no-repeat, radial-gradient(circle 500px at calc(100% - 300px) -60px, rgba(84, 102, 209, 0.55), rgba(84, 102, 209, 0)), linear-gradient(127deg, #1B2759 0%, #2B3C85 100%);
+  background: var(--pattern) right top/87px 57px no-repeat, radial-gradient(65% 65% at 78% 12%, rgba(169, 182, 242, 0.55), rgba(169, 182, 242, 0)), linear-gradient(to bottom right, #3A4E9E, #6F82E0);
   font-family: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-weight: 600;
   font-size: 16px;
@@ -6768,7 +6765,7 @@ html [data-anim].brand-bar.is-in {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--pattern) right top/87px 57px no-repeat, radial-gradient(circle 500px at calc(100% - 300px) -60px, rgba(84, 102, 209, 0.55), rgba(84, 102, 209, 0)), linear-gradient(127deg, #1B2759 0%, #2B3C85 100%);
+  background: var(--pattern) right top/87px 57px no-repeat, radial-gradient(65% 65% at 78% 12%, rgba(169, 182, 242, 0.55), rgba(169, 182, 242, 0)), linear-gradient(to bottom right, #3A4E9E, #6F82E0);
   color: #FFFFFF;
 }
 .story__avatar svg {
