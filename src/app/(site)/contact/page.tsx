@@ -482,15 +482,15 @@ export default function ContactPage() {
                 <address>
                   Fidelity Healthcare Receivables Management Pvt Ltd
                   <br />
-                  <span className="placeholder">[Complete Office Address]</span>
+                  524, 5th Floor, Esplanade One
                   <br />
-                  Bhubaneswar, Odisha
+                  Rasulgarh, Bhubaneswar
                   <br />
-                  India
+                  Odisha – 751010, India
                 </address>
                 <a
                   className="link-chevron office__link"
-                  href="https://maps.google.com/?q=Bhubaneswar+Odisha"
+                  href="https://maps.google.com/?q=Esplanade+One+Rasulgarh+Bhubaneswar+751010"
                   target="_blank"
                   rel="noopener"
                 >

@@ -204,12 +204,12 @@ export default function PrivacyPolicyPage() {
               Gurgaon, Haryana 122011, India
             </p>
             <p>
-              Designated privacy / grievance contact: <span className="placeholder">[Name]</span>
+              Designated privacy / grievance contact: Vikrampreet Singh Bindra
             </p>
             <p>
-              Email: <a href="mailto:privacy@fhrmpl.com">privacy@fhrmpl.com</a>
+              Email: <a href="mailto:vickram@fhrmpl.com">vickram@fhrmpl.com</a>
               <br />
-              Telephone: <span className="placeholder">[Telephone]</span>
+              Telephone: <a href="tel:+919810620086">+91-98106-20086</a>
             </p>
           </section>
         </div>

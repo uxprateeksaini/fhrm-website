@@ -8,6 +8,25 @@ export const metadata: Metadata = {
   description: 'At Fidelity Healthcare Receivables Management Pvt Ltd (FHRM), our people are at the heart of everything we do.',
 };
 
+// Employee testimonials (names to follow from the client)
+const STORIES = [
+  {
+    quote:
+      'FHRM has given me tremendous opportunities to learn, grow and take on new responsibilities. The leadership genuinely encourages professional development and recognizes hard work.',
+    role: 'Team Leader – Revenue Cycle Management',
+  },
+  {
+    quote:
+      'What I enjoy most about working at FHRM is the supportive and collaborative work culture. It is a place where your contributions are valued, and you are encouraged to bring out your best.',
+    role: 'Senior Executive – Accounts Receivable',
+  },
+  {
+    quote:
+      'Working at FHRM has helped me develop my skills and build a rewarding career in US healthcare. The continuous learning opportunities, approachable management and supportive colleagues make it a great place to work.',
+    role: 'Executive – Revenue Cycle Management',
+  },
+];
+
 export default async function PeopleCulturePage() {
   const [workplace, events] = await Promise.all([getGallery('workplace'), getGallery('events')]);
   return (
@@ -240,75 +259,31 @@ export default async function PeopleCulturePage() {
             </p>
           </div>
           <div className="grid grid--3 stories">
-            <figure className="story">
-              <blockquote className="placeholder">[Employee testimonial]</blockquote>
-              <figcaption>
-                <span className="story__avatar" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 21a8 8 0 0 1 16 0" />
-                  </svg>
-                </span>
-                <span className="placeholder">
-                  [Employee name]
-                  <br />
-                  [Role]
-                </span>
-              </figcaption>
-            </figure>
-            <figure className="story">
-              <blockquote className="placeholder">[Employee testimonial]</blockquote>
-              <figcaption>
-                <span className="story__avatar" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 21a8 8 0 0 1 16 0" />
-                  </svg>
-                </span>
-                <span className="placeholder">
-                  [Employee name]
-                  <br />
-                  [Role]
-                </span>
-              </figcaption>
-            </figure>
-            <figure className="story">
-              <blockquote className="placeholder">[Employee testimonial]</blockquote>
-              <figcaption>
-                <span className="story__avatar" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 21a8 8 0 0 1 16 0" />
-                  </svg>
-                </span>
-                <span className="placeholder">
-                  [Employee name]
-                  <br />
-                  [Role]
-                </span>
-              </figcaption>
-            </figure>
+            {STORIES.map((story) => (
+              <figure className="story" key={story.role}>
+                <blockquote>“{story.quote}”</blockquote>
+                <figcaption>
+                  <span className="story__avatar" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21a8 8 0 0 1 16 0" />
+                    </svg>
+                  </span>
+                  <span>
+                    <span className="placeholder">[Employee Name]</span>
+                    <br />
+                    {story.role}
+                  </span>
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       </section>

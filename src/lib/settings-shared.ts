@@ -15,9 +15,9 @@ export type SiteSettings = {
 // Used until the admin saves real values (and if Firestore can't be reached)
 export const DEFAULT_SETTINGS: SiteSettings = {
   email: 'corporate@fhrmpl.com',
-  phone: '',
-  cin: '',
-  linkedin: '',
+  phone: '+91-124-4105951',
+  cin: 'U63999HR2023PTC113840',
+  linkedin: 'https://www.linkedin.com/company/fidelity-healthcare-receivables-management-pvt-ltd',
   offices: [
     {
       name: 'Gurugram (Corporate Office)',

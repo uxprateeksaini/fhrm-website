@@ -286,7 +286,7 @@
     width: 56px;
     height: 56px;
     border-radius: 50%;
-    @include brand-navy(87px, 57px);
+    @include brand-photo(87px, 57px);
     @include body(16px, $fw-semibold);
     letter-spacing: 0.02em;
     color: $surface-white;
@@ -412,7 +412,7 @@
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    @include brand-navy(87px, 57px);
+    @include brand-photo(87px, 57px);
     @include body(16px, $fw-semibold);
     color: $surface-white;
   }
