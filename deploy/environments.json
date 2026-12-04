@@ -1,5 +1,0 @@
-[
-  { "name": "production", "branch": "master", "project": "fhrm-f7f1a", "projectNumber": "516499285593" },
-  { "name": "qa", "branch": "validate", "project": "TODO-qa-project-id", "projectNumber": "TODO" },
-  { "name": "dev", "branch": "develop", "project": "TODO-dev-project-id", "projectNumber": "TODO" }
-]
