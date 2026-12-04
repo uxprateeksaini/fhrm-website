@@ -227,47 +227,6 @@
     resume();
   });
 
-  /* ---------- Leadership team: "See more" opens the full profile in a dialog ---------- */
-  var leaderDialog = $('.leader-dialog');
-  if (leaderDialog && leaderDialog.showModal) {
-    var lastOpener = null;
-    var closeTimer = 0;
-    var closeLeader = function () {
-      leaderDialog.classList.add('is-closing');
-      window.clearTimeout(closeTimer);
-      closeTimer = window.setTimeout(function () {
-        leaderDialog.classList.remove('is-closing');
-        leaderDialog.close();
-      }, reduceMotion ? 0 : 220);
-    };
-    $$('[data-leader-open]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var card = btn.closest('.team-card');
-        lastOpener = btn;
-        $('.leader-dialog__avatar', leaderDialog).innerHTML = $('.team-card__avatar', card).innerHTML; // photo or initials
-        $('.leader-dialog__name', leaderDialog).textContent = $('.team-card__name', card).textContent;
-        $('.leader-dialog__role', leaderDialog).textContent = $('.team-card__role', card).textContent;
-        var li = $('.team-card__linkedin', card);
-        var dli = $('.leader-dialog__linkedin', leaderDialog);
-        if (dli) {
-        dli.hidden = !li; // no profile supplied: no link
-        if (li) dli.setAttribute('href', li.getAttribute('href'));
-      }
-        var bio = $('.leader-dialog__bio', leaderDialog);
-        bio.innerHTML = '';
-        bio.appendChild($('.team-card__bio', card).content.cloneNode(true));
-        window.clearTimeout(closeTimer);
-        leaderDialog.classList.remove('is-closing');
-        if (!leaderDialog.open) leaderDialog.showModal();
-      });
-    });
-    $('[data-leader-close]', leaderDialog).addEventListener('click', closeLeader);
-    // click on the dimmed backdrop closes it
-    leaderDialog.addEventListener('click', function (e) { if (e.target === leaderDialog) closeLeader(); });
-    leaderDialog.addEventListener('cancel', function (e) { e.preventDefault(); closeLeader(); });
-    leaderDialog.addEventListener('close', function () { if (lastOpener) lastOpener.focus(); });
-  }
-
   /* ---------- Service pages: keep the current service in view in the sticky strip ---------- */
   var svcCurrent = $('.svc-nav__list [aria-current="page"]');
   if (svcCurrent) {
@@ -300,14 +259,22 @@
     });
   });
 
-  // Phones: the second featured bio starts collapsed so the team cards stay close
+  // Phones: only the first leader's bio starts open, the rest are compact rows
   if (isPhone.matches) {
-    $$('.profile--featured [data-mobile-only]').slice(1).forEach(function (trigger) {
+    $$('.profile [data-mobile-only]').slice(1).forEach(function (trigger) {
       trigger.setAttribute('aria-expanded', 'false');
       document.getElementById(trigger.getAttribute('aria-controls')).hidden = true;
       trigger.closest('.profile').classList.add('is-collapsed');
     });
   }
+
+  // A leader chip opens that leader's bio if it is collapsed (phones), then the page scrolls to it
+  $$('.leader-chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var trigger = $(chip.hash + ' [data-mobile-only][aria-expanded="false"]');
+      if (trigger) trigger.click();
+    });
+  });
 
   // Bios collapsed on a phone must not stay stuck closed once the screen is wider
   isPhone.addEventListener('change', function (mq) {
@@ -733,7 +700,7 @@
       ['.hero__image, .strip-hero__bg', 'zoom-out'],
       ['.home-hero__image, .cycle-card, .media, .why-card--photo, ' +
        '.gallery > li, .rewards__image, .profile__photo, .svc-card__image', 'zoom'],
-      ['.card, .glance__item, .org-card, .why-card, .inquiry-card, .office, .job, .profile, .team-card, .svc-card, ' +
+      ['.card, .glance__item, .org-card, .why-card, .inquiry-card, .office, .job, .profile, .leader-chip, .svc-card, ' +
        '.cap-card, .story, .focus, .tech-tabs, .mv__card, .svc-show__tab, .form-card, .policy__toc, ' +
        '.policy__body section, .confirm__card, .notice-404__panel, .steps__item', 'up'],
       ['.ticks > li, .numbered > li, .check-list > li, .roles > li, .focus li, .tag-list > li', 'up-sm'],

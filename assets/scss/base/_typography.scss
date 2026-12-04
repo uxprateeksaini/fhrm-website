@@ -124,9 +124,9 @@ strong {
 
 // Continuous corners on every rounded surface (cards, panels, buttons, media).
 // Circles and pills are left alone.
-:where(.btn, .card, .band, .closing, .profile, .profile__photo, .team-card, .job,
+:where(.btn, .card, .band, .closing, .profile, .profile__photo, .leader-chip, .job,
   .svc-card, .cap-card, .org-card, .why-card, .why-ui, .svc-show__card,
-  .media, .nav__menu, .nav__menu a, .nav__icon, .cookie-banner, .leader-dialog, .icon-tile,
+  .media, .nav__menu, .nav__menu a, .nav__icon, .cookie-banner, .icon-tile,
   .inquiry-card, .office, .mv__card, .story, .home-hero__image, .hero__image,
   .cycle-card, .gallery li, .field input, .field select, .field textarea, .upload,
   .site-footer__social, .notice-404__panel, .confirm__card, .focus li, .roles li, .menu-toggle) {
