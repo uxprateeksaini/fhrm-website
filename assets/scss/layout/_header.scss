@@ -38,10 +38,10 @@
 
   &__logo img,
   &__logo-svg {
-    height: 34px;
+    height: 24px; // the FHRM mark alone (no full-name line), same size as before
     width: auto;
     overflow: visible;
-    @include mq(desktop) { height: 40px; }
+    @include mq(desktop) { height: 28px; }
   }
 
   &__actions {

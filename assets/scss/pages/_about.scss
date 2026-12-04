@@ -147,7 +147,15 @@
       aspect-ratio: 288 / 360;
       object-fit: cover;
     }
+  }
 
+  &__photo--initials {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 288 / 360;
+    @include brand-photo(174px, 114px);
+    @include heading(56px, $fw-semibold);
+    color: $surface-white;
   }
 
   &__content {
@@ -179,6 +187,8 @@
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       gap: 8px 24px;
+
+      h3, > p { grid-column: 1; } // role stays under the name even with no LinkedIn link
 
       .leader-linkedin {
         grid-column: 2;
@@ -240,94 +250,64 @@
 }
 
 
-// ---------- Leadership team (smaller cards + dialog) ----------
-.team {
-  margin-top: 56px;
-  @include mq(desktop) { margin-top: 72px; }
-
-  &__title {
-    @include title-sm;
-    margin-bottom: 24px;
-  }
-
-  &__grid {
-    display: grid;
-    gap: 16px;
-    @include mq(tablet) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    @include mq(desktop) { gap: 24px; }
-  }
+// ---------- Leader chips: one small card per leader, jumps to the profile ----------
+.leader-chips {
+  display: grid;
+  gap: 12px;
+  @include mq(tablet) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @include mq(desktop) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-.team-card {
+.leader-chip {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
+  align-items: center;
+  gap: 12px;
+  min-height: 80px;
+  padding: 12px 16px 12px 12px;
   background: $surface-white;
   border: 1px solid $border-default;
-  border-radius: $radius-lg;
+  border-radius: $radius-md;
   box-shadow: $shadow-card;
-  @include mq(desktop) { padding: 28px 32px; }
-  transition: transform 200ms $ease-out, box-shadow 200ms $ease-out, border-color 200ms $ease-out;
-
-  // wider two-up cards: avatar sits beside the name from tablet up
-  &__head {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-    padding-right: 48px; // clear of the LinkedIn button
-    @include mq(tablet) { flex-direction: row; align-items: center; }
-  }
+  transition: transform $dur-base $ease-out, box-shadow $dur-base $ease-out, border-color $dur-fast ease-out;
 
   &__avatar {
+    flex: 0 0 48px;
     display: grid;
     place-items: center;
-    width: 56px;
-    height: 56px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
-    @include brand-photo(87px, 57px);
-    @include body(16px, $fw-semibold);
-    letter-spacing: 0.02em;
+    object-fit: cover;
+    object-position: center 15%;
+    @include brand-photo(87px, 57px);   // shows behind initials until a photo exists
+    @include body(14px, $fw-semibold);
     color: $surface-white;
   }
 
+  &__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
   &__name {
-    @include heading(18px, $fw-semibold);
+    @include body(16px, $fw-semibold);
+    color: $text-primary;
   }
 
   &__role {
-    margin-top: 4px;
-    @include body(14px, $fw-medium);
+    @include body(13px);
     color: $text-muted;
   }
 
-  &__excerpt {
-    @include body(14px);
-    color: $text-secondary;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  &__more {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: auto;
-    padding-top: 4px;
-    align-self: flex-start;
-    @include body(14px, $fw-semibold);
-    color: $navy-600;
-
-    svg {
-      width: 16px;
-      height: 16px;
-      transition: transform 150ms ease-out;
-    }
-
-    &:hover svg { transform: translateX(4px); }
+  > svg {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    color: $text-muted;
+    transition: transform $dur-fast ease-out, color $dur-fast ease-out;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -335,118 +315,10 @@
       transform: translate3d(0, -3px, 0);
       border-color: $navy-150;
       box-shadow: 0 16px 40px rgba(20, 26, 51, 0.1);
+
+      > svg { transform: translateY(2px); color: $navy-600; }
     }
   }
-}
-
-.leader-dialog {
-  width: min(640px, calc(100% - 32px));
-  max-height: min(80vh, 720px);
-  margin: auto;
-  padding: 0;
-  border: 0;
-  border-radius: $radius-xl;
-  background: $surface-white;
-  box-shadow: 0 24px 64px rgba(20, 26, 51, 0.24);
-  color: $text-secondary;
-  overflow: auto;
-
-  &::backdrop {
-    background: rgba(20, 27, 51, 0.45);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-  }
-
-  &[open] {
-    animation: leader-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
-    &::backdrop { animation: leader-fade 320ms ease-out; }
-  }
-
-  &.is-closing {
-    animation: leader-out 220ms ease-in forwards;
-    &::backdrop { animation: leader-fade 220ms ease-in reverse forwards; }
-  }
-
-  // the page's scroll-reveal must not hide anything inside the dialog
-  [data-anim] {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  &__inner {
-    position: relative;
-    padding: 32px 24px;
-    @include mq(tablet) { padding: 40px; }
-  }
-
-  &__close {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: $surface-subtle;
-    color: $text-primary;
-    transition: background-color 150ms ease-out;
-
-    svg { width: 18px; height: 18px; }
-    &:hover { background: $surface-strong; }
-  }
-
-  &__head {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 0 48px 24px 0;
-    margin-bottom: 24px;
-    border-bottom: 1px solid $border-default;
-  }
-
-  &__avatar {
-    flex: 0 0 auto;
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    @include brand-photo(87px, 57px);
-    @include body(16px, $fw-semibold);
-    color: $surface-white;
-  }
-
-  &__name {
-    @include title-sm;
-  }
-
-  &__role {
-    margin-top: 4px;
-    @include body(14px, $fw-semibold);
-    color: $text-muted;
-  }
-
-  &__bio {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    @include body(16px);
-  }
-}
-
-@keyframes leader-in {
-  from { opacity: 0; transform: translateY(16px) scale(0.98); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes leader-out {
-  to { opacity: 0; transform: translateY(8px) scale(0.98); }
-}
-
-@keyframes leader-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 
 
@@ -473,42 +345,15 @@
   &:hover { border-color: $navy-200; }
 }
 
-.team-card {
-  position: relative;
-
-  &__linkedin {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    @include mq(desktop) { top: 28px; right: 28px; }
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: 1px solid $border-default;
-    color: $navy-600;
-    transition: border-color 280ms ease-out;
-    @include hover-fill($navy-100, $navy-800, absolute);
-
-    svg { width: 15px; height: 15px; }
-
-    &:hover { border-color: $navy-200; }
-  }
-}
-
-.leader-dialog__linkedin {
-  margin-top: 12px;
-  &[hidden] { display: none; }
-}
-
-// Phones: featured leaders get a compact square photo instead of a full-height portrait
+// Phones: an open profile gets a compact square photo instead of a full-height portrait
 @include mq-down(tablet) {
-  .profile--featured .profile__photo {
+  .profile__photo {
     width: 96px;
 
     img { aspect-ratio: 1; object-position: center 15%; }
   }
+
+  .profile__photo--initials { aspect-ratio: 1; font-size: 28px; }
 }
 
 // ---------- Tablets: featured profile photo beside the bio, not alone above it (3)
@@ -524,23 +369,8 @@
   }
 }
 
-.team-card__avatar { flex: 0 0 56px; } // keeps the circle round in the row layout (4)
-
-// A leader's photo fills the round avatar (card and dialog); initials show until one exists
-.team-card__avatar,
-.leader-dialog__avatar {
-  overflow: hidden;
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-}
-
 // Phones: comfortable tap targets (20) and compact value cards (19)
 @include mq-down(tablet) {
-  .team-card__linkedin { width: 44px; height: 44px; }
   .leader-linkedin { height: 44px; }
 
   .card--value {

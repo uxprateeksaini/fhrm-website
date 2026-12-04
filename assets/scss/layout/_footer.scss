@@ -129,13 +129,9 @@
     grid-column: 1 / -1;
     @include mq(tablet) { grid-column: auto; }
 
+    // address, email and phone in the same colour as the other columns' links
     ul { gap: 16px; }
-    address { font-style: normal; color: $text-secondary; }
-
-    .site-footer__email {
-      font-weight: $fw-medium;
-      color: $navy-600;
-    }
+    address { font-style: normal; }
   }
 
   // ----- Bottom bar -----

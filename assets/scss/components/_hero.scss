@@ -41,10 +41,11 @@
     height: 320px;
     border-radius: $radius-lg;
     overflow: hidden;
-    background: url('../images/hero-office-sm.webp') center / cover no-repeat;
-    @include mq(tablet) { background-image: url('../images/hero-office.webp'); }
-    // 1x desktops: the frame is at most 592 x 620, which the 700px file already covers
-    @media (min-width: 1280px) and (max-resolution: 1.15dppx) { background-image: url('../images/hero-office-sm.webp'); }
+    // --img / --img-sm let a page swap the photo (Home Page 2 uses the illustrated pair)
+    background: var(--img-sm, url('../images/hero-office-sm.webp')) center / cover no-repeat;
+    @include mq(tablet) { background-image: var(--img, url('../images/hero-office.webp')); }
+    // 1x desktops: the frame is at most 592 x 620, which the 1050px file already covers
+    @media (min-width: 1280px) and (max-resolution: 1.15dppx) { background-image: var(--img-sm, url('../images/hero-office-sm.webp')); }
 
     // brand element: the logo squares on a soft navy wash in the top-right corner
     &::before {

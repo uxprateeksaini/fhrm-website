@@ -24,7 +24,7 @@
     aspect-ratio: 5 / 2;
     background-size: cover;
     background-position: center;
-    // two-column cards are at most 596 x 238: the 960 x 320 file covers them on 1x / 1.25x screens
+    // two-column cards are at most 596 x 238: the 1440 x 480 file covers them on 1x / 1.25x screens
     @media (min-width: 1024px) and (max-resolution: 1.3dppx) { background-image: var(--bg-sm); }
   }
 
