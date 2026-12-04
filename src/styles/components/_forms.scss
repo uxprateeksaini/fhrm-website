@@ -352,3 +352,12 @@
   background: $error-tint;
   color: $error;
 }
+
+// Hidden anti-bot field (FormTrap): off-screen rather than display:none, which some bots skip
+.form__trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

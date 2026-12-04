@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { SiteBehaviour } from '@/components/SiteBehaviour';
 import { FormSubmit } from '@/components/FormSubmit';
+import { FormTrap } from '@/components/FormTrap';
+import { GENERAL_APPLICATION } from '@/lib/forms-shared';
 import { JobCards, JobFilter, RoleTiles } from '@/components/JobsList';
 import { getOpenJobs } from '@/lib/jobs';
 
@@ -252,6 +254,7 @@ export default async function CareersPage() {
                 </button>
               </p>
               <form className="form" action="/application-confirmation" method="post" encType="multipart/form-data" data-form="application">
+                <FormTrap />
                 <fieldset className="form__group">
                   <legend className="form__legend">
                     <span>01</span>Personal details
@@ -359,7 +362,7 @@ export default async function CareersPage() {
                       {jobs.map((j) => (
                         <option key={j.id}>{j.title}</option>
                       ))}
-                      <option>General application</option>
+                      <option>{GENERAL_APPLICATION}</option>
                     </select>
                     <p className="field__error" id="position-error">
                       <svg

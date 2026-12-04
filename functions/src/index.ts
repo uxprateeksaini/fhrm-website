@@ -1,6 +1,7 @@
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { onDocumentCreated, onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { onCall, HttpsError, type CallableRequest } from 'firebase-functions/v2/https';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import * as logger from 'firebase-functions/logger';
 import { initializeApp } from 'firebase-admin/app';
@@ -344,4 +345,34 @@ export const replyToInquiry = onCall<{ id: string; subject: string; message: str
     updatedBy: me.email ?? '',
   });
   return { ok: true };
+});
+
+/* ---------- Daily clean-up: resumes without an application, old form send counts ---------- */
+// The website's server stores a resume only together with its application, but a failed save, an
+// application deleted outside the admin panel, or uploads from before that change can leave files.
+export const cleanUpForms = onSchedule({ schedule: 'every day 03:30', timeZone: 'Asia/Kolkata' }, async () => {
+  const db = getFirestore();
+  const dayAgo = Date.now() - 24 * 3_600_000;
+
+  const [files] = await getStorage().bucket().getFiles({ prefix: 'resumes/' });
+  const byApplication = new Map<string, typeof files>();
+  for (const f of files) {
+    const id = f.name.split('/')[1];
+    if (id) byApplication.set(id, [...(byApplication.get(id) ?? []), f]);
+  }
+  let removed = 0;
+  for (const [id, group] of byApplication) {
+    // Leave anything newer than a day: its application may still be on its way
+    if (group.some((f) => Date.parse(String(f.metadata.timeCreated)) > dayAgo)) continue;
+    if ((await db.doc(`applications/${id}`).get()).exists) continue;
+    await Promise.all(group.map((f) => f.delete({ ignoreNotFound: true })));
+    removed += group.length;
+  }
+
+  const old = await db.collection('rateLimits').where('expireAt', '<', new Date()).limit(500).get();
+  const batch = db.batch();
+  old.docs.forEach((d) => batch.delete(d.ref));
+  if (!old.empty) await batch.commit();
+
+  logger.info('Form clean-up done', { orphanResumes: removed, rateLimitDocs: old.size });
 });

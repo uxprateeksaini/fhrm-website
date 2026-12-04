@@ -20,40 +20,14 @@ service cloud.firestore {
                    || col == 'jobs' && role() in ['admin', 'hr'];
     }
 
-    // Text field: a string no longer than max characters, with no HTML tags or script links
-    // (the website shows text safely anyway; this keeps such input out of the data altogether)
-    function str(v, max) { return v is string && v.size() <= max && !v.matches('(?is).*(<\\s*[a-z!/?]|javascript\\s*:).*'); }
-    function req(v, max) { return str(v, max) && v.size() > 0; }
-    // A person's name or a city: letters and spaces only (any alphabet)
-    function letters(v, max) { return req(v, max) && v.matches('^[\\p{L}\\p{M} ]+$'); }
-
-    // Job applications: visitors may only create one (fields and sizes checked); HR/Admin read and manage
-    function validApplication(id, d) {
-      return d.keys().hasOnly(['fullName', 'email', 'phone', 'city', 'position', 'qualification', 'totalExperience',
-                               'relevantExperience', 'employer', 'noticePeriod', 'message', 'resumePath', 'resumeName',
-                               'consent', 'retentionConsent', 'status', 'createdAt'])
-        && letters(d.fullName, 80) && req(d.email, 100) && req(d.phone, 20) && letters(d.city, 60)
-        && req(d.position, 150) && req(d.qualification, 100) && req(d.totalExperience, 30)
-        && str(d.get('relevantExperience', ''), 30) && str(d.get('employer', ''), 100)
-        && str(d.get('noticePeriod', ''), 30) && str(d.get('message', ''), 1000)
-        && req(d.resumeName, 150) && str(d.resumePath, 200) && d.resumePath.matches('resumes/' + id + '/.+')
-        && d.consent == true && d.get('retentionConsent', false) is bool
-        && d.status == 'new' && d.createdAt == request.time;
-    }
+    // Website forms (job applications, contact enquiries) are saved only by the website's server
+    // (/api/forms/*), which checks every field and limits how often they can be sent; so browsers
+    // cannot create them here.
     match /applications/{id} {
-      allow create: if validApplication(id, request.resource.data);
       allow read, update, delete: if role() in ['admin', 'hr'];
     }
 
-    // Contact form messages
-    function validInquiry(d) {
-      return d.keys().hasOnly(['name', 'email', 'phone', 'company', 'topic', 'message', 'status', 'createdAt'])
-        && letters(d.name, 80) && req(d.email, 100) && str(d.get('phone', ''), 20) && str(d.get('company', ''), 100)
-        && str(d.get('topic', ''), 100)
-        && req(d.message, 1000) && d.status == 'new' && d.createdAt == request.time;
-    }
     match /inquiries/{id} {
-      allow create: if validInquiry(request.resource.data);
       allow read, delete: if isStaff();
       // Staff mark an enquiry read/unread. Replying (status 'replied' plus the reply itself) is done
       // only by the replyToInquiry function after the email goes out, and is final.
@@ -65,5 +39,6 @@ service cloud.firestore {
     // Staff profiles and the audit log: admin only (written by Cloud Functions)
     match /users/{uid} { allow read: if role() == 'admin' || request.auth.uid == uid; }
     match /activity/{id} { allow read: if role() == 'admin'; }
+    // Form send counts (rateLimits) are server-only: no rule, so no browser access
   }
 }

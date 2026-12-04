@@ -9,13 +9,9 @@ service firebase.storage {
            : firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role;
     }
 
-    // Resumes: anyone may upload one new file (PDF/DOC/DOCX, under 5 MB), never replace one;
+    // Resumes: uploaded only by the website's server with the application (/api/forms/application);
     // only HR/Admin read or delete
     match /resumes/{applicationId}/{file} {
-      allow create: if resource == null
-                    && request.resource.size < 5 * 1024 * 1024
-                    && request.resource.contentType.matches(
-                         'application/(pdf|msword|vnd[.]openxmlformats-officedocument[.]wordprocessingml[.]document)');
       allow read, delete: if role() in ['admin', 'hr'];
     }
     // Public images (leaders, gallery): anyone reads, admin/editor upload

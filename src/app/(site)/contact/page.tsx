@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { SiteBehaviour } from '@/components/SiteBehaviour';
 import { FormSubmit } from '@/components/FormSubmit';
+import { FormTrap } from '@/components/FormTrap';
+import { INQUIRY_TOPICS } from '@/lib/forms-shared';
 
 export const metadata: Metadata = {
   title: 'Contact Fidelity Healthcare Receivables Management',
@@ -58,6 +60,7 @@ export default function ContactPage() {
             </div>
             <div className="form-card">
               <form className="form" action="#" method="post" data-form="inquiry">
+                <FormTrap />
                 <div className="field">
                   <label htmlFor="name">Name</label>
                   <input id="name" maxLength={80} name="name" type="text" placeholder="Enter name" required autoComplete="name" />
@@ -161,11 +164,9 @@ export default function ContactPage() {
                     <option value="" disabled>
                       What is your inquiry about?
                     </option>
-                    <option>Revenue cycle management services</option>
-                    <option>Provider credentialing &amp; enrollment</option>
-                    <option>Partnership</option>
-                    <option>Careers</option>
-                    <option>Something else</option>
+                    {INQUIRY_TOPICS.map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
                   </select>
                   <p className="field__error" id="topic-error">
                     <svg
