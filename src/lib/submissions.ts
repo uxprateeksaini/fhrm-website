@@ -113,12 +113,11 @@ const LIMITS = {
 } as const;
 export type FormKind = keyof typeof LIMITS;
 
-// The visitor's address. On Firebase App Hosting, x-fah-client-ip is set by the platform (a value a
-// visitor sends in it is replaced). X-Forwarded-For there reads "<anything the visitor sent>, visitor,
-// load balancer, Google front end", so without that header the visitor is the third address from the end.
+// The visitor's address. On Firebase App Hosting, X-Forwarded-For reads
+// "<anything the visitor sent>, visitor, load balancer, Google front end": the platform appends the
+// last three, so the visitor is the third from the end and cannot be faked. (x-fah-client-ip is not
+// used: sending one's own value in it changed what was counted.)
 export function visitorIp(headers: Headers) {
-  const platform = headers.get('x-fah-client-ip')?.trim();
-  if (platform) return platform;
   const hops = (headers.get('x-forwarded-for') ?? '')
     .split(',')
     .map((s) => s.trim())
