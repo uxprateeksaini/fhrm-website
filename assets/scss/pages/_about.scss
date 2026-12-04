@@ -497,7 +497,10 @@
   }
 }
 
-.leader-dialog__linkedin { margin-top: 12px; }
+.leader-dialog__linkedin {
+  margin-top: 12px;
+  &[hidden] { display: none; }
+}
 
 // Phones: featured leaders get a compact square photo instead of a full-height portrait
 @include mq-down(tablet) {

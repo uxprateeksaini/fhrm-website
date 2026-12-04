@@ -249,7 +249,10 @@
         $('.leader-dialog__role', leaderDialog).textContent = $('.team-card__role', card).textContent;
         var li = $('.team-card__linkedin', card);
         var dli = $('.leader-dialog__linkedin', leaderDialog);
-        if (dli && li) dli.setAttribute('href', li.getAttribute('href'));
+        if (dli) {
+        dli.hidden = !li; // no profile supplied: no link
+        if (li) dli.setAttribute('href', li.getAttribute('href'));
+      }
         var bio = $('.leader-dialog__bio', leaderDialog);
         bio.innerHTML = '';
         bio.appendChild($('.team-card__bio', card).content.cloneNode(true));

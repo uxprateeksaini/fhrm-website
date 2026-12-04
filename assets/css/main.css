@@ -5453,6 +5453,9 @@ html [data-anim].brand-bar.is-in {
 .leader-dialog__linkedin {
   margin-top: 12px;
 }
+.leader-dialog__linkedin[hidden] {
+  display: none;
+}
 
 @media (max-width: 767.98px) {
   .profile--featured .profile__photo {
